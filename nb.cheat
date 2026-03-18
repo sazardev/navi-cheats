@@ -1,0 +1,193 @@
+% nb, notes, notas
+
+; ── INICIALIZAR ─────────────────────────────────────────────
+
+# Inicializar nb
+nb init
+
+; ── AGREGAR NOTAS ────────────────────────────────────────────
+
+# Nota rápida en una línea
+nb add "<contenido>"
+
+# Nota con título (abre nvim)
+nb add --title "<titulo>"
+
+# Nota con título y contenido directo
+nb add "<contenido>" --title "<titulo>"
+
+# Nota con tags
+nb add "<contenido>" --tags <tag1>,<tag2>
+
+# Nota con título y tags
+nb add --title "<titulo>" --tags <tag1>,<tag2>
+
+# Nota encriptada
+nb add --encrypt --title "<titulo>"
+
+# Nota en notebook específico
+nb <notebook>:add "<contenido>"
+
+# Nota en notebook con título
+nb <notebook>:add --title "<titulo>"
+
+; ── LISTAR NOTAS ─────────────────────────────────────────────
+
+# Listar todas las notas
+nb
+
+# Listar con límite
+nb --limit <numero>
+
+# Listar notas de un notebook específico
+nb <notebook>:
+
+# Listar todos los notebooks
+nb notebooks
+
+# Listar notas ordenadas por fecha (más reciente)
+nb --sort
+
+# Listar en orden inverso
+nb --sort --reverse
+
+# Listar solo archivos markdown
+nb --type md
+
+# Listar con ruta completa visible
+nb --no-id
+
+; ── VER NOTAS ────────────────────────────────────────────────
+
+# Ver nota por número
+nb show <numero>
+
+# Ver nota por título
+nb show "<titulo>"
+
+# Imprimir nota en terminal sin abrir editor
+nb show <numero> --print
+
+# Ver nota con syntax highlighting (bat)
+nb show <numero> --print | bat
+
+# Ver info/metadatos de una nota
+nb show <numero> --info
+
+; ── BUSCAR ───────────────────────────────────────────────────
+
+# Buscar en contenido de todas las notas
+nb search "<termino>"
+
+# Buscar en notebook específico
+nb <notebook>: search "<termino>"
+
+# Buscar en todos los notebooks
+nb search "<termino>" --all
+
+# Buscar por tag
+nb search --tags <tag>
+
+# Buscar por múltiples tags
+nb search --tags <tag1>,<tag2>
+
+# Buscar con regex
+nb search "<regex>" --regex
+
+# Buscar solo en títulos
+nb search "<termino>" --titles
+
+; ── FILTRAR ──────────────────────────────────────────────────
+
+# Filtrar notas por tipo de archivo
+nb --type <tipo>
+
+# Filtrar notas que contengan término (lista)
+nb <termino>
+
+# Filtrar por notebook y término
+nb <notebook>: <termino>
+
+; ── EDITAR ───────────────────────────────────────────────────
+
+# Editar nota por número
+nb edit <numero>
+
+# Editar nota por título
+nb edit "<titulo>"
+
+# Editar nota en notebook específico
+nb <notebook>:edit <numero>
+
+; ── ELIMINAR ─────────────────────────────────────────────────
+
+# Eliminar nota por número
+nb delete <numero>
+
+# Eliminar nota por título
+nb delete "<titulo>"
+
+# Eliminar sin confirmación
+nb delete <numero> --force
+
+; ── MOVER / COPIAR ───────────────────────────────────────────
+
+# Mover nota a otro notebook
+nb move <numero> <notebook>
+
+# Copiar nota a otro notebook
+nb copy <numero> <notebook>
+
+# Renombrar nota
+nb rename <numero> "<nuevo-nombre>"
+
+; ── NOTEBOOKS ────────────────────────────────────────────────
+
+# Crear notebook
+nb notebooks add <nombre>
+
+# Ver notebook actual
+nb notebooks current
+
+# Cambiar de notebook
+nb use <notebook>
+
+# Eliminar notebook
+nb notebooks delete <nombre>
+
+# Renombrar notebook
+nb notebooks rename <nombre> <nuevo-nombre>
+
+# Ver ruta del notebook
+nb notebooks show <notebook> --path
+
+; ── HISTORIAL ────────────────────────────────────────────────
+
+# Ver historial de una nota
+nb history <numero>
+
+# Ver historial completo del notebook
+nb history
+
+; ── MISCELÁNEOS ──────────────────────────────────────────────
+
+# Abrir nota en el navegador (si es bookmark)
+nb open <numero>
+
+# Ver estadísticas
+nb count
+
+# Ver ruta del archivo de una nota
+nb show <numero> --path
+
+# Exportar nota a archivo
+nb export <numero> <ruta/archivo.md>
+
+# Importar archivo como nota
+nb import <ruta/archivo>
+
+# Sincronizar con git remoto
+nb sync
+
+# Ver versión
+nb version

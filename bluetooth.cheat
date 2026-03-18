@@ -1,0 +1,243 @@
+% bluetooth, bluetoothctl, audio, pipewire, rfkill
+
+; ── BLUETOOTHCTL: POWER & AGENT ────────────────────────────────
+
+# Bluetooth: power on adapter
+bluetoothctl power on
+
+# Bluetooth: power off adapter
+bluetoothctl power off
+
+# Bluetooth: set agent on
+bluetoothctl agent on
+
+# Bluetooth: set agent off
+bluetoothctl agent off
+
+# Bluetooth: set default agent
+bluetoothctl default-agent
+
+; ── BLUETOOTHCTL: SCANNING ─────────────────────────────────────
+
+# Bluetooth: start scanning for devices
+bluetoothctl scan on
+
+# Bluetooth: stop scanning
+bluetoothctl scan off
+
+# Bluetooth: list discovered devices
+bluetoothctl devices
+
+; ── BLUETOOTHCTL: LIST DEVICES ─────────────────────────────────
+
+# Bluetooth: list paired devices
+bluetoothctl devices Paired
+
+# Bluetooth: list connected devices
+bluetoothctl devices Connected
+
+# Bluetooth: list trusted devices
+bluetoothctl devices Trusted
+
+# Bluetooth: list bonded devices
+bluetoothctl devices Bonded
+
+# Bluetooth: show info for a device
+bluetoothctl info <bt_device>
+
+; ── BLUETOOTHCTL: PAIRING & TRUST ──────────────────────────────
+
+# Bluetooth: pair with a device
+bluetoothctl pair <bt_device>
+
+# Bluetooth: trust a device (auto-connect in future)
+bluetoothctl trust <bt_device>
+
+# Bluetooth: untrust a device
+bluetoothctl untrust <bt_device>
+
+# Bluetooth: remove a paired device
+bluetoothctl remove <bt_device>
+
+; ── BLUETOOTHCTL: CONNECT & DISCONNECT ─────────────────────────
+
+# Bluetooth: connect to a device
+bluetoothctl connect <bt_device>
+
+# Bluetooth: disconnect from a device
+bluetoothctl disconnect <bt_device>
+
+; ── BLUETOOTHCTL: DISCOVERABLE ─────────────────────────────────
+
+# Bluetooth: set adapter discoverable on
+bluetoothctl discoverable on
+
+# Bluetooth: set adapter discoverable off
+bluetoothctl discoverable off
+
+# Bluetooth: set pairable on
+bluetoothctl pairable on
+
+# Bluetooth: set pairable off
+bluetoothctl pairable off
+
+; ── BLUETOOTHCTL: BLOCK & ALIAS ────────────────────────────────
+
+# Bluetooth: block a device
+bluetoothctl block <bt_device>
+
+# Bluetooth: unblock a device
+bluetoothctl unblock <bt_device>
+
+# Bluetooth: set alias for a device
+bluetoothctl set-alias <alias>
+
+; ── BLUETOOTHCTL: ADAPTERS ─────────────────────────────────────
+
+# Bluetooth: show all adapters
+bluetoothctl list
+
+# Bluetooth: show adapter info
+bluetoothctl show
+
+# Bluetooth: select a specific adapter
+bluetoothctl select <adapter>
+
+; ── SYSTEMD BLUETOOTH SERVICE ──────────────────────────────────
+
+# Bluetooth service: start
+sudo systemctl start bluetooth
+
+# Bluetooth service: stop
+sudo systemctl stop bluetooth
+
+# Bluetooth service: restart
+sudo systemctl restart bluetooth
+
+# Bluetooth service: enable at boot
+sudo systemctl enable bluetooth
+
+# Bluetooth service: disable at boot
+sudo systemctl disable bluetooth
+
+# Bluetooth service: show status
+systemctl status bluetooth
+
+; ── RFKILL ─────────────────────────────────────────────────────
+
+# rfkill: list all wireless devices and their block state
+rfkill list
+
+# rfkill: list only bluetooth devices
+rfkill list bluetooth
+
+# rfkill: block (disable) bluetooth
+sudo rfkill block bluetooth
+
+# rfkill: unblock (enable) bluetooth
+sudo rfkill unblock bluetooth
+
+; ── AUDIO: PIPEWIRE & WIREPLUMBER ──────────────────────────────
+
+# Bluetooth audio: list all audio sinks (outputs)
+wpctl status | head -40
+
+# Bluetooth audio: show default audio sink
+wpctl inspect @DEFAULT_AUDIO_SINK@
+
+# Bluetooth audio: set default audio sink by ID
+wpctl set-default <sink_id>
+
+# Bluetooth audio: set volume on default sink (0.0-1.5)
+wpctl set-volume @DEFAULT_AUDIO_SINK@ <volume>
+
+# Bluetooth audio: toggle mute on default sink
+wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+# Bluetooth audio: list all sinks with pactl
+pactl list sinks short
+
+# Bluetooth audio: list all sink details with pactl
+pactl list sinks
+
+# Bluetooth audio: set default sink with pactl
+pactl set-default-sink <sink_name>
+
+# Bluetooth audio: set sink volume with pactl
+pactl set-sink-volume <sink_name> <percent>%
+
+# Bluetooth audio: list available audio profiles for a card
+pactl list cards short
+
+# Bluetooth audio: show card profiles (to switch codec)
+pactl list cards
+
+# Bluetooth audio: set bluetooth card profile (a2dp-sink, headset-head-unit, etc.)
+pactl set-card-profile <card_name> <profile>
+
+# Bluetooth audio: switch to A2DP high quality profile
+pactl set-card-profile <card_name> a2dp-sink
+
+# Bluetooth audio: switch to headset profile (with microphone)
+pactl set-card-profile <card_name> headset-head-unit
+
+# Bluetooth audio: show bluetooth audio codec info via pw-dump
+pw-dump | grep -A5 "media.name.*<bt_alias>" | head -20
+
+# Bluetooth audio: list pipewire nodes (find bluetooth device)
+pw-cli list-objects | grep -i bluetooth
+
+; ── TROUBLESHOOTING ────────────────────────────────────────────
+
+# BT troubleshoot: check bluetooth service status
+systemctl status bluetooth
+
+# BT troubleshoot: check dmesg for bluetooth errors
+sudo dmesg | grep -i bluetooth
+
+# BT troubleshoot: check dmesg for firmware errors
+sudo dmesg | grep -i -E "bluetooth|firmware" | tail -30
+
+# BT troubleshoot: show bluetooth kernel module info
+lsmod | grep -i bluetooth
+
+# BT troubleshoot: show bluetooth firmware info
+sudo dmesg | grep -i -E "btusb|btintel|btrtl|btbcm" | tail -20
+
+# BT troubleshoot: restart full bluetooth stack
+sudo systemctl restart bluetooth && bluetoothctl power off && sleep 1 && bluetoothctl power on
+
+# BT troubleshoot: remove and re-pair a device
+bluetoothctl remove <bt_device> && bluetoothctl scan on
+
+# BT troubleshoot: check if bluetooth is soft/hard blocked
+rfkill list bluetooth
+
+# BT troubleshoot: reset bluetooth adapter (power cycle)
+bluetoothctl power off && sleep 2 && bluetoothctl power on
+
+# BT troubleshoot: reload bluetooth kernel module
+sudo modprobe -r btusb && sudo modprobe btusb
+
+# BT troubleshoot: view bluetooth service logs live
+journalctl -u bluetooth -f
+
+# BT troubleshoot: show recent bluetooth service logs
+journalctl -u bluetooth --since "10 minutes ago"
+
+# BT troubleshoot: check pipewire bluetooth module is loaded
+pactl list modules short | grep -i bluetooth
+
+# BT troubleshoot: restart pipewire (fix audio issues)
+systemctl --user restart pipewire pipewire-pulse wireplumber
+
+$ bt_device: bluetoothctl devices | awk '{print $2, substr($0, index($0,$3))}' --- --header "Select device (MAC  Name)"
+$ adapter: bluetoothctl list | awk '{print $2}' --- --header "Select adapter"
+$ sink_id: wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep -E '^\s+[*│ ]+[0-9]+' | awk '{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+\./) {print $i; break}}' | tr -d '.' --- --header "Select sink ID"
+$ sink_name: pactl list sinks short | awk '{print $2}' --- --header "Select sink"
+$ card_name: pactl list cards short | awk '{print $2}' --- --header "Select audio card"
+$ profile: pactl list cards 2>/dev/null | grep -A100 "bluez" | grep -oP '^\s+\K\S+(?=: .*(available|a2dp|headset))' | head -10 --- --header "Select profile"
+$ bt_alias: bluetoothctl devices | awk '{$1=$2=""; print substr($0,3)}' --- --header "Select device name"
+$ percent: echo -e "50\n75\n100\n125\n150" --- --header "Volume %"
+$ volume: echo -e "0.5\n0.75\n1.0\n1.25\n1.5" --- --header "Volume (0.0-1.5)"
+$ alias: echo "" --- --header "Enter alias name"

@@ -1,0 +1,821 @@
+% firebase, login, auth, init
+
+# Login to Firebase interactively (browser)
+firebase login
+
+# Login with no localhost (remote/SSH)
+firebase login --no-localhost
+
+# Login and allow CI token generation
+firebase login:ci
+
+# Login as a specific account
+firebase login:add
+
+# List logged-in accounts
+firebase login:list
+
+# Use a specific account
+firebase login:use <email>
+
+# Logout from Firebase
+firebase logout
+
+# Check current login status
+firebase login:list
+
+# Initialize a new Firebase project in current directory
+firebase init
+
+# Initialize specific features only
+firebase init <feature>
+
+# Initialize with a specific project
+firebase init --project <project_id>
+
+# List all Firebase projects
+firebase projects:list
+
+# Create a new Firebase project
+firebase projects:create <project_id> --display-name "<display_name>"
+
+# Add a web app to project
+firebase apps:create web "<app_name>" --project <project_id>
+
+# Add an Android app to project
+firebase apps:create android <package_name> --project <project_id>
+
+# Add an iOS app to project
+firebase apps:create ios <bundle_id> --project <project_id>
+
+# List all apps in project
+firebase apps:list --project <project_id>
+
+# Get SDK config for a web app
+firebase apps:sdkconfig web --project <project_id>
+
+# Get SDK config for Android
+firebase apps:sdkconfig android --project <project_id>
+
+# Use a specific project (set active)
+firebase use <project_id>
+
+# Add a project alias
+firebase use --add
+
+# List project aliases
+firebase use
+
+# Clear active project
+firebase use --clear
+
+# Show current project
+firebase use --json
+
+# Open Firebase console in browser
+firebase open
+
+# Open a specific Firebase console page
+firebase open <page>
+
+$ feature: echo -e "hosting\nfunctions\nfirestore\ndatabase\nstorage\nemulators\nremoteconfig\nextensions\napphosting" --- --header "Feature"
+$ page: echo -e "hosting\nfunctions\nfirestore\ndatabase\nstorage\nauth\nconsole\nremoteconfig\nextensions\ncrashlytics\nperformance\nanalytics" --- --header "Console Page"
+
+% firebase, hosting, deploy
+
+# Deploy everything (hosting + functions + rules + etc)
+firebase deploy
+
+# Deploy only hosting
+firebase deploy --only hosting
+
+# Deploy only a specific hosting site
+firebase deploy --only hosting:<site_id>
+
+# Deploy with a custom message
+firebase deploy --only hosting -m "<deploy_message>"
+
+# Deploy only functions
+firebase deploy --only functions
+
+# Deploy a specific function
+firebase deploy --only functions:<function_name>
+
+# Deploy multiple specific functions
+firebase deploy --only functions:<func1>,functions:<func2>
+
+# Deploy only Firestore rules
+firebase deploy --only firestore:rules
+
+# Deploy only Firestore indexes
+firebase deploy --only firestore:indexes
+
+# Deploy only Realtime Database rules
+firebase deploy --only database
+
+# Deploy only Storage rules
+firebase deploy --only storage
+
+# Deploy only Remote Config
+firebase deploy --only remoteconfig
+
+# Deploy with forced overwrite (no confirmation)
+firebase deploy --force
+
+# Deploy to a specific project
+firebase deploy --project <project_id>
+
+# Deploy with debug logging
+firebase deploy --debug
+
+# Preview deployment without applying
+firebase deploy --only hosting --except functions
+
+# Show deployment history for hosting
+firebase hosting:channel:list
+
+# Rollback hosting to previous version
+firebase hosting:rollback
+
+# Disable hosting (take site offline)
+firebase hosting:disable
+
+# Clone a hosting version to another site
+firebase hosting:clone <source_site>:<source_channel> <target_site>:<target_channel>
+
+% firebase, hosting, preview, channels
+
+# Create a preview channel and deploy
+firebase hosting:channel:deploy <channel_id>
+
+# Create preview channel with custom expiry
+firebase hosting:channel:deploy <channel_id> --expires <expiry>
+
+# List all preview channels
+firebase hosting:channel:list
+
+# Delete a preview channel
+firebase hosting:channel:delete <channel_id>
+
+# Open a preview channel URL
+firebase hosting:channel:open <channel_id>
+
+$ expiry: echo -e "1h\n12h\n1d\n7d\n14d\n30d" --- --header "Expiry"
+
+% firebase, hosting, sites, multisite
+
+# List all hosting sites
+firebase hosting:sites:list
+
+# Create a new hosting site
+firebase hosting:sites:create <site_id>
+
+# Delete a hosting site
+firebase hosting:sites:delete <site_id>
+
+# Get hosting site details
+firebase hosting:sites:get <site_id>
+
+# Apply a custom domain to hosting
+firebase hosting:channel:open live
+
+% firebase, functions, manage
+
+# Initialize Cloud Functions
+firebase init functions
+
+# Deploy all functions
+firebase deploy --only functions
+
+# Deploy a specific function
+firebase deploy --only functions:<function_name>
+
+# Deploy functions from a specific group
+firebase deploy --only functions:<group_name>
+
+# Delete a deployed function
+firebase functions:delete <function_name>
+
+# Delete function in a specific region
+firebase functions:delete <function_name> --region <region>
+
+# Delete multiple functions
+firebase functions:delete <func1> <func2>
+
+# List all deployed functions
+firebase functions:list
+
+# View function logs
+firebase functions:log
+
+# View function logs (follow/tail)
+firebase functions:log --follow
+
+# View logs for a specific function
+firebase functions:log --only <function_name>
+
+# View logs with line limit
+firebase functions:log --lines <count>
+
+# View function logs from specific time
+firebase functions:log --since <duration>
+
+# View function logs as JSON
+firebase functions:log --json
+
+# Set environment config for functions (legacy)
+firebase functions:config:set <service>.<key>=<value>
+
+# Get all environment config
+firebase functions:config:get
+
+# Unset environment config
+firebase functions:config:unset <service>.<key>
+
+# Clone environment config from another project
+firebase functions:config:clone --from <source_project>
+
+# Set secrets for functions
+firebase functions:secrets:set <secret_name>
+
+# List all secrets
+firebase functions:secrets:get <secret_name>
+
+# Access secrets
+firebase functions:secrets:access <secret_name>
+
+# Destroy a secret version
+firebase functions:secrets:destroy <secret_name>
+
+# Prune unused secrets
+firebase functions:secrets:prune
+
+# Run functions locally with shell
+firebase functions:shell
+
+# Run a specific function in the shell
+firebase functions:shell --only <function_name>
+
+$ region: echo -e "us-central1\nus-east1\nus-west1\neurope-west1\neurope-west2\neurope-west3\nasia-east1\nasia-northeast1\nasia-southeast1\naustralia-southeast1\nsouthamerica-east1" --- --header "Region"
+$ duration: echo -e "1h\n6h\n12h\n1d\n3d\n7d" --- --header "Since"
+
+% firebase, emulators, local
+
+# Start all emulators
+firebase emulators:start
+
+# Start specific emulators
+firebase emulators:start --only <emulator>
+
+# Start emulators with data import
+firebase emulators:start --import=<data_dir>
+
+# Start emulators and export data on exit
+firebase emulators:start --export-on-exit=<data_dir>
+
+# Start emulators with import and auto-export
+firebase emulators:start --import=<data_dir> --export-on-exit=<data_dir>
+
+# Start emulators with debug mode
+firebase emulators:start --debug
+
+# Start emulators on a specific project
+firebase emulators:start --project <project_id>
+
+# Execute a script with emulators running
+firebase emulators:exec "<command>"
+
+# Execute tests with emulators
+firebase emulators:exec "npm test"
+
+# Execute with specific emulators only
+firebase emulators:exec --only <emulator> "<command>"
+
+# Export emulator data
+firebase emulators:export <data_dir>
+
+# Show emulator UI URL (default http://localhost:4000)
+echo "http://localhost:4000"
+
+$ emulator: echo -e "auth\nfunctions\nfirestore\ndatabase\nhosting\npubsub\nstorage\neventarc\nui" --- --header "Emulator"
+
+% firebase, firestore, database
+
+# List Firestore indexes
+firebase firestore:indexes
+
+# Delete a Firestore document (interactive)
+firebase firestore:delete <collection_path>/<document_id>
+
+# Delete all documents in a collection
+firebase firestore:delete <collection_path> --recursive
+
+# Delete all documents (shallow, no subcollections)
+firebase firestore:delete <collection_path> --shallow
+
+# Delete entire Firestore database
+firebase firestore:delete --all-collections
+
+# Delete with force (no confirmation)
+firebase firestore:delete <collection_path> --recursive --force
+
+# Deploy Firestore rules only
+firebase deploy --only firestore:rules
+
+# Deploy Firestore indexes only
+firebase deploy --only firestore:indexes
+
+# Create a Firestore database
+firebase firestore:databases:create <db_name> --location <firestore_location>
+
+# List Firestore databases
+firebase firestore:databases:list
+
+# Delete a Firestore database
+firebase firestore:databases:delete <db_name>
+
+# Export Firestore data to Cloud Storage
+gcloud firestore export gs://<bucket_name>/<prefix>
+
+# Import Firestore data from Cloud Storage
+gcloud firestore import gs://<bucket_name>/<prefix>
+
+$ firestore_location: echo -e "nam5\neur3\nasia-south1\nasia-southeast1\nasia-northeast1\neurop-west1\nus-east1\nus-west1" --- --header "Firestore Location"
+
+% firebase, realtime-database, rtdb
+
+# Get data from Realtime Database
+firebase database:get /<path> --project <project_id>
+
+# Get data as JSON
+firebase database:get /<path> --project <project_id> -o <output_file>.json
+
+# Get data with order by
+firebase database:get /<path> --order-by <key> --project <project_id>
+
+# Get data with limit
+firebase database:get /<path> --limit-to-first <count> --project <project_id>
+
+# Get data limited to last N
+firebase database:get /<path> --limit-to-last <count> --project <project_id>
+
+# Set data in Realtime Database
+firebase database:set /<path> -d '<json_data>' --project <project_id>
+
+# Set data from a JSON file
+firebase database:set /<path> <json_file> --project <project_id>
+
+# Push data (auto-generate key)
+firebase database:push /<path> -d '<json_data>' --project <project_id>
+
+# Update data (merge)
+firebase database:update /<path> -d '<json_data>' --project <project_id>
+
+# Remove data
+firebase database:remove /<path> --project <project_id>
+
+# Show database instances
+firebase database:instances:list --project <project_id>
+
+# Create a new database instance
+firebase database:instances:create <instance_name> --project <project_id>
+
+# Show database rules
+firebase database:rules:get --project <project_id>
+
+# Deploy database rules
+firebase deploy --only database
+
+# Set database rules from file
+firebase database:rules:stage <rules_file>.json --project <project_id>
+
+# Show Realtime Database URL
+firebase database:get / --shallow --project <project_id>
+
+% firebase, auth, users
+
+# List all auth users (first 100)
+firebase auth:export <output_file>.json
+
+# Export users as CSV
+firebase auth:export <output_file>.csv --format=csv
+
+# Export users as JSON
+firebase auth:export <output_file>.json --format=json
+
+# Import users from JSON
+firebase auth:import <input_file>.json
+
+# Import users from CSV
+firebase auth:import <input_file>.csv --format=csv
+
+# Import users with password hash config
+firebase auth:import <input_file>.json --hash-algo=<hash_algo> --hash-key=<hash_key>
+
+$ hash_algo: echo -e "HMAC_SHA256\nHMAC_SHA512\nHMAC_MD5\nMD5\nSHA256\nSHA512\nSCRYPT\nPBKDF_SHA1\nPBKDF2_SHA256\nBCRYPT\nSTANDARD_SCRYPT" --- --header "Hash Algorithm"
+
+% firebase, storage, files
+
+# Deploy storage rules
+firebase deploy --only storage
+
+# Upload files to storage (use gsutil)
+gsutil cp <local_file> gs://<bucket_name>/<path>
+
+# Upload directory to storage
+gsutil -m cp -r <local_dir> gs://<bucket_name>/<path>
+
+# Download file from storage
+gsutil cp gs://<bucket_name>/<path> <local_file>
+
+# Download directory from storage
+gsutil -m cp -r gs://<bucket_name>/<path> <local_dir>
+
+# List files in storage bucket
+gsutil ls gs://<bucket_name>/<path>
+
+# List files with details
+gsutil ls -l gs://<bucket_name>/<path>
+
+# Delete file from storage
+gsutil rm gs://<bucket_name>/<path>
+
+# Delete directory from storage
+gsutil -m rm -r gs://<bucket_name>/<path>
+
+# Show storage bucket info
+gsutil du -s gs://<bucket_name>
+
+# Set CORS configuration
+gsutil cors set <cors_file>.json gs://<bucket_name>
+
+# Get CORS configuration
+gsutil cors get gs://<bucket_name>
+
+# Make a file public
+gsutil acl ch -u AllUsers:R gs://<bucket_name>/<path>
+
+# Set metadata on a file
+gsutil setmeta -h "Content-Type:<content_type>" gs://<bucket_name>/<path>
+
+% firebase, remote-config
+
+# Get current Remote Config template
+firebase remoteconfig:get --project <project_id> -o <output_file>.json
+
+# Deploy Remote Config template
+firebase deploy --only remoteconfig
+
+# Rollback Remote Config to a previous version
+firebase remoteconfig:rollback --project <project_id> --version-number <version>
+
+# List Remote Config versions
+firebase remoteconfig:versions:list --project <project_id>
+
+# List versions with limit
+firebase remoteconfig:versions:list --project <project_id> --limit <count>
+
+% firebase, extensions
+
+# List installed extensions
+firebase ext:list --project <project_id>
+
+# Install an extension
+firebase ext:install <publisher_id>/<extension_id> --project <project_id>
+
+# Configure an installed extension
+firebase ext:configure <extension_instance_id> --project <project_id>
+
+# Update an extension
+firebase ext:update <extension_instance_id> --project <project_id>
+
+# Uninstall an extension
+firebase ext:uninstall <extension_instance_id> --project <project_id>
+
+# Show extension info
+firebase ext:info <publisher_id>/<extension_id>
+
+# List available extensions
+firebase ext:list
+
+# Export extension config
+firebase ext:export --project <project_id>
+
+% firebase, app-hosting
+
+# Create a new App Hosting backend
+firebase apphosting:backends:create --project <project_id> --location <region> --app <app_name>
+
+# List App Hosting backends
+firebase apphosting:backends:list --project <project_id>
+
+# Get backend details
+firebase apphosting:backends:get <backend_id> --project <project_id>
+
+# Delete a backend
+firebase apphosting:backends:delete <backend_id> --project <project_id>
+
+# List rollouts
+firebase apphosting:rollouts:list <backend_id> --project <project_id>
+
+# Create a rollout (deploy)
+firebase apphosting:rollouts:create <backend_id> --project <project_id>
+
+# Show secrets for App Hosting
+firebase apphosting:secrets:list --project <project_id>
+
+# Set a secret for App Hosting
+firebase apphosting:secrets:set <secret_name> --project <project_id>
+
+# Grant secret access to a backend
+firebase apphosting:secrets:grantaccess <secret_name> --project <project_id> --backend <backend_id>
+
+% firebase, crashlytics
+
+# List recent crash events
+firebase crashlytics:list --project <project_id>
+
+# Upload symbols for native crashes (Android NDK)
+firebase crashlytics:symbols:upload <symbols_path> --project <project_id>
+
+# Map test to Android app
+firebase crashlytics:mappingfile:upload <mapping_file> --app <app_id> --project <project_id>
+
+% firebase, test-lab, testing
+
+# Run Android instrumentation tests
+firebase test:android run --type instrumentation --app <apk_path> --test <test_apk_path> --project <project_id>
+
+# Run Android Robo test
+firebase test:android run --type robo --app <apk_path> --project <project_id>
+
+# Run Android test on specific device
+firebase test:android run --type robo --app <apk_path> --device model=<model>,version=<version>,locale=en,orientation=portrait --project <project_id>
+
+# Run iOS XCTest
+firebase test:ios run --test <xctest_path> --project <project_id>
+
+# List available Android devices
+firebase test:android models list
+
+# List available Android versions
+firebase test:android versions list
+
+# List available iOS devices
+firebase test:ios models list
+
+# List available iOS versions
+firebase test:ios versions list
+
+# Show test results
+firebase test:android run --type robo --app <apk_path> --results-dir <results_dir> --project <project_id>
+
+% firebase, performance
+
+# Show performance monitoring status
+firebase open performance
+
+% firebase, data-connect
+
+# Initialize Data Connect
+firebase init dataconnect
+
+# Deploy Data Connect
+firebase deploy --only dataconnect
+
+# List Data Connect services
+firebase dataconnect:services:list --project <project_id>
+
+# Generate SDKs
+firebase dataconnect:sdk:generate --project <project_id>
+
+% firebase, genkit, ai
+
+# Initialize Genkit
+firebase init genkit
+
+# Start Genkit developer UI
+npx genkit start
+
+# Start Genkit in specific directory
+npx genkit start --dir <dir>
+
+% firebase, ci-cd, devops
+
+# Get CI token (for CI/CD pipelines)
+firebase login:ci
+
+# Deploy using CI token
+firebase deploy --token <ci_token>
+
+# Deploy using service account (recommended)
+export GOOGLE_APPLICATION_CREDENTIALS=<service_account_key>.json && firebase deploy
+
+# Deploy only if tests pass
+npm test && firebase deploy --only hosting
+
+# Deploy with non-interactive mode
+firebase deploy --non-interactive
+
+# Deploy and print URLs only
+firebase deploy --only hosting --json
+
+# GitHub Actions: deploy on push (setup)
+firebase init hosting:github
+
+# Preview on PR with GitHub Actions
+firebase hosting:channel:deploy pr-<pr_number> --expires 7d
+
+# Deploy to specific project in CI
+firebase deploy --only hosting --project <project_id> --non-interactive
+
+# Use debug logging in CI
+firebase deploy --debug 2>&1 | tee deploy.log
+
+# Validate firebase.json configuration
+firebase --json projects:list
+
+# Run deployment dry-run (check config)
+firebase deploy --only hosting --debug 2>&1 | head -50
+
+% firebase, targets, multi-site
+
+# Apply a deploy target
+firebase target:apply hosting <target_name> <site_id>
+
+# List deploy targets
+firebase target
+
+# Remove a deploy target
+firebase target:remove hosting <target_name>
+
+# Clear all targets
+firebase target:clear hosting <target_name>
+
+# Deploy to a specific target
+firebase deploy --only hosting:<target_name>
+
+% firebase, experiments, beta
+
+# List available experiments
+firebase experiments:list
+
+# Enable an experiment
+firebase experiments:enable <experiment>
+
+# Disable an experiment
+firebase experiments:disable <experiment>
+
+# Describe an experiment
+firebase experiments:describe <experiment>
+
+% firebase, setup, config
+
+# Show Firebase CLI version
+firebase --version
+
+# Update Firebase CLI (npm)
+npm install -g firebase-tools
+
+# Update Firebase CLI (standalone)
+firebase --open-sesame upgrade
+
+# Show project configuration
+cat firebase.json
+
+# Validate firebase.json
+firebase --json projects:list > /dev/null && echo "Config OK"
+
+# Show debug info
+firebase --debug login:list
+
+# Set default project
+firebase use --add
+
+# Clear Firebase cache
+rm -rf ~/.cache/firebase
+
+# Show all available commands
+firebase --help
+
+# Show help for a specific command
+firebase <command> --help
+
+# Run with verbose output
+firebase --debug <command>
+
+# Run in JSON output mode
+firebase --json <command>
+
+# Set a custom database URL
+firebase use --add --alias <alias>
+
+# Show .firebaserc config
+cat .firebaserc
+
+% firebase, security-rules
+
+# Deploy all security rules
+firebase deploy --only firestore:rules,storage,database
+
+# Test Firestore rules locally
+firebase emulators:start --only firestore
+
+# Get current Firestore rules
+firebase firestore:rules:get --project <project_id>
+
+# Release Firestore rules
+firebase firestore:rules:release <rules_file> --project <project_id>
+
+# List Firestore rules releases
+firebase firestore:rules:list --project <project_id>
+
+# Get current Storage rules
+firebase storage:rules:get --project <project_id>
+
+# Release Storage rules
+firebase storage:rules:release <rules_file> --project <project_id>
+
+% firebase, admin, iam
+
+# Add a member to Firebase project
+firebase projects:addfirebase <gcp_project_id>
+
+# List project members (via gcloud)
+gcloud projects get-iam-policy <project_id> --format=json
+
+# Add IAM member (via gcloud)
+gcloud projects add-iam-policy-binding <project_id> --member="user:<email>" --role="<iam_role>"
+
+# Remove IAM member (via gcloud)
+gcloud projects remove-iam-policy-binding <project_id> --member="user:<email>" --role="<iam_role>"
+
+# Create service account for CI/CD
+gcloud iam service-accounts create <sa_name> --display-name "<sa_display_name>" --project <project_id>
+
+# Generate service account key
+gcloud iam service-accounts keys create <key_file>.json --iam-account=<sa_name>@<project_id>.iam.gserviceaccount.com
+
+# Grant Firebase admin role to service account
+gcloud projects add-iam-policy-binding <project_id> --member="serviceAccount:<sa_name>@<project_id>.iam.gserviceaccount.com" --role="roles/firebase.admin"
+
+$ iam_role: echo -e "roles/firebase.admin\nroles/firebase.viewer\nroles/firebase.developAdmin\nroles/firebase.analyticsAdmin\nroles/firebase.hostingAdmin\nroles/cloudfunctions.admin\nroles/datastore.owner\nroles/storage.admin" --- --header "IAM Role"
+
+% firebase, troubleshooting, debug
+
+# Show detailed debug output
+firebase --debug <command>
+
+# Check Firebase project setup
+firebase projects:list
+
+# Verify authentication
+firebase login:list
+
+# Check emulator status
+curl -s http://localhost:4400/emulators
+
+# Check emulator Firestore
+curl -s http://localhost:8080/
+
+# Check emulator Auth
+curl -s http://localhost:9099/
+
+# Clear emulator data
+curl -X DELETE http://localhost:8080/emulator/v1/projects/<project_id>/databases/(default)/documents
+
+# Clear emulator Auth users
+curl -X DELETE http://localhost:9099/emulator/v1/projects/<project_id>/accounts
+
+# Show firebase.json configuration
+cat firebase.json | python3 -m json.tool
+
+# Verify functions dependencies
+cd functions && npm ls --depth=0
+
+# Check for outdated functions dependencies
+cd functions && npm outdated
+
+# Fix functions dependencies
+cd functions && rm -rf node_modules && npm install
+
+# Check Node.js version compatibility
+node --version
+
+# Verify Firebase CLI installation
+which firebase && firebase --version
+
+# Show all running emulator processes
+ps aux | grep firebase
+
+# Kill stuck emulator processes
+pkill -f "firebase.*emulator"
+
+# Reset Firebase CLI completely
+npm uninstall -g firebase-tools && npm install -g firebase-tools
+
+# Check hosting deployment quota
+firebase hosting:channel:list --json
+
+# Validate Firestore rules syntax
+firebase emulators:start --only firestore --debug 2>&1 | grep -i "rules"

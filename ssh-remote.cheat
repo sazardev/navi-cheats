@@ -1,0 +1,1371 @@
+% ssh, connect, basic
+
+# Connect to a remote server
+ssh <user>@<host>
+
+# Connect on a specific port
+ssh <user>@<host> -p <port>
+
+# Connect with a specific private key
+ssh -i <key_file> <user>@<host>
+
+# Connect with verbose output (debug)
+ssh -v <user>@<host>
+
+# Connect with extra verbose (more debug)
+ssh -vvv <user>@<host>
+
+# Connect and run a single command
+ssh <user>@<host> "<command>"
+
+# Connect and run multiple commands
+ssh <user>@<host> "<command1> && <command2>"
+
+# Connect with X11 forwarding (GUI apps)
+ssh -X <user>@<host>
+
+# Connect with trusted X11 forwarding
+ssh -Y <user>@<host>
+
+# Connect with agent forwarding
+ssh -A <user>@<host>
+
+# Connect with compression
+ssh -C <user>@<host>
+
+# Connect with specific cipher
+ssh -c <cipher> <user>@<host>
+
+# Connect and force pseudo-terminal allocation
+ssh -t <user>@<host>
+
+# Connect with forced pseudo-terminal for sudo
+ssh -t <user>@<host> "sudo <command>"
+
+# Connect with keep-alive interval
+ssh -o ServerAliveInterval=60 <user>@<host>
+
+# Connect with no host key check (first-time/disposable)
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null <user>@<host>
+
+# Connect with timeout
+ssh -o ConnectTimeout=<seconds> <user>@<host>
+
+# Connect with specific MAC algorithm
+ssh -m hmac-sha2-256 <user>@<host>
+
+# Connect with IPv4 only
+ssh -4 <user>@<host>
+
+# Connect with IPv6 only
+ssh -6 <user>@<host>
+
+# Test SSH connection without opening shell
+ssh -o BatchMode=yes -o ConnectTimeout=5 <user>@<host> echo "OK"
+
+$ cipher: echo -e "aes256-ctr\naes128-ctr\naes256-gcm@openssh.com\nchacha20-poly1305@openssh.com" --- --header "Cipher"
+
+% ssh, keys, generate, manage
+
+# Generate RSA key pair (4096 bits)
+ssh-keygen -t rsa -b 4096 -C "<email>"
+
+# Generate Ed25519 key pair (recommended)
+ssh-keygen -t ed25519 -C "<email>"
+
+# Generate ECDSA key pair
+ssh-keygen -t ecdsa -b 521 -C "<email>"
+
+# Generate key with custom filename
+ssh-keygen -t ed25519 -f ~/.ssh/<key_name> -C "<email>"
+
+# Generate key without passphrase
+ssh-keygen -t ed25519 -f ~/.ssh/<key_name> -N "" -C "<email>"
+
+# Change passphrase on existing key
+ssh-keygen -p -f ~/.ssh/<key_name>
+
+# Show key fingerprint
+ssh-keygen -lf ~/.ssh/<key_name>.pub
+
+# Show key fingerprint in MD5 format
+ssh-keygen -E md5 -lf ~/.ssh/<key_name>.pub
+
+# Show key in visual ASCII art
+ssh-keygen -lv -f ~/.ssh/<key_name>.pub
+
+# Convert key to PEM format
+ssh-keygen -p -m PEM -f ~/.ssh/<key_name>
+
+# Extract public key from private key
+ssh-keygen -y -f ~/.ssh/<key_name> > ~/.ssh/<key_name>.pub
+
+# Copy public key to remote server
+ssh-copy-id <user>@<host>
+
+# Copy specific public key to remote server
+ssh-copy-id -i ~/.ssh/<key_name>.pub <user>@<host>
+
+# Copy public key to remote on specific port
+ssh-copy-id -i ~/.ssh/<key_name>.pub -p <port> <user>@<host>
+
+# Manually copy public key (if ssh-copy-id unavailable)
+cat ~/.ssh/<key_name>.pub | ssh <user>@<host> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+
+# List keys loaded in SSH agent
+ssh-add -l
+
+# Add key to SSH agent
+ssh-add ~/.ssh/<key_name>
+
+# Add key with lifetime (seconds)
+ssh-add -t <seconds> ~/.ssh/<key_name>
+
+# Add all default keys to agent
+ssh-add
+
+# Remove key from SSH agent
+ssh-add -d ~/.ssh/<key_name>
+
+# Remove all keys from SSH agent
+ssh-add -D
+
+# Start SSH agent
+eval "$(ssh-agent -s)"
+
+# Kill SSH agent
+ssh-agent -k
+
+# Show authorized keys on remote
+ssh <user>@<host> "cat ~/.ssh/authorized_keys"
+
+# Remove a specific authorized key on remote
+ssh <user>@<host> "sed -i '/<pattern>/d' ~/.ssh/authorized_keys"
+
+# List all SSH keys on local machine
+ls -la ~/.ssh/*.pub
+
+# Check SSH key permissions
+ls -la ~/.ssh/
+
+# Fix SSH key permissions
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_* && chmod 644 ~/.ssh/*.pub && chmod 600 ~/.ssh/config && chmod 600 ~/.ssh/authorized_keys 2>/dev/null
+
+% ssh, config, settings
+
+# Edit SSH client config
+vim ~/.ssh/config
+
+# SSH config: basic host entry
+echo -e "Host <alias>\n  HostName <host>\n  User <user>\n  Port <port>\n  IdentityFile ~/.ssh/<key_name>" >> ~/.ssh/config
+
+# SSH config: host with jump/bastion
+echo -e "Host <alias>\n  HostName <host>\n  User <user>\n  ProxyJump <bastion_alias>" >> ~/.ssh/config
+
+# SSH config: wildcard for all hosts
+echo -e "Host *\n  ServerAliveInterval 60\n  ServerAliveCountMax 3\n  AddKeysToAgent yes" >> ~/.ssh/config
+
+# SSH config: host with forwarding
+echo -e "Host <alias>\n  HostName <host>\n  User <user>\n  LocalForward <local_port> localhost:<remote_port>" >> ~/.ssh/config
+
+# Test SSH config syntax
+ssh -G <alias>
+
+# Show effective SSH config for a host
+ssh -G <host> | grep -E "^hostname|^user|^port|^identityfile"
+
+# Remove a host from known_hosts
+ssh-keygen -R <host>
+
+# Remove a host:port from known_hosts
+ssh-keygen -R "[<host>]:<port>"
+
+# Show known hosts
+cat ~/.ssh/known_hosts
+
+# Hash all entries in known_hosts
+ssh-keygen -H -f ~/.ssh/known_hosts
+
+# Scan and add host key to known_hosts
+ssh-keyscan -H <host> >> ~/.ssh/known_hosts
+
+# Scan host key on specific port
+ssh-keyscan -H -p <port> <host> >> ~/.ssh/known_hosts
+
+# Show remote server host key
+ssh-keyscan <host>
+
+# Show remote server host key fingerprint
+ssh-keyscan <host> 2>/dev/null | ssh-keygen -lf -
+
+% ssh, tunnels, port-forwarding
+
+# Local port forwarding (access remote service locally)
+ssh -L <local_port>:localhost:<remote_port> <user>@<host>
+
+# Local forwarding to a third-party host via SSH server
+ssh -L <local_port>:<target_host>:<target_port> <user>@<host>
+
+# Local forwarding in background (no shell)
+ssh -fNL <local_port>:localhost:<remote_port> <user>@<host>
+
+# Remote port forwarding (expose local service to remote)
+ssh -R <remote_port>:localhost:<local_port> <user>@<host>
+
+# Remote forwarding in background
+ssh -fNR <remote_port>:localhost:<local_port> <user>@<host>
+
+# Dynamic port forwarding (SOCKS5 proxy)
+ssh -D <local_port> <user>@<host>
+
+# Dynamic forwarding in background
+ssh -fND <local_port> <user>@<host>
+
+# Forward to a remote database (PostgreSQL)
+ssh -L 5432:localhost:5432 <user>@<host>
+
+# Forward to a remote database (MySQL)
+ssh -L 3306:localhost:3306 <user>@<host>
+
+# Forward to a remote database (SQL Server)
+ssh -L 1433:localhost:1433 <user>@<host>
+
+# Forward to a remote Redis
+ssh -L 6379:localhost:6379 <user>@<host>
+
+# Forward to a remote MongoDB
+ssh -L 27017:localhost:27017 <user>@<host>
+
+# Forward multiple ports at once
+ssh -L <local_port1>:localhost:<remote_port1> -L <local_port2>:localhost:<remote_port2> <user>@<host>
+
+# Jump host / bastion (ProxyJump)
+ssh -J <bastion_user>@<bastion_host> <user>@<host>
+
+# Multi-hop jump through multiple bastions
+ssh -J <bastion1_user>@<bastion1>,<bastion2_user>@<bastion2> <user>@<host>
+
+# Jump host with specific port
+ssh -J <bastion_user>@<bastion_host>:<bastion_port> <user>@<host>
+
+# List active SSH tunnels
+ps aux | grep "ssh -[fLRD]"
+
+# Kill a specific SSH tunnel by port
+kill $(lsof -t -i:<local_port> -sTCP:LISTEN)
+
+# Kill all SSH tunnels
+pkill -f "ssh -[fLRD]"
+
+# Verify tunnel is working
+curl -s http://localhost:<local_port> > /dev/null && echo "Tunnel OK" || echo "Tunnel FAILED"
+
+# Use SOCKS proxy with curl
+curl --socks5 localhost:<local_port> <url>
+
+% ssh, scp, file-transfer
+
+# Copy file to remote server
+scp <local_file> <user>@<host>:<remote_path>
+
+# Copy file from remote server
+scp <user>@<host>:<remote_path> <local_file>
+
+# Copy directory to remote (recursive)
+scp -r <local_dir> <user>@<host>:<remote_path>
+
+# Copy directory from remote (recursive)
+scp -r <user>@<host>:<remote_path> <local_dir>
+
+# Copy with specific port
+scp -P <port> <local_file> <user>@<host>:<remote_path>
+
+# Copy with specific key
+scp -i <key_file> <local_file> <user>@<host>:<remote_path>
+
+# Copy with compression
+scp -C <local_file> <user>@<host>:<remote_path>
+
+# Copy with bandwidth limit (KB/s)
+scp -l <bandwidth_kb> <local_file> <user>@<host>:<remote_path>
+
+# Copy preserving timestamps and permissions
+scp -p <local_file> <user>@<host>:<remote_path>
+
+# Copy between two remote servers
+scp <user1>@<host1>:<path1> <user2>@<host2>:<path2>
+
+# Copy via jump host
+scp -o ProxyJump=<bastion_user>@<bastion_host> <local_file> <user>@<host>:<remote_path>
+
+# Copy multiple files to remote
+scp <file1> <file2> <file3> <user>@<host>:<remote_path>
+
+# Copy with verbose output
+scp -v <local_file> <user>@<host>:<remote_path>
+
+# Copy with quiet mode (no progress)
+scp -q <local_file> <user>@<host>:<remote_path>
+
+% ssh, sftp, interactive
+
+# Open SFTP session
+sftp <user>@<host>
+
+# Open SFTP on specific port
+sftp -P <port> <user>@<host>
+
+# Open SFTP with specific key
+sftp -i <key_file> <user>@<host>
+
+# SFTP: list remote files
+ls
+
+# SFTP: list local files
+lls
+
+# SFTP: change remote directory
+cd <remote_path>
+
+# SFTP: change local directory
+lcd <local_path>
+
+# SFTP: show remote working directory
+pwd
+
+# SFTP: show local working directory
+lpwd
+
+# SFTP: upload a file
+put <local_file>
+
+# SFTP: upload a file with specific remote name
+put <local_file> <remote_file>
+
+# SFTP: upload directory (recursive)
+put -r <local_dir>
+
+# SFTP: download a file
+get <remote_file>
+
+# SFTP: download a file with specific local name
+get <remote_file> <local_file>
+
+# SFTP: download directory (recursive)
+get -r <remote_dir>
+
+# SFTP: create remote directory
+mkdir <remote_dir>
+
+# SFTP: remove remote file
+rm <remote_file>
+
+# SFTP: remove remote directory
+rmdir <remote_dir>
+
+# SFTP: rename remote file
+rename <old_name> <new_name>
+
+# SFTP: change remote file permissions
+chmod <permissions> <remote_file>
+
+# SFTP: change remote file owner
+chown <uid> <remote_file>
+
+# SFTP: show remote file details
+stat <remote_file>
+
+# SFTP: exit session
+bye
+
+# SFTP batch mode (non-interactive)
+sftp -b <batch_file> <user>@<host>
+
+% ssh, rsync, sync
+
+# Sync local to remote
+rsync -avz <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync remote to local
+rsync -avz <user>@<host>:<remote_path>/ <local_dir>/
+
+# Sync with specific SSH port
+rsync -avz -e "ssh -p <port>" <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with specific SSH key
+rsync -avz -e "ssh -i <key_file>" <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with delete (mirror exactly, remove extra files on dest)
+rsync -avz --delete <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync dry run (preview changes)
+rsync -avzn <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with progress bar
+rsync -avz --progress <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with human-readable progress
+rsync -avzh --progress <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync excluding files/directories
+rsync -avz --exclude='<pattern>' <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync excluding multiple patterns
+rsync -avz --exclude='node_modules' --exclude='.git' --exclude='*.log' <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync excluding from file
+rsync -avz --exclude-from='<exclude_file>' <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync only specific file types
+rsync -avz --include='*.go' --exclude='*' <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with bandwidth limit (KB/s)
+rsync -avz --bwlimit=<bandwidth_kb> <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync with compression
+rsync -avzz <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync preserving hard links
+rsync -avzH <local_dir>/ <user>@<host>:<remote_path>/
+
+# Resume interrupted transfer
+rsync -avz --partial --progress <local_dir>/ <user>@<host>:<remote_path>/
+
+# Sync via jump host
+rsync -avz -e "ssh -J <bastion_user>@<bastion_host>" <local_dir>/ <user>@<host>:<remote_path>/
+
+# Backup with timestamped directory
+rsync -avz <user>@<host>:<remote_path>/ <local_dir>/backup_$(date +%Y%m%d_%H%M%S)/
+
+% ssh, linux, users, manage
+
+# Create a new user
+ssh <user>@<host> "sudo useradd -m -s /bin/bash <new_user>"
+
+# Create user with home directory and shell
+ssh <user>@<host> "sudo useradd -m -s /bin/bash -c '<full_name>' <new_user>"
+
+# Create user and add to groups
+ssh <user>@<host> "sudo useradd -m -s /bin/bash -G <groups> <new_user>"
+
+# Set password for a user
+ssh <user>@<host> "echo '<new_user>:<password>' | sudo chpasswd"
+
+# Force password change on next login
+ssh <user>@<host> "sudo passwd -e <new_user>"
+
+# Delete a user
+ssh <user>@<host> "sudo userdel <new_user>"
+
+# Delete user and their home directory
+ssh <user>@<host> "sudo userdel -r <new_user>"
+
+# Lock a user account
+ssh <user>@<host> "sudo usermod -L <new_user>"
+
+# Unlock a user account
+ssh <user>@<host> "sudo usermod -U <new_user>"
+
+# Change user's shell
+ssh <user>@<host> "sudo usermod -s <shell> <new_user>"
+
+# Add user to a group
+ssh <user>@<host> "sudo usermod -aG <group> <new_user>"
+
+# Remove user from a group
+ssh <user>@<host> "sudo gpasswd -d <new_user> <group>"
+
+# List all users
+ssh <user>@<host> "cat /etc/passwd | cut -d: -f1"
+
+# List all users with UID >= 1000 (regular users)
+ssh <user>@<host> "awk -F: '\$3 >= 1000 && \$3 < 65534 {print \$1}' /etc/passwd"
+
+# Show user info
+ssh <user>@<host> "id <new_user>"
+
+# Show user's groups
+ssh <user>@<host> "groups <new_user>"
+
+# List all groups
+ssh <user>@<host> "cat /etc/group | cut -d: -f1"
+
+# Create a new group
+ssh <user>@<host> "sudo groupadd <group>"
+
+# Delete a group
+ssh <user>@<host> "sudo groupdel <group>"
+
+# Show who is logged in
+ssh <user>@<host> "who"
+
+# Show who is logged in (detailed)
+ssh <user>@<host> "w"
+
+# Show last login history
+ssh <user>@<host> "last -n 20"
+
+# Show failed login attempts
+ssh <user>@<host> "sudo lastb -n 20"
+
+# Show login history for a specific user
+ssh <user>@<host> "last <new_user>"
+
+# Change user's home directory
+ssh <user>@<host> "sudo usermod -d /home/<new_home> -m <new_user>"
+
+# Set user account expiry date
+ssh <user>@<host> "sudo usermod -e <expiry_date> <new_user>"
+
+# Show user account details
+ssh <user>@<host> "sudo chage -l <new_user>"
+
+# Set SSH access for a user (add to ssh group)
+ssh <user>@<host> "sudo usermod -aG ssh <new_user>"
+
+# Setup SSH key for a new user on remote
+ssh <user>@<host> "sudo mkdir -p /home/<new_user>/.ssh && sudo cp ~/.ssh/authorized_keys /home/<new_user>/.ssh/ && sudo chown -R <new_user>:<new_user> /home/<new_user>/.ssh && sudo chmod 700 /home/<new_user>/.ssh && sudo chmod 600 /home/<new_user>/.ssh/authorized_keys"
+
+$ shell: echo -e "/bin/bash\n/bin/zsh\n/bin/fish\n/bin/sh\n/usr/sbin/nologin\n/bin/false" --- --header "Shell"
+
+% ssh, linux, files, permissions
+
+# List files on remote
+ssh <user>@<host> "ls -la <remote_path>"
+
+# Show disk usage on remote
+ssh <user>@<host> "df -h"
+
+# Show directory size on remote
+ssh <user>@<host> "du -sh <remote_path>"
+
+# Find files on remote
+ssh <user>@<host> "find <remote_path> -name '<pattern>'"
+
+# Find files by size (larger than)
+ssh <user>@<host> "find <remote_path> -size +<size> -type f"
+
+# Find files modified in last N days
+ssh <user>@<host> "find <remote_path> -mtime -<days> -type f"
+
+# Find and delete files by pattern
+ssh <user>@<host> "find <remote_path> -name '<pattern>' -type f -delete"
+
+# Search file content on remote
+ssh <user>@<host> "grep -rn '<pattern>' <remote_path>"
+
+# Create directory on remote
+ssh <user>@<host> "mkdir -p <remote_path>"
+
+# Remove file on remote
+ssh <user>@<host> "rm <remote_path>"
+
+# Remove directory on remote
+ssh <user>@<host> "rm -rf <remote_path>"
+
+# Move/rename on remote
+ssh <user>@<host> "mv <source> <destination>"
+
+# Copy on remote
+ssh <user>@<host> "cp -r <source> <destination>"
+
+# Change permissions on remote
+ssh <user>@<host> "chmod <permissions> <remote_path>"
+
+# Change permissions recursively
+ssh <user>@<host> "chmod -R <permissions> <remote_path>"
+
+# Change ownership on remote
+ssh <user>@<host> "sudo chown <owner>:<group> <remote_path>"
+
+# Change ownership recursively
+ssh <user>@<host> "sudo chown -R <owner>:<group> <remote_path>"
+
+# Show file permissions in octal
+ssh <user>@<host> "stat -c '%a %n' <remote_path>"
+
+# Create symlink on remote
+ssh <user>@<host> "ln -s <target> <link_name>"
+
+# Read file on remote
+ssh <user>@<host> "cat <remote_path>"
+
+# Read file with line numbers
+ssh <user>@<host> "cat -n <remote_path>"
+
+# Tail file on remote (follow)
+ssh <user>@<host> "tail -f <remote_path>"
+
+# Tail last N lines
+ssh <user>@<host> "tail -n <count> <remote_path>"
+
+# Head first N lines
+ssh <user>@<host> "head -n <count> <remote_path>"
+
+# Edit file on remote (opens locally)
+ssh <user>@<host> "cat <remote_path>" > /tmp/remote_edit && vim /tmp/remote_edit && scp /tmp/remote_edit <user>@<host>:<remote_path>
+
+# Compare local and remote file
+diff <(cat <local_file>) <(ssh <user>@<host> "cat <remote_path>")
+
+# Compress directory on remote
+ssh <user>@<host> "tar -czf <archive>.tar.gz -C <parent_dir> <dir_name>"
+
+# Extract archive on remote
+ssh <user>@<host> "tar -xzf <archive>.tar.gz -C <destination>"
+
+# Compress and download directory
+ssh <user>@<host> "tar -czf - <remote_path>" > <local_archive>.tar.gz
+
+# Upload and extract directory
+tar -czf - <local_dir> | ssh <user>@<host> "tar -xzf - -C <remote_path>"
+
+% ssh, linux, services, systemd
+
+# List all services on remote
+ssh <user>@<host> "sudo systemctl list-units --type=service"
+
+# List running services only
+ssh <user>@<host> "sudo systemctl list-units --type=service --state=running"
+
+# Show service status
+ssh <user>@<host> "sudo systemctl status <service_name>"
+
+# Start a service
+ssh <user>@<host> "sudo systemctl start <service_name>"
+
+# Stop a service
+ssh <user>@<host> "sudo systemctl stop <service_name>"
+
+# Restart a service
+ssh <user>@<host> "sudo systemctl restart <service_name>"
+
+# Reload service configuration
+ssh <user>@<host> "sudo systemctl reload <service_name>"
+
+# Enable service on boot
+ssh <user>@<host> "sudo systemctl enable <service_name>"
+
+# Disable service on boot
+ssh <user>@<host> "sudo systemctl disable <service_name>"
+
+# Show service logs
+ssh <user>@<host> "sudo journalctl -u <service_name> -n 50"
+
+# Follow service logs (tail)
+ssh <user>@<host> "sudo journalctl -u <service_name> -f"
+
+# Show service logs since today
+ssh <user>@<host> "sudo journalctl -u <service_name> --since today"
+
+# Show service logs for last hour
+ssh <user>@<host> "sudo journalctl -u <service_name> --since '1 hour ago'"
+
+# Show all logs since boot
+ssh <user>@<host> "sudo journalctl -b"
+
+# Show failed services
+ssh <user>@<host> "sudo systemctl --failed"
+
+# Reload systemd daemon (after editing unit files)
+ssh <user>@<host> "sudo systemctl daemon-reload"
+
+# Show listening ports
+ssh <user>@<host> "sudo ss -tlnp"
+
+# Show all open connections
+ssh <user>@<host> "sudo ss -tunap"
+
+# Show listening ports (netstat)
+ssh <user>@<host> "sudo netstat -tlnp"
+
+# Kill process by port
+ssh <user>@<host> "sudo fuser -k <port>/tcp"
+
+# Show process using a port
+ssh <user>@<host> "sudo lsof -i :<port>"
+
+% ssh, linux, system, monitoring
+
+# Show system info
+ssh <user>@<host> "uname -a"
+
+# Show OS release info
+ssh <user>@<host> "cat /etc/os-release"
+
+# Show hostname
+ssh <user>@<host> "hostname"
+
+# Show uptime
+ssh <user>@<host> "uptime"
+
+# Show CPU info
+ssh <user>@<host> "lscpu"
+
+# Show memory usage
+ssh <user>@<host> "free -h"
+
+# Show disk usage
+ssh <user>@<host> "df -h"
+
+# Show top processes by CPU
+ssh <user>@<host> "ps aux --sort=-%cpu | head -20"
+
+# Show top processes by memory
+ssh <user>@<host> "ps aux --sort=-%mem | head -20"
+
+# Show real-time process monitor
+ssh <user>@<host> "top -bn1 | head -30"
+
+# Show I/O stats
+ssh <user>@<host> "iostat -xz 1 1"
+
+# Show network traffic stats
+ssh <user>@<host> "sar -n DEV 1 3"
+
+# Show load average
+ssh <user>@<host> "cat /proc/loadavg"
+
+# Show number of CPU cores
+ssh <user>@<host> "nproc"
+
+# Show kernel version
+ssh <user>@<host> "uname -r"
+
+# Show environment variables
+ssh <user>@<host> "env"
+
+# Show specific environment variable
+ssh <user>@<host> "echo \$<var_name>"
+
+# Set environment variable permanently
+ssh <user>@<host> "echo 'export <var_name>=<var_value>' >> ~/.bashrc && source ~/.bashrc"
+
+# Show crontab for current user
+ssh <user>@<host> "crontab -l"
+
+# Edit crontab for current user
+ssh <user>@<host> "crontab -e"
+
+# Show all user crontabs
+ssh <user>@<host> "sudo ls /var/spool/cron/crontabs/"
+
+# Check if reboot is required
+ssh <user>@<host> "test -f /var/run/reboot-required && echo 'Reboot required' || echo 'No reboot needed'"
+
+# Reboot remote server
+ssh <user>@<host> "sudo reboot"
+
+# Shutdown remote server
+ssh <user>@<host> "sudo shutdown -h now"
+
+# Shutdown in N minutes
+ssh <user>@<host> "sudo shutdown -h +<minutes>"
+
+# Cancel scheduled shutdown
+ssh <user>@<host> "sudo shutdown -c"
+
+% ssh, linux, firewall, security
+
+# Show UFW status
+ssh <user>@<host> "sudo ufw status verbose"
+
+# Show UFW rules numbered
+ssh <user>@<host> "sudo ufw status numbered"
+
+# Enable UFW
+ssh <user>@<host> "sudo ufw enable"
+
+# Disable UFW
+ssh <user>@<host> "sudo ufw disable"
+
+# Allow SSH (IMPORTANT: do before enabling UFW)
+ssh <user>@<host> "sudo ufw allow ssh"
+
+# Allow a specific port
+ssh <user>@<host> "sudo ufw allow <port>/tcp"
+
+# Allow port range
+ssh <user>@<host> "sudo ufw allow <start_port>:<end_port>/tcp"
+
+# Allow from specific IP
+ssh <user>@<host> "sudo ufw allow from <ip>"
+
+# Allow from specific IP to specific port
+ssh <user>@<host> "sudo ufw allow from <ip> to any port <port>"
+
+# Allow from subnet
+ssh <user>@<host> "sudo ufw allow from <subnet>"
+
+# Deny a port
+ssh <user>@<host> "sudo ufw deny <port>/tcp"
+
+# Deny from specific IP
+ssh <user>@<host> "sudo ufw deny from <ip>"
+
+# Delete a rule by number
+ssh <user>@<host> "sudo ufw delete <rule_number>"
+
+# Reset UFW to defaults
+ssh <user>@<host> "sudo ufw reset"
+
+# Show iptables rules
+ssh <user>@<host> "sudo iptables -L -n -v"
+
+# Show iptables NAT rules
+ssh <user>@<host> "sudo iptables -t nat -L -n -v"
+
+# Show fail2ban status
+ssh <user>@<host> "sudo fail2ban-client status"
+
+# Show fail2ban jail status
+ssh <user>@<host> "sudo fail2ban-client status sshd"
+
+# Unban an IP from fail2ban
+ssh <user>@<host> "sudo fail2ban-client set sshd unbanip <ip>"
+
+# Show recent SSH login attempts
+ssh <user>@<host> "sudo grep 'sshd' /var/log/auth.log | tail -30"
+
+# Show failed SSH login attempts
+ssh <user>@<host> "sudo grep 'Failed password' /var/log/auth.log | tail -30"
+
+# Show brute force attempts count by IP
+ssh <user>@<host> "sudo grep 'Failed password' /var/log/auth.log | awk '{print \$(NF-3)}' | sort | uniq -c | sort -rn | head -20"
+
+# Check for open ports from outside
+ssh <user>@<host> "sudo nmap -sT localhost"
+
+# Show all established connections
+ssh <user>@<host> "sudo ss -tunap state established"
+
+% ssh, sshd, server-config, hardening
+
+# Edit SSHD config
+ssh <user>@<host> "sudo vim /etc/ssh/sshd_config"
+
+# Show current SSHD config (non-default)
+ssh <user>@<host> "sudo sshd -T | grep -v '#'"
+
+# Test SSHD config syntax
+ssh <user>@<host> "sudo sshd -t"
+
+# Change SSH port
+ssh <user>@<host> "sudo sed -i 's/#Port 22/Port <port>/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Disable root login
+ssh <user>@<host> "sudo sed -i 's/#PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Disable password authentication (key-only)
+ssh <user>@<host> "sudo sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Set max auth attempts
+ssh <user>@<host> "sudo sed -i 's/#MaxAuthTries 6/MaxAuthTries 3/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Set login grace time
+ssh <user>@<host> "sudo sed -i 's/#LoginGraceTime 2m/LoginGraceTime 30/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Allow only specific users
+ssh <user>@<host> "echo 'AllowUsers <allowed_users>' | sudo tee -a /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Disable empty passwords
+ssh <user>@<host> "sudo sed -i 's/#PermitEmptyPasswords no/PermitEmptyPasswords no/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Enable public key authentication
+ssh <user>@<host> "sudo sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Set idle timeout (ClientAlive)
+ssh <user>@<host> "echo -e 'ClientAliveInterval 300\nClientAliveCountMax 2' | sudo tee -a /etc/ssh/sshd_config && sudo systemctl restart sshd"
+
+# Restart SSHD to apply changes
+ssh <user>@<host> "sudo systemctl restart sshd"
+
+# Check SSHD status
+ssh <user>@<host> "sudo systemctl status sshd"
+
+# Show SSHD logs
+ssh <user>@<host> "sudo journalctl -u sshd -n 50"
+
+% ssh, postgresql, remote-database
+
+# Connect to PostgreSQL on remote via tunnel
+ssh -L 5432:localhost:5432 <user>@<host> -N &
+
+# Connect to PostgreSQL after tunnel is up
+psql -h localhost -p 5432 -U <db_user> -d <db_name>
+
+# Run a SQL query on remote PostgreSQL
+ssh <user>@<host> "sudo -u postgres psql -d <db_name> -c '<sql_query>'"
+
+# Run SQL from file on remote
+ssh <user>@<host> "sudo -u postgres psql -d <db_name> -f <sql_file>"
+
+# List PostgreSQL databases on remote
+ssh <user>@<host> "sudo -u postgres psql -l"
+
+# List PostgreSQL users/roles
+ssh <user>@<host> "sudo -u postgres psql -c '\du'"
+
+# Create PostgreSQL database on remote
+ssh <user>@<host> "sudo -u postgres createdb <db_name>"
+
+# Create PostgreSQL user on remote
+ssh <user>@<host> "sudo -u postgres psql -c \"CREATE USER <db_user> WITH PASSWORD '<db_password>';\""
+
+# Grant all privileges on database
+ssh <user>@<host> "sudo -u postgres psql -c \"GRANT ALL PRIVILEGES ON DATABASE <db_name> TO <db_user>;\""
+
+# Drop PostgreSQL database on remote
+ssh <user>@<host> "sudo -u postgres dropdb <db_name>"
+
+# Drop PostgreSQL user on remote
+ssh <user>@<host> "sudo -u postgres dropuser <db_user>"
+
+# Dump PostgreSQL database to local
+ssh <user>@<host> "sudo -u postgres pg_dump <db_name>" > <backup_file>.sql
+
+# Dump PostgreSQL database (compressed)
+ssh <user>@<host> "sudo -u postgres pg_dump -Fc <db_name>" > <backup_file>.dump
+
+# Dump all databases
+ssh <user>@<host> "sudo -u postgres pg_dumpall" > <backup_file>.sql
+
+# Restore PostgreSQL database from local file
+cat <backup_file>.sql | ssh <user>@<host> "sudo -u postgres psql -d <db_name>"
+
+# Restore from compressed dump
+cat <backup_file>.dump | ssh <user>@<host> "sudo -u postgres pg_restore -d <db_name>"
+
+# Show PostgreSQL active connections
+ssh <user>@<host> "sudo -u postgres psql -c \"SELECT pid, usename, datname, state, query FROM pg_stat_activity WHERE state = 'active';\""
+
+# Show PostgreSQL database sizes
+ssh <user>@<host> "sudo -u postgres psql -c \"SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database ORDER BY pg_database_size(datname) DESC;\""
+
+# Show PostgreSQL table sizes in a database
+ssh <user>@<host> "sudo -u postgres psql -d <db_name> -c \"SELECT tablename, pg_size_pretty(pg_total_relation_size(tablename::text)) FROM pg_tables WHERE schemaname='public' ORDER BY pg_total_relation_size(tablename::text) DESC;\""
+
+# Kill a PostgreSQL connection by PID
+ssh <user>@<host> "sudo -u postgres psql -c \"SELECT pg_terminate_backend(<pid>);\""
+
+# Show PostgreSQL config file location
+ssh <user>@<host> "sudo -u postgres psql -c 'SHOW config_file;'"
+
+# Show PostgreSQL log file location
+ssh <user>@<host> "sudo -u postgres psql -c 'SHOW log_directory;'"
+
+# Edit PostgreSQL config
+ssh <user>@<host> "sudo vim /etc/postgresql/*/main/postgresql.conf"
+
+# Edit pg_hba.conf (authentication)
+ssh <user>@<host> "sudo vim /etc/postgresql/*/main/pg_hba.conf"
+
+# Reload PostgreSQL config
+ssh <user>@<host> "sudo systemctl reload postgresql"
+
+# Restart PostgreSQL
+ssh <user>@<host> "sudo systemctl restart postgresql"
+
+# Show PostgreSQL version
+ssh <user>@<host> "sudo -u postgres psql -c 'SELECT version();'"
+
+# Show PostgreSQL status
+ssh <user>@<host> "sudo systemctl status postgresql"
+
+# Check PostgreSQL replication status
+ssh <user>@<host> "sudo -u postgres psql -c 'SELECT * FROM pg_stat_replication;'"
+
+# Show PostgreSQL max connections
+ssh <user>@<host> "sudo -u postgres psql -c 'SHOW max_connections;'"
+
+# List extensions installed
+ssh <user>@<host> "sudo -u postgres psql -d <db_name> -c 'SELECT * FROM pg_extension;'"
+
+# Show slow queries
+ssh <user>@<host> "sudo -u postgres psql -d <db_name> -c \"SELECT pid, now() - pg_stat_activity.query_start AS duration, query FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC LIMIT 10;\""
+
+% ssh, sqlserver, remote-database
+
+# Connect to SQL Server on remote via tunnel
+ssh -L 1433:localhost:1433 <user>@<host> -N &
+
+# Connect to SQL Server after tunnel (sqlcmd)
+sqlcmd -S localhost,1433 -U <db_user> -P '<db_password>'
+
+# Connect to SQL Server (mssql-cli)
+mssql-cli -S localhost -U <db_user> -P '<db_password>'
+
+# Run SQL query on remote SQL Server
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q '<sql_query>'"
+
+# Run SQL from file on remote
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -i <sql_file>"
+
+# List SQL Server databases
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'SELECT name FROM sys.databases;'"
+
+# Create SQL Server database
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'CREATE DATABASE <db_name>;'"
+
+# Drop SQL Server database
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'DROP DATABASE <db_name>;'"
+
+# Create SQL Server login
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q \"CREATE LOGIN <new_login> WITH PASSWORD = '<new_password>';\""
+
+# Create SQL Server database user
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -d <db_name> -Q \"CREATE USER <new_login> FOR LOGIN <new_login>;\""
+
+# Grant db_owner role
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -d <db_name> -Q \"ALTER ROLE db_owner ADD MEMBER <new_login>;\""
+
+# Show SQL Server version
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'SELECT @@VERSION;'"
+
+# Show active connections
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'SELECT session_id, login_name, status, program_name FROM sys.dm_exec_sessions WHERE is_user_process = 1;'"
+
+# Show database sizes
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'EXEC sp_databases;'"
+
+# Backup SQL Server database
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q \"BACKUP DATABASE <db_name> TO DISK = '/var/opt/mssql/backup/<db_name>.bak';\""
+
+# Restore SQL Server database
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q \"RESTORE DATABASE <db_name> FROM DISK = '/var/opt/mssql/backup/<db_name>.bak' WITH REPLACE;\""
+
+# Show SQL Server service status
+ssh <user>@<host> "sudo systemctl status mssql-server"
+
+# Restart SQL Server
+ssh <user>@<host> "sudo systemctl restart mssql-server"
+
+# Show SQL Server error log
+ssh <user>@<host> "sudo cat /var/opt/mssql/log/errorlog | tail -50"
+
+# Kill a SQL Server session
+ssh <user>@<host> "sqlcmd -S localhost -U <db_user> -P '<db_password>' -Q 'KILL <session_id>;'"
+
+% ssh, mysql, remote-database
+
+# Connect to MySQL on remote via tunnel
+ssh -L 3306:localhost:3306 <user>@<host> -N &
+
+# Connect to MySQL after tunnel
+mysql -h 127.0.0.1 -P 3306 -u <db_user> -p
+
+# Run SQL query on remote MySQL
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e '<sql_query>'"
+
+# Run SQL on specific database
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' <db_name> -e '<sql_query>'"
+
+# List MySQL databases
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e 'SHOW DATABASES;'"
+
+# Create MySQL database
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e 'CREATE DATABASE <db_name>;'"
+
+# Drop MySQL database
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e 'DROP DATABASE <db_name>;'"
+
+# Create MySQL user
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e \"CREATE USER '<new_login>'@'localhost' IDENTIFIED BY '<new_password>';\""
+
+# Grant all privileges
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e \"GRANT ALL PRIVILEGES ON <db_name>.* TO '<new_login>'@'localhost'; FLUSH PRIVILEGES;\""
+
+# Dump MySQL database to local
+ssh <user>@<host> "mysqldump -u <db_user> -p'<db_password>' <db_name>" > <backup_file>.sql
+
+# Dump all MySQL databases
+ssh <user>@<host> "mysqldump -u <db_user> -p'<db_password>' --all-databases" > <backup_file>.sql
+
+# Restore MySQL database
+cat <backup_file>.sql | ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' <db_name>"
+
+# Show MySQL active connections
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e 'SHOW PROCESSLIST;'"
+
+# Show MySQL database sizes
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e \"SELECT table_schema, ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS 'Size (MB)' FROM information_schema.tables GROUP BY table_schema ORDER BY SUM(data_length + index_length) DESC;\""
+
+# Show MySQL status
+ssh <user>@<host> "sudo systemctl status mysql"
+
+# Restart MySQL
+ssh <user>@<host> "sudo systemctl restart mysql"
+
+# Show MySQL version
+ssh <user>@<host> "mysql -u <db_user> -p'<db_password>' -e 'SELECT VERSION();'"
+
+% ssh, redis, remote
+
+# Connect to Redis on remote via tunnel
+ssh -L 6379:localhost:6379 <user>@<host> -N &
+
+# Connect to Redis after tunnel
+redis-cli -h localhost -p 6379
+
+# Run Redis command on remote
+ssh <user>@<host> "redis-cli <redis_command>"
+
+# Show Redis info
+ssh <user>@<host> "redis-cli INFO"
+
+# Show Redis memory usage
+ssh <user>@<host> "redis-cli INFO memory"
+
+# List all Redis keys
+ssh <user>@<host> "redis-cli KEYS '*'"
+
+# List keys by pattern
+ssh <user>@<host> "redis-cli KEYS '<pattern>'"
+
+# Get a Redis key value
+ssh <user>@<host> "redis-cli GET <redis_key>"
+
+# Set a Redis key value
+ssh <user>@<host> "redis-cli SET <redis_key> '<value>'"
+
+# Delete a Redis key
+ssh <user>@<host> "redis-cli DEL <redis_key>"
+
+# Show Redis database size
+ssh <user>@<host> "redis-cli DBSIZE"
+
+# Flush current Redis database
+ssh <user>@<host> "redis-cli FLUSHDB"
+
+# Flush all Redis databases
+ssh <user>@<host> "redis-cli FLUSHALL"
+
+# Show Redis slow queries log
+ssh <user>@<host> "redis-cli SLOWLOG GET 10"
+
+# Show Redis clients connected
+ssh <user>@<host> "redis-cli CLIENT LIST"
+
+# Monitor Redis commands in real-time
+ssh <user>@<host> "redis-cli MONITOR"
+
+# Show Redis service status
+ssh <user>@<host> "sudo systemctl status redis"
+
+# Restart Redis
+ssh <user>@<host> "sudo systemctl restart redis"
+
+# Save Redis snapshot
+ssh <user>@<host> "redis-cli BGSAVE"
+
+% ssh, docker, remote-containers
+
+# List running containers on remote
+ssh <user>@<host> "docker ps"
+
+# List all containers (including stopped)
+ssh <user>@<host> "docker ps -a"
+
+# Show container logs
+ssh <user>@<host> "docker logs <container>"
+
+# Follow container logs
+ssh <user>@<host> "docker logs -f <container>"
+
+# Show container logs with timestamps
+ssh <user>@<host> "docker logs -t --tail 100 <container>"
+
+# Execute command in container
+ssh <user>@<host> "docker exec -it <container> /bin/sh"
+
+# Execute command in container (bash)
+ssh <user>@<host> "docker exec -it <container> /bin/bash"
+
+# Start a container
+ssh <user>@<host> "docker start <container>"
+
+# Stop a container
+ssh <user>@<host> "docker stop <container>"
+
+# Restart a container
+ssh <user>@<host> "docker restart <container>"
+
+# Remove a container
+ssh <user>@<host> "docker rm <container>"
+
+# Force remove a running container
+ssh <user>@<host> "docker rm -f <container>"
+
+# Show container stats (CPU, memory)
+ssh <user>@<host> "docker stats --no-stream"
+
+# Show container inspect details
+ssh <user>@<host> "docker inspect <container>"
+
+# Show container IP address
+ssh <user>@<host> "docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>"
+
+# Show container environment variables
+ssh <user>@<host> "docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' <container>"
+
+# List Docker images on remote
+ssh <user>@<host> "docker images"
+
+# Pull image on remote
+ssh <user>@<host> "docker pull <image>"
+
+# Remove image on remote
+ssh <user>@<host> "docker rmi <image>"
+
+# Show Docker disk usage on remote
+ssh <user>@<host> "docker system df"
+
+# Clean up Docker on remote
+ssh <user>@<host> "docker system prune -af"
+
+# Docker Compose up on remote
+ssh <user>@<host> "cd <project_dir> && docker compose up -d"
+
+# Docker Compose down on remote
+ssh <user>@<host> "cd <project_dir> && docker compose down"
+
+# Docker Compose logs on remote
+ssh <user>@<host> "cd <project_dir> && docker compose logs -f"
+
+# Docker Compose restart on remote
+ssh <user>@<host> "cd <project_dir> && docker compose restart"
+
+# Copy file from container to remote host
+ssh <user>@<host> "docker cp <container>:<container_path> <remote_path>"
+
+# Copy file from remote host to container
+ssh <user>@<host> "docker cp <remote_path> <container>:<container_path>"
+
+% ssh, nginx, webserver
+
+# Test Nginx config on remote
+ssh <user>@<host> "sudo nginx -t"
+
+# Reload Nginx
+ssh <user>@<host> "sudo systemctl reload nginx"
+
+# Restart Nginx
+ssh <user>@<host> "sudo systemctl restart nginx"
+
+# Show Nginx status
+ssh <user>@<host> "sudo systemctl status nginx"
+
+# Show Nginx access logs
+ssh <user>@<host> "sudo tail -f /var/log/nginx/access.log"
+
+# Show Nginx error logs
+ssh <user>@<host> "sudo tail -f /var/log/nginx/error.log"
+
+# List Nginx enabled sites
+ssh <user>@<host> "ls -la /etc/nginx/sites-enabled/"
+
+# List Nginx available sites
+ssh <user>@<host> "ls -la /etc/nginx/sites-available/"
+
+# Enable a Nginx site
+ssh <user>@<host> "sudo ln -s /etc/nginx/sites-available/<site> /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx"
+
+# Disable a Nginx site
+ssh <user>@<host> "sudo rm /etc/nginx/sites-enabled/<site> && sudo systemctl reload nginx"
+
+# Show Nginx main config
+ssh <user>@<host> "sudo cat /etc/nginx/nginx.conf"
+
+# Check SSL certificate expiry
+ssh <user>@<host> "echo | openssl s_client -servername <domain> -connect <domain>:443 2>/dev/null | openssl x509 -noout -dates"
+
+# Renew Let's Encrypt certificates
+ssh <user>@<host> "sudo certbot renew"
+
+# Obtain new Let's Encrypt certificate
+ssh <user>@<host> "sudo certbot --nginx -d <domain>"
+
+% ssh, packages, updates
+
+# Update package list (Debian/Ubuntu)
+ssh <user>@<host> "sudo apt update"
+
+# Upgrade all packages (Debian/Ubuntu)
+ssh <user>@<host> "sudo apt upgrade -y"
+
+# Full upgrade (Debian/Ubuntu)
+ssh <user>@<host> "sudo apt full-upgrade -y"
+
+# Install a package (Debian/Ubuntu)
+ssh <user>@<host> "sudo apt install -y <package>"
+
+# Remove a package (Debian/Ubuntu)
+ssh <user>@<host> "sudo apt remove -y <package>"
+
+# Search for a package (Debian/Ubuntu)
+ssh <user>@<host> "apt search <package>"
+
+# Show installed packages (Debian/Ubuntu)
+ssh <user>@<host> "dpkg -l | grep <search>"
+
+# Clean apt cache
+ssh <user>@<host> "sudo apt autoremove -y && sudo apt autoclean"
+
+# Update packages (RHEL/CentOS/Fedora)
+ssh <user>@<host> "sudo dnf update -y"
+
+# Install package (RHEL/CentOS/Fedora)
+ssh <user>@<host> "sudo dnf install -y <package>"
+
+# Update packages (Arch)
+ssh <user>@<host> "sudo pacman -Syu"
+
+# Install package (Arch)
+ssh <user>@<host> "sudo pacman -S <package>"
+
+# Show security updates available
+ssh <user>@<host> "sudo apt list --upgradable 2>/dev/null | grep -i security"
+
+# Check if services need restart after upgrade
+ssh <user>@<host> "sudo needrestart -l" 2>/dev/null || echo "needrestart not installed"
+
+% ssh, multiplexing, persistent
+
+# Enable SSH multiplexing (add to ~/.ssh/config)
+echo -e "Host *\n  ControlMaster auto\n  ControlPath ~/.ssh/sockets/%r@%h-%p\n  ControlPersist 600" >> ~/.ssh/config && mkdir -p ~/.ssh/sockets
+
+# Check if multiplexed connection exists
+ssh -O check <user>@<host>
+
+# Stop a multiplexed connection
+ssh -O stop <user>@<host>
+
+# Exit/terminate multiplexed connection
+ssh -O exit <user>@<host>
+
+# Use tmux on remote for persistent sessions
+ssh <user>@<host> -t "tmux new -s <session_name>"
+
+# Attach to existing tmux session on remote
+ssh <user>@<host> -t "tmux attach -t <session_name>"
+
+# List tmux sessions on remote
+ssh <user>@<host> "tmux ls"
+
+# Kill a tmux session on remote
+ssh <user>@<host> "tmux kill-session -t <session_name>"
+
+# Use screen on remote for persistent sessions
+ssh <user>@<host> -t "screen -S <session_name>"
+
+# Reattach to screen session
+ssh <user>@<host> -t "screen -r <session_name>"
+
+# List screen sessions
+ssh <user>@<host> "screen -ls"
+
+# Run a command that persists after disconnect
+ssh <user>@<host> "nohup <command> > /tmp/output.log 2>&1 &"
+
+# Run in background with disown
+ssh <user>@<host> "nohup <command> &>/dev/null & disown"

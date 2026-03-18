@@ -1,0 +1,513 @@
+% nginx, web, server, proxy, ssl
+
+; ── SERVICE MANAGEMENT ─────────────────────────────────────────
+
+# nginx: start service
+sudo systemctl start nginx
+
+# nginx: stop service
+sudo systemctl stop nginx
+
+# nginx: restart service
+sudo systemctl restart nginx
+
+# nginx: reload configuration (graceful, no downtime)
+sudo systemctl reload nginx
+
+# nginx: show service status
+systemctl status nginx
+
+# nginx: enable at boot
+sudo systemctl enable nginx
+
+# nginx: disable at boot
+sudo systemctl disable nginx
+
+# nginx: test configuration syntax
+sudo nginx -t
+
+# nginx: show version
+nginx -v
+
+# nginx: show version and compiled modules
+nginx -V
+
+# nginx: show compiled configuration
+nginx -V 2>&1 | tr ' ' '\n' | grep -E '^--'
+
+# nginx: send reload signal directly
+sudo nginx -s reload
+
+# nginx: send quit signal (graceful shutdown)
+sudo nginx -s quit
+
+# nginx: send stop signal (fast shutdown)
+sudo nginx -s stop
+
+; ── CONFIGURATION PATHS ────────────────────────────────────────
+
+# nginx: show config file path
+nginx -t 2>&1 | grep -oP 'file \K\S+'
+
+# nginx: show main config
+sudo cat /etc/nginx/nginx.conf
+
+# nginx: edit main config
+sudo $EDITOR /etc/nginx/nginx.conf
+
+# nginx: edit a site config
+sudo $EDITOR /etc/nginx/<site_config>
+
+# nginx: list all config files included
+sudo nginx -T 2>&1 | grep -E '# configuration file'
+
+# nginx: dump full resolved configuration
+sudo nginx -T
+
+; ── VIRTUAL HOSTS / SITES ─────────────────────────────────────
+
+# nginx: create sites-available and sites-enabled dirs
+sudo mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled
+
+# nginx: list enabled sites
+ls -la /etc/nginx/sites-enabled/
+
+# nginx: list available sites
+ls -la /etc/nginx/sites-available/
+
+# nginx: enable a site (create symlink)
+sudo ln -s /etc/nginx/sites-available/<site_available> /etc/nginx/sites-enabled/<site_available>
+
+# nginx: disable a site (remove symlink)
+sudo rm /etc/nginx/sites-enabled/<site_enabled>
+
+# nginx: edit an available site config
+sudo $EDITOR /etc/nginx/sites-available/<site_available>
+
+# nginx: create new site config from template (basic server block)
+echo 'server {
+    listen 80;
+    server_name <domain>;
+    root <webroot>;
+    index index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}' | sudo tee /etc/nginx/sites-available/<domain>
+
+# nginx: create reverse proxy site config
+echo 'server {
+    listen 80;
+    server_name <domain>;
+
+    location / {
+        proxy_pass http://<backend_host>:<backend_port>;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}' | sudo tee /etc/nginx/sites-available/<domain>
+
+; ── PROXY PASS ─────────────────────────────────────────────────
+
+# nginx config: basic proxy_pass directive
+echo '    location / {
+        proxy_pass http://<backend_host>:<backend_port>;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }'
+
+# nginx config: proxy_pass with WebSocket support
+echo '    location <ws_path> {
+        proxy_pass http://<backend_host>:<backend_port>;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }'
+
+; ── SSL / TLS ──────────────────────────────────────────────────
+
+# nginx config: SSL server block
+echo 'server {
+    listen 443 ssl;
+    server_name <domain>;
+
+    ssl_certificate /etc/letsencrypt/live/<domain>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<domain>/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    root <webroot>;
+    index index.html;
+}'
+
+# nginx config: redirect HTTP to HTTPS
+echo 'server {
+    listen 80;
+    server_name <domain>;
+    return 301 https://$host$request_uri;
+}'
+
+# nginx config: redirect www to non-www
+echo 'server {
+    listen 80;
+    listen 443 ssl;
+    server_name www.<domain>;
+    return 301 https://<domain>$request_uri;
+}'
+
+# nginx config: HSTS header (strict transport security)
+echo '    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;'
+
+; ── CERTBOT / LETS ENCRYPT ─────────────────────────────────────
+
+# certbot: install certbot and nginx plugin
+sudo pacman -S certbot certbot-nginx
+
+# certbot: generate SSL certificate for a domain
+sudo certbot --nginx -d <domain>
+
+# certbot: generate certificate for domain and www subdomain
+sudo certbot --nginx -d <domain> -d www.<domain>
+
+# certbot: generate certificate (standalone, port 80 must be free)
+sudo certbot certonly --standalone -d <domain>
+
+# certbot: generate certificate (webroot method)
+sudo certbot certonly --webroot -w <webroot> -d <domain>
+
+# certbot: renew all certificates
+sudo certbot renew
+
+# certbot: dry run renewal test
+sudo certbot renew --dry-run
+
+# certbot: show all managed certificates
+sudo certbot certificates
+
+# certbot: delete a certificate
+sudo certbot delete --cert-name <domain>
+
+# certbot: auto-renew with systemd timer
+sudo systemctl enable --now certbot-renew.timer
+
+# certbot: check auto-renew timer status
+systemctl status certbot-renew.timer
+
+# SSL: show certificate info for a domain
+echo | openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null | openssl x509 -noout -text | head -30
+
+# SSL: check certificate expiry
+echo | openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null | openssl x509 -noout -dates
+
+# SSL: test SSL configuration online reference
+echo "Visit: https://www.ssllabs.com/ssltest/analyze.html?d=<domain>"
+
+; ── SECURITY HEADERS ───────────────────────────────────────────
+
+# nginx config: common security headers block
+echo '    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+    add_header Content-Security-Policy "default-src '\''self'\''" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;'
+
+# nginx config: CORS headers for a location
+echo '    location <api_path> {
+        add_header Access-Control-Allow-Origin "<allowed_origin>";
+        add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS";
+        add_header Access-Control-Allow-Headers "Authorization, Content-Type";
+        add_header Access-Control-Max-Age 86400;
+    }'
+
+; ── BASIC AUTH ─────────────────────────────────────────────────
+
+# nginx: create htpasswd file (install httpd-tools first)
+sudo htpasswd -c /etc/nginx/.htpasswd <username>
+
+# nginx: add user to existing htpasswd file
+sudo htpasswd /etc/nginx/.htpasswd <username>
+
+# nginx config: basic auth for a location
+echo '    location <protected_path> {
+        auth_basic "Restricted Area";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+    }'
+
+; ── IP WHITELIST / BLACKLIST ───────────────────────────────────
+
+# nginx config: allow specific IPs only
+echo '    location <protected_path> {
+        allow <allowed_ip>;
+        deny all;
+    }'
+
+# nginx config: block specific IPs
+echo '    location / {
+        deny <blocked_ip>;
+        allow all;
+    }'
+
+; ── RATE LIMITING ──────────────────────────────────────────────
+
+# nginx config: rate limiting zone (add to http block)
+echo '    limit_req_zone $binary_remote_addr zone=mylimit:10m rate=<requests_per_second>r/s;'
+
+# nginx config: apply rate limiting to a location
+echo '    location <rate_limited_path> {
+        limit_req zone=mylimit burst=20 nodelay;
+    }'
+
+; ── GZIP COMPRESSION ──────────────────────────────────────────
+
+# nginx config: gzip compression settings (add to http block)
+echo '    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_min_length 256;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;'
+
+; ── CUSTOM ERROR PAGES ─────────────────────────────────────────
+
+# nginx config: custom error pages
+echo '    error_page 404 /404.html;
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }'
+
+; ── LOAD BALANCING ─────────────────────────────────────────────
+
+# nginx config: upstream load balancer (round-robin)
+echo 'upstream <upstream_name> {
+    server <backend1_host>:<backend1_port>;
+    server <backend2_host>:<backend2_port>;
+}
+
+server {
+    listen 80;
+    server_name <domain>;
+    location / {
+        proxy_pass http://<upstream_name>;
+    }
+}'
+
+# nginx config: upstream with weights
+echo 'upstream <upstream_name> {
+    server <backend1_host>:<backend1_port> weight=3;
+    server <backend2_host>:<backend2_port> weight=1;
+}'
+
+# nginx config: upstream least connections
+echo 'upstream <upstream_name> {
+    least_conn;
+    server <backend1_host>:<backend1_port>;
+    server <backend2_host>:<backend2_port>;
+}'
+
+# nginx config: upstream ip-hash (sticky sessions)
+echo 'upstream <upstream_name> {
+    ip_hash;
+    server <backend1_host>:<backend1_port>;
+    server <backend2_host>:<backend2_port>;
+}'
+
+; ── CLIENT & TIMEOUT SETTINGS ──────────────────────────────────
+
+# nginx config: set client max body size (for uploads)
+echo '    client_max_body_size <max_size>m;'
+
+# nginx config: proxy timeout settings
+echo '    proxy_connect_timeout 60s;
+    proxy_send_timeout 60s;
+    proxy_read_timeout 60s;
+    send_timeout 60s;'
+
+# nginx config: keepalive settings
+echo '    keepalive_timeout 65;
+    keepalive_requests 100;'
+
+# nginx config: buffer sizes
+echo '    client_body_buffer_size 16k;
+    client_header_buffer_size 1k;
+    large_client_header_buffers 4 8k;
+    proxy_buffers 8 16k;
+    proxy_buffer_size 32k;'
+
+; ── CACHING ────────────────────────────────────────────────────
+
+# nginx config: proxy cache path (add to http block)
+echo '    proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=my_cache:10m max_size=1g inactive=60m;'
+
+# nginx config: enable proxy caching in a location
+echo '    location / {
+        proxy_cache my_cache;
+        proxy_cache_valid 200 302 10m;
+        proxy_cache_valid 404 1m;
+        proxy_cache_use_stale error timeout updating;
+        add_header X-Cache-Status $upstream_cache_status;
+        proxy_pass http://<backend_host>:<backend_port>;
+    }'
+
+# nginx config: static file caching with expires
+echo '    location ~* \.(jpg|jpeg|png|gif|ico|css|js|woff2)$ {
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }'
+
+; ── STATIC FILE SERVING ────────────────────────────────────────
+
+# nginx config: optimized static file serving
+echo '    location /static/ {
+        alias <static_path>/;
+        expires 30d;
+        access_log off;
+        tcp_nodelay off;
+        open_file_cache max=3000 inactive=120s;
+        open_file_cache_valid 45s;
+        open_file_cache_min_uses 2;
+    }'
+
+# nginx config: sendfile optimization (add to http block)
+echo '    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;'
+
+; ── PERFORMANCE: WORKERS ───────────────────────────────────────
+
+# nginx config: worker processes (set to auto or number of CPU cores)
+echo 'worker_processes auto;'
+
+# nginx config: worker connections
+echo 'events {
+    worker_connections 1024;
+    multi_accept on;
+}'
+
+# nginx: show current number of worker processes
+ps aux | grep 'nginx: worker' | grep -v grep | wc -l
+
+; ── LOGS ───────────────────────────────────────────────────────
+
+# nginx: tail access log
+sudo tail -f /var/log/nginx/access.log
+
+# nginx: tail error log
+sudo tail -f /var/log/nginx/error.log
+
+# nginx: show last 50 lines of access log
+sudo tail -50 /var/log/nginx/access.log
+
+# nginx: show last 50 lines of error log
+sudo tail -50 /var/log/nginx/error.log
+
+# nginx: show access log location
+grep -r 'access_log' /etc/nginx/ 2>/dev/null
+
+# nginx: show error log location
+grep -r 'error_log' /etc/nginx/ 2>/dev/null
+
+# nginx config: custom log format (add to http block)
+echo '    log_format custom '\''$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent" $request_time'\'';
+    access_log /var/log/nginx/access.log custom;'
+
+# nginx logs: top 20 IPs by request count
+sudo awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20
+
+# nginx logs: top 20 most requested URLs
+sudo awk '{print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20
+
+# nginx logs: count of HTTP status codes
+sudo awk '{print $9}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
+
+# nginx logs: show all 404 requests
+sudo awk '$9 == 404 {print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20
+
+# nginx logs: show all 500 errors
+sudo awk '$9 >= 500 {print $0}' /var/log/nginx/access.log | tail -20
+
+# nginx logs: requests per minute (last hour)
+sudo awk -v d="$(date '+%d/%b/%Y:%H' -d '1 hour ago')" '$4 ~ d {print substr($4,14,5)}' /var/log/nginx/access.log | sort | uniq -c
+
+# nginx: rotate logs manually
+sudo nginx -s reopen
+
+; ── TROUBLESHOOTING ────────────────────────────────────────────
+
+# nginx troubleshoot: test configuration syntax
+sudo nginx -t
+
+# nginx troubleshoot: check error log for recent errors
+sudo tail -30 /var/log/nginx/error.log
+
+# nginx troubleshoot: check which process uses port 80
+sudo ss -tlnp | grep ':80'
+
+# nginx troubleshoot: check which process uses port 443
+sudo ss -tlnp | grep ':443'
+
+# nginx troubleshoot: show active connections
+sudo ss -tnp | grep nginx
+
+# nginx troubleshoot: show nginx connection stats (stub_status)
+curl -s http://127.0.0.1/nginx_status 2>/dev/null || echo "Enable stub_status module first"
+
+# nginx troubleshoot: check file permissions on webroot
+ls -la <webroot>
+
+# nginx troubleshoot: check nginx user and group
+ps aux | grep 'nginx: worker' | awk '{print $1}' | head -1
+
+# nginx troubleshoot: fix 502 Bad Gateway (check if backend is running)
+sudo ss -tlnp | grep '<backend_port>'
+
+# nginx troubleshoot: fix 504 Gateway Timeout (increase proxy timeouts)
+echo 'Increase proxy_read_timeout and proxy_connect_timeout in nginx config'
+
+# nginx troubleshoot: fix 413 Request Entity Too Large
+echo 'Increase client_max_body_size in nginx config (e.g., client_max_body_size 100m;)'
+
+# nginx troubleshoot: check SELinux/permissions preventing proxy
+getsebool -a 2>/dev/null | grep httpd || echo "SELinux not active"
+
+# nginx troubleshoot: reload after config change and verify
+sudo nginx -t && sudo systemctl reload nginx && echo "Reload successful"
+
+# nginx troubleshoot: check for duplicate server_name
+sudo nginx -T 2>&1 | grep -E 'server_name' | sort
+
+# nginx troubleshoot: show all listening ports
+sudo nginx -T 2>&1 | grep -E 'listen '
+
+$ site_config: ls /etc/nginx/sites-available/ /etc/nginx/conf.d/ 2>/dev/null --- --header "Select config file"
+$ site_available: ls /etc/nginx/sites-available/ 2>/dev/null --- --header "Select site"
+$ site_enabled: ls /etc/nginx/sites-enabled/ 2>/dev/null --- --header "Select enabled site"
+$ domain: echo "" --- --header "Enter domain name"
+$ webroot: echo -e "/var/www/html\n/usr/share/nginx/html\n/srv/http" --- --header "Select or enter webroot"
+$ backend_host: echo -e "127.0.0.1\nlocalhost" --- --header "Backend host"
+$ backend_port: echo -e "3000\n5000\n8000\n8080\n8443\n9000" --- --header "Backend port"
+$ backend1_host: echo -e "127.0.0.1\nlocalhost" --- --header "Backend 1 host"
+$ backend1_port: echo -e "3000\n8080\n8000" --- --header "Backend 1 port"
+$ backend2_host: echo -e "127.0.0.1\nlocalhost" --- --header "Backend 2 host"
+$ backend2_port: echo -e "3001\n8081\n8001" --- --header "Backend 2 port"
+$ upstream_name: echo -e "backend\napp_servers\napi_servers" --- --header "Upstream group name"
+$ max_size: echo -e "10\n50\n100\n500" --- --header "Max body size (MB)"
+$ username: echo "" --- --header "Enter username"
+$ allowed_ip: echo "" --- --header "Enter allowed IP"
+$ blocked_ip: echo "" --- --header "Enter IP to block"
+$ allowed_origin: echo -e "*\nhttps://example.com" --- --header "Allowed origin"
+$ api_path: echo -e "/api\n/api/v1" --- --header "API path"
+$ protected_path: echo -e "/admin\n/private\n/" --- --header "Protected path"
+$ rate_limited_path: echo -e "/api\n/login\n/" --- --header "Rate limited path"
+$ ws_path: echo -e "/ws\n/socket\n/websocket" --- --header "WebSocket path"
+$ static_path: echo -e "/var/www/static\n/srv/static" --- --header "Static files path"
+$ requests_per_second: echo -e "1\n5\n10\n50" --- --header "Requests per second"

@@ -1,0 +1,2264 @@
+% sql, select, query
+
+# Select all columns from a table
+SELECT * FROM <table_name>;
+
+# Select specific columns from a table
+SELECT <columns> FROM <table_name>;
+
+# Select with alias
+SELECT <column> AS <alias_name> FROM <table_name>;
+
+# Select distinct values
+SELECT DISTINCT <column> FROM <table_name>;
+
+# Select with WHERE clause
+SELECT * FROM <table_name> WHERE <column> = '<value>';
+
+# Select with multiple WHERE conditions (AND)
+SELECT * FROM <table_name> WHERE <column1> = '<value1>' AND <column2> = '<value2>';
+
+# Select with multiple WHERE conditions (OR)
+SELECT * FROM <table_name> WHERE <column1> = '<value1>' OR <column2> = '<value2>';
+
+# Select with NOT condition
+SELECT * FROM <table_name> WHERE NOT <column> = '<value>';
+
+# Select with LIKE pattern matching
+SELECT * FROM <table_name> WHERE <column> LIKE '<like_pattern>';
+
+$ like_pattern: echo -e "%value%\nvalue%\n%value\n_alue\nv_lue\n%val_e%" --- --header "LIKE pattern"
+
+# Select with IN clause
+SELECT * FROM <table_name> WHERE <column> IN ('<value1>', '<value2>', '<value3>');
+
+# Select with BETWEEN range
+SELECT * FROM <table_name> WHERE <column> BETWEEN '<start>' AND '<end>';
+
+# Select where column IS NULL
+SELECT * FROM <table_name> WHERE <column> IS NULL;
+
+# Select where column IS NOT NULL
+SELECT * FROM <table_name> WHERE <column> IS NOT NULL;
+
+# Select with LIMIT (PostgreSQL, SQLite, MySQL)
+SELECT * FROM <table_name> LIMIT <number>;
+
+# Select with LIMIT and OFFSET
+SELECT * FROM <table_name> LIMIT <number> OFFSET <offset>;
+
+# Select with table and column aliases
+SELECT t.<column1>, t.<column2> FROM <table_name> t;
+
+# Select into a new table (copy structure and data)
+SELECT * INTO <new_table> FROM <table_name> WHERE <condition>;
+
+# Select with EXISTS subquery
+SELECT * FROM <table_name> t WHERE EXISTS (SELECT 1 FROM <other_table> o WHERE o.id = t.id);
+
+# Select with NOT EXISTS subquery
+SELECT * FROM <table_name> t WHERE NOT EXISTS (SELECT 1 FROM <other_table> o WHERE o.id = t.id);
+
+# Select with ANY operator
+SELECT * FROM <table_name> WHERE <column> = ANY (SELECT <column> FROM <other_table>);
+
+# Select with ALL operator
+SELECT * FROM <table_name> WHERE <column> > ALL (SELECT <column> FROM <other_table>);
+
+# Select with scalar subquery
+SELECT <column>, (SELECT COUNT(*) FROM <other_table> o WHERE o.fk_id = t.id) AS cnt FROM <table_name> t;
+
+# Select top N rows per group (using ROW_NUMBER)
+SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY <group_col> ORDER BY <order_col> DESC) AS rn FROM <table_name>) sub WHERE rn <= <number>;
+
+
+% sql, order, sort
+
+# Order results ascending
+SELECT * FROM <table_name> ORDER BY <column> ASC;
+
+# Order results descending
+SELECT * FROM <table_name> ORDER BY <column> DESC;
+
+# Order by multiple columns
+SELECT * FROM <table_name> ORDER BY <column1> ASC, <column2> DESC;
+
+# Order by column position
+SELECT <column1>, <column2> FROM <table_name> ORDER BY 1 ASC, 2 DESC;
+
+# Order with NULLS FIRST (PostgreSQL)
+SELECT * FROM <table_name> ORDER BY <column> ASC NULLS FIRST;
+
+# Order with NULLS LAST (PostgreSQL)
+SELECT * FROM <table_name> ORDER BY <column> DESC NULLS LAST;
+
+
+% sql, group, aggregate
+
+# Group by with COUNT
+SELECT <column>, COUNT(*) AS cnt FROM <table_name> GROUP BY <column>;
+
+# Group by with SUM
+SELECT <column>, SUM(<numeric_column>) AS total FROM <table_name> GROUP BY <column>;
+
+# Group by with AVG
+SELECT <column>, AVG(<numeric_column>) AS average FROM <table_name> GROUP BY <column>;
+
+# Group by with MIN and MAX
+SELECT <column>, MIN(<numeric_column>) AS minimum, MAX(<numeric_column>) AS maximum FROM <table_name> GROUP BY <column>;
+
+# Group by with HAVING filter
+SELECT <column>, COUNT(*) AS cnt FROM <table_name> GROUP BY <column> HAVING COUNT(*) > <number>;
+
+# Group by multiple columns
+SELECT <column1>, <column2>, COUNT(*) AS cnt FROM <table_name> GROUP BY <column1>, <column2>;
+
+# Count distinct values
+SELECT COUNT(DISTINCT <column>) FROM <table_name>;
+
+# Group by with rollup (subtotals)
+SELECT <column>, SUM(<numeric_column>) FROM <table_name> GROUP BY ROLLUP(<column>);
+
+# Group by with cube (all combinations)
+SELECT <column1>, <column2>, SUM(<numeric_column>) FROM <table_name> GROUP BY CUBE(<column1>, <column2>);
+
+# Aggregate with FILTER clause (PostgreSQL)
+SELECT COUNT(*) FILTER (WHERE <condition>) AS filtered_count FROM <table_name>;
+
+
+% sql, join
+
+# INNER JOIN - matching rows in both tables
+SELECT * FROM <table1> t1 INNER JOIN <table2> t2 ON t1.<column> = t2.<column>;
+
+# LEFT JOIN - all rows from left table, matching from right
+SELECT * FROM <table1> t1 LEFT JOIN <table2> t2 ON t1.<column> = t2.<column>;
+
+# RIGHT JOIN - all rows from right table, matching from left
+SELECT * FROM <table1> t1 RIGHT JOIN <table2> t2 ON t1.<column> = t2.<column>;
+
+# FULL OUTER JOIN - all rows from both tables
+SELECT * FROM <table1> t1 FULL OUTER JOIN <table2> t2 ON t1.<column> = t2.<column>;
+
+# CROSS JOIN - cartesian product
+SELECT * FROM <table1> CROSS JOIN <table2>;
+
+# SELF JOIN - join table to itself
+SELECT a.<column1>, b.<column2> FROM <table_name> a JOIN <table_name> b ON a.<parent_col> = b.<id_col>;
+
+# LEFT JOIN with NULL check (find rows without match)
+SELECT t1.* FROM <table1> t1 LEFT JOIN <table2> t2 ON t1.<column> = t2.<column> WHERE t2.<column> IS NULL;
+
+# JOIN with multiple conditions
+SELECT * FROM <table1> t1 JOIN <table2> t2 ON t1.<col1> = t2.<col1> AND t1.<col2> = t2.<col2>;
+
+# JOIN with USING (when column names match)
+SELECT * FROM <table1> JOIN <table2> USING (<column>);
+
+# NATURAL JOIN (auto-match column names)
+SELECT * FROM <table1> NATURAL JOIN <table2>;
+
+# Multi-table join
+SELECT * FROM <table1> t1 JOIN <table2> t2 ON t1.id = t2.t1_id JOIN <table3> t3 ON t2.id = t3.t2_id;
+
+# LATERAL JOIN (PostgreSQL) - subquery can reference earlier tables
+SELECT t1.*, sub.* FROM <table1> t1, LATERAL (SELECT * FROM <table2> t2 WHERE t2.fk_id = t1.id LIMIT 3) sub;
+
+
+% sql, cte, with, subquery
+
+# Common Table Expression (CTE)
+WITH cte AS (SELECT * FROM <table_name> WHERE <condition>) SELECT * FROM cte;
+
+# Multiple CTEs
+WITH cte1 AS (SELECT * FROM <table1>), cte2 AS (SELECT * FROM <table2>) SELECT * FROM cte1 JOIN cte2 ON cte1.id = cte2.fk_id;
+
+# Recursive CTE (hierarchical data)
+WITH RECURSIVE tree AS (SELECT id, name, parent_id, 0 AS depth FROM <table_name> WHERE parent_id IS NULL UNION ALL SELECT t.id, t.name, t.parent_id, tree.depth + 1 FROM <table_name> t JOIN tree ON t.parent_id = tree.id) SELECT * FROM tree;
+
+# Recursive CTE for generating a number series
+WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM nums WHERE n < <max_number>) SELECT * FROM nums;
+
+# CTE with INSERT (PostgreSQL - writable CTE)
+WITH moved AS (DELETE FROM <source_table> WHERE <condition> RETURNING *) INSERT INTO <target_table> SELECT * FROM moved;
+
+# Subquery in FROM clause (derived table)
+SELECT sub.* FROM (SELECT <column>, COUNT(*) AS cnt FROM <table_name> GROUP BY <column>) sub WHERE sub.cnt > <number>;
+
+# Subquery in WHERE clause
+SELECT * FROM <table_name> WHERE <column> IN (SELECT <column> FROM <other_table> WHERE <condition>);
+
+# Correlated subquery
+SELECT * FROM <table_name> t WHERE <column> = (SELECT MAX(<column>) FROM <table_name> WHERE <group_col> = t.<group_col>);
+
+
+% sql, window, function, analytic
+
+# ROW_NUMBER - assign sequential numbers
+SELECT *, ROW_NUMBER() OVER (ORDER BY <column>) AS row_num FROM <table_name>;
+
+# ROW_NUMBER partitioned by group
+SELECT *, ROW_NUMBER() OVER (PARTITION BY <group_col> ORDER BY <order_col>) AS row_num FROM <table_name>;
+
+# RANK - rank with gaps for ties
+SELECT *, RANK() OVER (ORDER BY <column> DESC) AS rnk FROM <table_name>;
+
+# DENSE_RANK - rank without gaps for ties
+SELECT *, DENSE_RANK() OVER (ORDER BY <column> DESC) AS dense_rnk FROM <table_name>;
+
+# NTILE - divide rows into N buckets
+SELECT *, NTILE(<n_buckets>) OVER (ORDER BY <column>) AS bucket FROM <table_name>;
+
+# LAG - access previous row value
+SELECT *, LAG(<column>, 1) OVER (ORDER BY <order_col>) AS prev_value FROM <table_name>;
+
+# LEAD - access next row value
+SELECT *, LEAD(<column>, 1) OVER (ORDER BY <order_col>) AS next_value FROM <table_name>;
+
+# Running total with SUM window function
+SELECT *, SUM(<column>) OVER (ORDER BY <order_col> ROWS UNBOUNDED PRECEDING) AS running_total FROM <table_name>;
+
+# Moving average with AVG window function
+SELECT *, AVG(<column>) OVER (ORDER BY <order_col> ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM <table_name>;
+
+# FIRST_VALUE and LAST_VALUE
+SELECT *, FIRST_VALUE(<column>) OVER (PARTITION BY <group_col> ORDER BY <order_col>) AS first_val, LAST_VALUE(<column>) OVER (PARTITION BY <group_col> ORDER BY <order_col> ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_val FROM <table_name>;
+
+# NTH_VALUE - get Nth row value in window
+SELECT *, NTH_VALUE(<column>, 2) OVER (PARTITION BY <group_col> ORDER BY <order_col>) AS second_val FROM <table_name>;
+
+# COUNT window function (running count)
+SELECT *, COUNT(*) OVER (ORDER BY <order_col>) AS running_count FROM <table_name>;
+
+# PERCENT_RANK and CUME_DIST
+SELECT *, PERCENT_RANK() OVER (ORDER BY <column>) AS pct_rank, CUME_DIST() OVER (ORDER BY <column>) AS cumulative_dist FROM <table_name>;
+
+# Named window definition
+SELECT *, ROW_NUMBER() OVER w, SUM(<column>) OVER w FROM <table_name> WINDOW w AS (PARTITION BY <group_col> ORDER BY <order_col>);
+
+
+% sql, insert
+
+# Insert a single row
+INSERT INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>');
+
+# Insert multiple rows
+INSERT INTO <table_name> (<column1>, <column2>) VALUES ('<val1a>', '<val1b>'), ('<val2a>', '<val2b>'), ('<val3a>', '<val3b>');
+
+# Insert from another table
+INSERT INTO <target_table> (<column1>, <column2>) SELECT <column1>, <column2> FROM <source_table> WHERE <condition>;
+
+# Insert with RETURNING (PostgreSQL)
+INSERT INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>') RETURNING *;
+
+# Insert with DEFAULT values
+INSERT INTO <table_name> (<column1>, <column2>) VALUES (DEFAULT, '<value2>');
+
+# Insert or ignore on conflict (PostgreSQL - upsert)
+INSERT INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>') ON CONFLICT (<conflict_column>) DO NOTHING;
+
+# Insert or update on conflict (PostgreSQL - upsert)
+INSERT INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>') ON CONFLICT (<conflict_column>) DO UPDATE SET <column2> = EXCLUDED.<column2>;
+
+# Insert or replace (SQLite)
+INSERT OR REPLACE INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>');
+
+# Insert or ignore (SQLite)
+INSERT OR IGNORE INTO <table_name> (<column1>, <column2>) VALUES ('<value1>', '<value2>');
+
+
+% sql, update
+
+# Update rows
+UPDATE <table_name> SET <column> = '<new_value>' WHERE <condition>;
+
+# Update multiple columns
+UPDATE <table_name> SET <column1> = '<value1>', <column2> = '<value2>' WHERE <condition>;
+
+# Update with subquery
+UPDATE <table_name> SET <column> = (SELECT <column> FROM <other_table> WHERE <condition>) WHERE <condition>;
+
+# Update with JOIN (PostgreSQL)
+UPDATE <table_name> t SET <column> = o.<column> FROM <other_table> o WHERE t.id = o.fk_id;
+
+# Update with RETURNING (PostgreSQL)
+UPDATE <table_name> SET <column> = '<new_value>' WHERE <condition> RETURNING *;
+
+# Update with CASE expression
+UPDATE <table_name> SET <column> = CASE WHEN <condition1> THEN '<value1>' WHEN <condition2> THEN '<value2>' ELSE '<default>' END;
+
+# Increment a numeric column
+UPDATE <table_name> SET <column> = <column> + 1 WHERE <condition>;
+
+
+% sql, delete
+
+# Delete rows matching condition
+DELETE FROM <table_name> WHERE <condition>;
+
+# Delete all rows from table
+DELETE FROM <table_name>;
+
+# Delete with subquery
+DELETE FROM <table_name> WHERE id IN (SELECT id FROM <other_table> WHERE <condition>);
+
+# Delete with RETURNING (PostgreSQL)
+DELETE FROM <table_name> WHERE <condition> RETURNING *;
+
+# Delete duplicates keeping lowest id
+DELETE FROM <table_name> WHERE id NOT IN (SELECT MIN(id) FROM <table_name> GROUP BY <column>);
+
+# Delete with JOIN (PostgreSQL - using USING)
+DELETE FROM <table_name> t USING <other_table> o WHERE t.fk_id = o.id AND o.<condition>;
+
+# Truncate table (fast delete all rows, resets identity)
+TRUNCATE TABLE <table_name>;
+
+# Truncate with CASCADE (PostgreSQL)
+TRUNCATE TABLE <table_name> CASCADE;
+
+# Truncate and restart identity (PostgreSQL)
+TRUNCATE TABLE <table_name> RESTART IDENTITY;
+
+
+% sql, merge, upsert
+
+# MERGE statement (SQL Server / standard SQL)
+MERGE INTO <target_table> AS t USING <source_table> AS s ON t.<key_col> = s.<key_col> WHEN MATCHED THEN UPDATE SET t.<column> = s.<column> WHEN NOT MATCHED THEN INSERT (<column1>, <column2>) VALUES (s.<column1>, s.<column2>);
+
+# MERGE with DELETE (SQL Server)
+MERGE INTO <target_table> AS t USING <source_table> AS s ON t.<key_col> = s.<key_col> WHEN MATCHED AND s.is_deleted = 1 THEN DELETE WHEN MATCHED THEN UPDATE SET t.<column> = s.<column> WHEN NOT MATCHED THEN INSERT (<column1>, <column2>) VALUES (s.<column1>, s.<column2>);
+
+
+% sql, create, table, ddl
+
+# Create a table
+CREATE TABLE <table_name> (<column1> <data_type1> PRIMARY KEY, <column2> <data_type2> NOT NULL, <column3> <data_type3> DEFAULT '<default_value>');
+
+$ data_type1: echo -e "INTEGER\nSERIAL\nBIGSERIAL\nUUID\nINT GENERATED ALWAYS AS IDENTITY" --- --header "Primary key type"
+$ data_type2: echo -e "VARCHAR(255)\nTEXT\nINTEGER\nBIGINT\nBOOLEAN\nNUMERIC(10,2)\nTIMESTAMP\nDATE\nJSONB\nUUID" --- --header "Column type"
+$ data_type3: echo -e "VARCHAR(255)\nTEXT\nINTEGER\nBIGINT\nBOOLEAN\nNUMERIC(10,2)\nTIMESTAMP\nDATE\nJSONB\nUUID" --- --header "Column type"
+
+# Create table if not exists
+CREATE TABLE IF NOT EXISTS <table_name> (<column1> <data_type1> PRIMARY KEY, <column2> <data_type2> NOT NULL);
+
+# Create table with foreign key
+CREATE TABLE <table_name> (id SERIAL PRIMARY KEY, <fk_column> INTEGER REFERENCES <referenced_table>(id) ON DELETE <on_delete_action>);
+
+$ on_delete_action: echo -e "CASCADE\nSET NULL\nSET DEFAULT\nRESTRICT\nNO ACTION" --- --header "ON DELETE action"
+
+# Create table with composite primary key
+CREATE TABLE <table_name> (<column1> INTEGER, <column2> INTEGER, <column3> VARCHAR(255), PRIMARY KEY (<column1>, <column2>));
+
+# Create table with CHECK constraint
+CREATE TABLE <table_name> (id SERIAL PRIMARY KEY, <column> INTEGER CHECK (<column> > 0), status VARCHAR(20) CHECK (status IN ('active', 'inactive', 'pending')));
+
+# Create table with UNIQUE constraint
+CREATE TABLE <table_name> (id SERIAL PRIMARY KEY, email VARCHAR(255) UNIQUE NOT NULL, <column> VARCHAR(255));
+
+# Create table with composite UNIQUE constraint
+CREATE TABLE <table_name> (id SERIAL PRIMARY KEY, <column1> INTEGER, <column2> INTEGER, UNIQUE (<column1>, <column2>));
+
+# Create table as select (CTAS)
+CREATE TABLE <new_table> AS SELECT * FROM <source_table> WHERE <condition>;
+
+# Create temporary table
+CREATE TEMPORARY TABLE <table_name> (<column1> INTEGER, <column2> TEXT);
+
+# Create unlogged table (PostgreSQL - faster writes, no WAL)
+CREATE UNLOGGED TABLE <table_name> (<column1> INTEGER, <column2> TEXT);
+
+
+% sql, alter, table, ddl
+
+# Add a column to table
+ALTER TABLE <table_name> ADD COLUMN <column_name> <data_type>;
+
+$ data_type: echo -e "VARCHAR(255)\nTEXT\nINTEGER\nBIGINT\nBOOLEAN\nNUMERIC(10,2)\nTIMESTAMP\nTIMESTAMPTZ\nDATE\nJSONB\nUUID\nSERIAL" --- --header "Data type"
+
+# Drop a column
+ALTER TABLE <table_name> DROP COLUMN <column_name>;
+
+# Drop column if exists
+ALTER TABLE <table_name> DROP COLUMN IF EXISTS <column_name>;
+
+# Rename a column
+ALTER TABLE <table_name> RENAME COLUMN <old_name> TO <new_name>;
+
+# Rename a table
+ALTER TABLE <old_table_name> RENAME TO <new_table_name>;
+
+# Change column type (PostgreSQL)
+ALTER TABLE <table_name> ALTER COLUMN <column_name> TYPE <data_type>;
+
+# Change column type with conversion (PostgreSQL)
+ALTER TABLE <table_name> ALTER COLUMN <column_name> TYPE <data_type> USING <column_name>::<data_type>;
+
+# Set column default
+ALTER TABLE <table_name> ALTER COLUMN <column_name> SET DEFAULT '<default_value>';
+
+# Drop column default
+ALTER TABLE <table_name> ALTER COLUMN <column_name> DROP DEFAULT;
+
+# Set column NOT NULL
+ALTER TABLE <table_name> ALTER COLUMN <column_name> SET NOT NULL;
+
+# Drop column NOT NULL
+ALTER TABLE <table_name> ALTER COLUMN <column_name> DROP NOT NULL;
+
+# Add primary key constraint
+ALTER TABLE <table_name> ADD PRIMARY KEY (<column_name>);
+
+# Add foreign key constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> FOREIGN KEY (<column_name>) REFERENCES <referenced_table>(<referenced_column>);
+
+# Add unique constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> UNIQUE (<column_name>);
+
+# Add check constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> CHECK (<condition>);
+
+# Drop constraint
+ALTER TABLE <table_name> DROP CONSTRAINT <constraint_name>;
+
+# Add constraint if not exists (PostgreSQL)
+ALTER TABLE <table_name> ADD CONSTRAINT IF NOT EXISTS <constraint_name> UNIQUE (<column_name>);
+
+# Move table to different schema (PostgreSQL)
+ALTER TABLE <table_name> SET SCHEMA <schema_name>;
+
+
+% sql, drop, ddl
+
+# Drop a table
+DROP TABLE <table_name>;
+
+# Drop table if exists
+DROP TABLE IF EXISTS <table_name>;
+
+# Drop table with CASCADE (drop dependent objects)
+DROP TABLE IF EXISTS <table_name> CASCADE;
+
+# Drop multiple tables
+DROP TABLE IF EXISTS <table1>, <table2>, <table3>;
+
+
+% sql, index
+
+# Create an index
+CREATE INDEX <index_name> ON <table_name> (<column_name>);
+
+# Create unique index
+CREATE UNIQUE INDEX <index_name> ON <table_name> (<column_name>);
+
+# Create composite index (multiple columns)
+CREATE INDEX <index_name> ON <table_name> (<column1>, <column2>);
+
+# Create partial index (PostgreSQL)
+CREATE INDEX <index_name> ON <table_name> (<column_name>) WHERE <condition>;
+
+# Create index concurrently (PostgreSQL - non-blocking)
+CREATE INDEX CONCURRENTLY <index_name> ON <table_name> (<column_name>);
+
+# Create GIN index (PostgreSQL - for JSONB, arrays, full text)
+CREATE INDEX <index_name> ON <table_name> USING GIN (<column_name>);
+
+# Create GiST index (PostgreSQL)
+CREATE INDEX <index_name> ON <table_name> USING GiST (<column_name>);
+
+# Create BRIN index (PostgreSQL - for large ordered tables)
+CREATE INDEX <index_name> ON <table_name> USING BRIN (<column_name>);
+
+# Create hash index (PostgreSQL)
+CREATE INDEX <index_name> ON <table_name> USING HASH (<column_name>);
+
+# Create expression index (PostgreSQL)
+CREATE INDEX <index_name> ON <table_name> (LOWER(<column_name>));
+
+# Create index with INCLUDE (PostgreSQL - covering index)
+CREATE INDEX <index_name> ON <table_name> (<column1>) INCLUDE (<column2>, <column3>);
+
+# Drop an index
+DROP INDEX <index_name>;
+
+# Drop index if exists
+DROP INDEX IF EXISTS <index_name>;
+
+# Drop index concurrently (PostgreSQL)
+DROP INDEX CONCURRENTLY <index_name>;
+
+# Reindex a table (PostgreSQL)
+REINDEX TABLE <table_name>;
+
+# Reindex an index (PostgreSQL)
+REINDEX INDEX <index_name>;
+
+# Reindex entire database (PostgreSQL)
+REINDEX DATABASE <database_name>;
+
+
+% sql, view
+
+# Create a view
+CREATE VIEW <view_name> AS SELECT * FROM <table_name> WHERE <condition>;
+
+# Create or replace a view
+CREATE OR REPLACE VIEW <view_name> AS SELECT * FROM <table_name> WHERE <condition>;
+
+# Drop a view
+DROP VIEW IF EXISTS <view_name>;
+
+# Drop view with CASCADE
+DROP VIEW IF EXISTS <view_name> CASCADE;
+
+# Create materialized view (PostgreSQL)
+CREATE MATERIALIZED VIEW <view_name> AS SELECT * FROM <table_name> WHERE <condition>;
+
+# Refresh materialized view (PostgreSQL)
+REFRESH MATERIALIZED VIEW <view_name>;
+
+# Refresh materialized view concurrently (PostgreSQL - requires unique index)
+REFRESH MATERIALIZED VIEW CONCURRENTLY <view_name>;
+
+# Drop materialized view (PostgreSQL)
+DROP MATERIALIZED VIEW IF EXISTS <view_name>;
+
+
+% sql, transaction
+
+# Begin a transaction
+BEGIN;
+
+# Begin transaction with isolation level
+BEGIN TRANSACTION ISOLATION LEVEL <isolation_level>;
+
+$ isolation_level: echo -e "READ UNCOMMITTED\nREAD COMMITTED\nREPEATABLE READ\nSERIALIZABLE" --- --header "Isolation level"
+
+# Commit a transaction
+COMMIT;
+
+# Rollback a transaction
+ROLLBACK;
+
+# Create a savepoint
+SAVEPOINT <savepoint_name>;
+
+# Rollback to a savepoint
+ROLLBACK TO SAVEPOINT <savepoint_name>;
+
+# Release a savepoint
+RELEASE SAVEPOINT <savepoint_name>;
+
+# Set transaction read only
+SET TRANSACTION READ ONLY;
+
+
+% sql, string, function
+
+# Concatenate strings
+SELECT CONCAT(<column1>, ' ', <column2>) FROM <table_name>;
+
+# Concatenate with || operator (PostgreSQL, SQLite)
+SELECT <column1> || ' ' || <column2> FROM <table_name>;
+
+# Substring
+SELECT SUBSTRING(<column> FROM <start_pos> FOR <length>) FROM <table_name>;
+
+# Left and right substring
+SELECT LEFT(<column>, <length>), RIGHT(<column>, <length>) FROM <table_name>;
+
+# Trim whitespace
+SELECT TRIM(<column>) FROM <table_name>;
+
+# Trim specific characters
+SELECT TRIM(<trim_side> '<char>' FROM <column>) FROM <table_name>;
+
+$ trim_side: echo -e "BOTH\nLEADING\nTRAILING" --- --header "Trim side"
+
+# Upper and lower case
+SELECT UPPER(<column>), LOWER(<column>) FROM <table_name>;
+
+# Replace substring
+SELECT REPLACE(<column>, '<old_text>', '<new_text>') FROM <table_name>;
+
+# String length
+SELECT LENGTH(<column>) FROM <table_name>;
+
+# Character length (multi-byte safe)
+SELECT CHAR_LENGTH(<column>) FROM <table_name>;
+
+# Position of substring
+SELECT POSITION('<substring>' IN <column>) FROM <table_name>;
+
+# Repeat a string
+SELECT REPEAT('<string>', <count>) FROM <table_name>;
+
+# Reverse a string
+SELECT REVERSE(<column>) FROM <table_name>;
+
+# Pad string left/right
+SELECT LPAD(<column>, <length>, '<pad_char>'), RPAD(<column>, <length>, '<pad_char>') FROM <table_name>;
+
+# Split string and get part (PostgreSQL)
+SELECT SPLIT_PART(<column>, '<delimiter>', <part_number>) FROM <table_name>;
+
+# Regular expression match (PostgreSQL)
+SELECT * FROM <table_name> WHERE <column> ~ '<regex_pattern>';
+
+# Regular expression replace (PostgreSQL)
+SELECT REGEXP_REPLACE(<column>, '<regex_pattern>', '<replacement>') FROM <table_name>;
+
+# String aggregation (PostgreSQL)
+SELECT <group_col>, STRING_AGG(<column>, ', ' ORDER BY <column>) FROM <table_name> GROUP BY <group_col>;
+
+# String aggregation (SQLite)
+SELECT <group_col>, GROUP_CONCAT(<column>, ', ') FROM <table_name> GROUP BY <group_col>;
+
+# Initcap - capitalize first letter of each word (PostgreSQL)
+SELECT INITCAP(<column>) FROM <table_name>;
+
+
+% sql, date, time, function
+
+# Current timestamp
+SELECT NOW();
+
+# Current date
+SELECT CURRENT_DATE;
+
+# Current time
+SELECT CURRENT_TIME;
+
+# Extract part from date (PostgreSQL)
+SELECT EXTRACT(<date_part> FROM <column>) FROM <table_name>;
+
+$ date_part: echo -e "YEAR\nMONTH\nDAY\nHOUR\nMINUTE\nSECOND\nDOW\nDOY\nWEEK\nQUARTER\nEPOCH" --- --header "Date part"
+
+# Date truncate (PostgreSQL)
+SELECT DATE_TRUNC('<trunc_to>', <column>) FROM <table_name>;
+
+$ trunc_to: echo -e "year\nquarter\nmonth\nweek\nday\nhour\nminute\nsecond" --- --header "Truncate to"
+
+# Add interval to date (PostgreSQL)
+SELECT <column> + INTERVAL '<interval_value>' FROM <table_name>;
+
+$ interval_value: echo -e "1 day\n7 days\n1 month\n1 year\n2 hours\n30 minutes\n1 hour 30 minutes" --- --header "Interval"
+
+# Subtract dates to get interval (PostgreSQL)
+SELECT <column1> - <column2> AS date_diff FROM <table_name>;
+
+# Age between two dates (PostgreSQL)
+SELECT AGE(<column1>, <column2>) FROM <table_name>;
+
+# Format date (PostgreSQL)
+SELECT TO_CHAR(<column>, '<date_format>') FROM <table_name>;
+
+$ date_format: echo -e "YYYY-MM-DD\nYYYY-MM-DD HH24:MI:SS\nDD Mon YYYY\nDay, DD Month YYYY\nHH12:MI AM\nYYYY\"Q\"Q" --- --header "Date format"
+
+# Parse string to date (PostgreSQL)
+SELECT TO_DATE('<date_string>', 'YYYY-MM-DD');
+
+# Parse string to timestamp (PostgreSQL)
+SELECT TO_TIMESTAMP('<timestamp_string>', 'YYYY-MM-DD HH24:MI:SS');
+
+# Generate date series (PostgreSQL)
+SELECT generate_series('<start_date>'::date, '<end_date>'::date, '1 day'::interval)::date AS date;
+
+# Check if date is in range
+SELECT * FROM <table_name> WHERE <column> BETWEEN '<start_date>' AND '<end_date>';
+
+# Get day of week (PostgreSQL, 0=Sunday)
+SELECT EXTRACT(DOW FROM <column>) FROM <table_name>;
+
+# Difference in days between dates
+SELECT <column1>::date - <column2>::date AS days_diff FROM <table_name>;
+
+# Convert timezone (PostgreSQL)
+SELECT <column> AT TIME ZONE 'UTC' AT TIME ZONE '<timezone>' FROM <table_name>;
+
+
+% sql, case, coalesce, cast, conditional
+
+# CASE WHEN expression
+SELECT <column>, CASE WHEN <condition1> THEN '<result1>' WHEN <condition2> THEN '<result2>' ELSE '<default>' END AS <alias> FROM <table_name>;
+
+# Simple CASE expression
+SELECT <column>, CASE <column> WHEN '<value1>' THEN '<result1>' WHEN '<value2>' THEN '<result2>' ELSE '<default>' END AS <alias> FROM <table_name>;
+
+# COALESCE - return first non-null value
+SELECT COALESCE(<column>, '<fallback_value>') FROM <table_name>;
+
+# COALESCE with multiple fallbacks
+SELECT COALESCE(<column1>, <column2>, '<fallback_value>') FROM <table_name>;
+
+# NULLIF - return NULL if values are equal
+SELECT NULLIF(<column>, '<comparison_value>') FROM <table_name>;
+
+# NULLIF to avoid division by zero
+SELECT <numerator> / NULLIF(<denominator>, 0) FROM <table_name>;
+
+# CAST to different type
+SELECT CAST(<column> AS <target_type>) FROM <table_name>;
+
+$ target_type: echo -e "INTEGER\nBIGINT\nNUMERIC(10,2)\nVARCHAR(255)\nTEXT\nBOOLEAN\nDATE\nTIMESTAMP\nJSONB\nUUID" --- --header "Target type"
+
+# PostgreSQL shorthand cast
+SELECT <column>::<target_type> FROM <table_name>;
+
+# GREATEST and LEAST
+SELECT GREATEST(<column1>, <column2>, <column3>), LEAST(<column1>, <column2>, <column3>) FROM <table_name>;
+
+# IIF shorthand (SQL Server)
+SELECT IIF(<condition>, '<true_result>', '<false_result>') FROM <table_name>;
+
+
+% sql, set, union, intersect, except
+
+# UNION - combine results, remove duplicates
+SELECT <column> FROM <table1> UNION SELECT <column> FROM <table2>;
+
+# UNION ALL - combine results, keep duplicates
+SELECT <column> FROM <table1> UNION ALL SELECT <column> FROM <table2>;
+
+# INTERSECT - rows in both queries
+SELECT <column> FROM <table1> INTERSECT SELECT <column> FROM <table2>;
+
+# EXCEPT - rows in first query but not second (MINUS in Oracle)
+SELECT <column> FROM <table1> EXCEPT SELECT <column> FROM <table2>;
+
+
+% sql, constraint
+
+# Add NOT NULL constraint
+ALTER TABLE <table_name> ALTER COLUMN <column_name> SET NOT NULL;
+
+# Add DEFAULT constraint
+ALTER TABLE <table_name> ALTER COLUMN <column_name> SET DEFAULT '<default_value>';
+
+# Add UNIQUE constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> UNIQUE (<column_name>);
+
+# Add CHECK constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> CHECK (<condition>);
+
+# Add FOREIGN KEY constraint
+ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> FOREIGN KEY (<column_name>) REFERENCES <referenced_table>(<referenced_column>) ON DELETE <on_delete_action> ON UPDATE CASCADE;
+
+$ on_delete_action: echo -e "CASCADE\nSET NULL\nSET DEFAULT\nRESTRICT\nNO ACTION" --- --header "ON DELETE action"
+
+# Drop a constraint
+ALTER TABLE <table_name> DROP CONSTRAINT <constraint_name>;
+
+# List all constraints on a table (PostgreSQL)
+SELECT conname, contype, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = '<table_name>'::regclass;
+
+# Enable/disable foreign key check (SQLite)
+PRAGMA foreign_keys = <fk_state>;
+
+$ fk_state: echo -e "ON\nOFF" --- --header "Foreign keys"
+
+
+% sql, trigger
+
+# Create trigger (PostgreSQL)
+CREATE OR REPLACE FUNCTION <function_name>() RETURNS TRIGGER AS $$ BEGIN NEW.updated_at = NOW(); RETURN NEW; END; $$ LANGUAGE plpgsql;
+
+# Attach trigger to table (PostgreSQL)
+CREATE TRIGGER <trigger_name> <trigger_timing> <trigger_event> ON <table_name> FOR EACH ROW EXECUTE FUNCTION <function_name>();
+
+$ trigger_timing: echo -e "BEFORE\nAFTER\nINSTEAD OF" --- --header "Trigger timing"
+$ trigger_event: echo -e "INSERT\nUPDATE\nDELETE\nINSERT OR UPDATE\nINSERT OR UPDATE OR DELETE" --- --header "Trigger event"
+
+# Drop trigger (PostgreSQL)
+DROP TRIGGER IF EXISTS <trigger_name> ON <table_name>;
+
+# List triggers on a table (PostgreSQL)
+SELECT trigger_name, event_manipulation, action_timing FROM information_schema.triggers WHERE event_object_table = '<table_name>';
+
+# Create trigger (SQLite)
+CREATE TRIGGER <trigger_name> AFTER INSERT ON <table_name> BEGIN UPDATE <table_name> SET updated_at = datetime('now') WHERE id = NEW.id; END;
+
+# Drop trigger (SQLite)
+DROP TRIGGER IF EXISTS <trigger_name>;
+
+
+% sql, stored, procedure, function
+
+# Create function (PostgreSQL)
+CREATE OR REPLACE FUNCTION <function_name>(<param1> <param_type>) RETURNS <return_type> AS $$ BEGIN RETURN <expression>; END; $$ LANGUAGE plpgsql;
+
+# Create function returning table (PostgreSQL)
+CREATE OR REPLACE FUNCTION <function_name>(<param1> <param_type>) RETURNS TABLE (<col1> INTEGER, <col2> TEXT) AS $$ BEGIN RETURN QUERY SELECT t.col1, t.col2 FROM <table_name> t WHERE t.<column> = <param1>; END; $$ LANGUAGE plpgsql;
+
+# Drop function (PostgreSQL)
+DROP FUNCTION IF EXISTS <function_name>(<param_type>);
+
+# Call a function
+SELECT <function_name>(<arguments>);
+
+# Create procedure (PostgreSQL 11+)
+CREATE OR REPLACE PROCEDURE <procedure_name>(<param1> <param_type>) LANGUAGE plpgsql AS $$ BEGIN UPDATE <table_name> SET <column> = <param1>; COMMIT; END; $$;
+
+# Call a procedure
+CALL <procedure_name>(<arguments>);
+
+# List functions (PostgreSQL)
+SELECT routine_name, routine_type FROM information_schema.routines WHERE routine_schema = 'public';
+
+
+% postgresql, psql, cli
+
+# Connect to PostgreSQL database
+psql -h <host> -p <port> -U <username> -d <database>;
+
+# Connect with connection string
+psql 'postgresql://<username>:<password>@<host>:<port>/<database>';
+
+# Connect to local database
+psql -d <database>;
+
+# psql - list all databases
+\l
+
+# psql - list tables in current database
+\dt
+
+# psql - list tables with sizes
+\dt+
+
+# psql - describe a table structure
+\d <table_name>
+
+# psql - describe table with details (indexes, constraints)
+\d+ <table_name>
+
+# psql - list schemas
+\dn
+
+# psql - list roles/users
+\du
+
+# psql - list functions
+\df
+
+# psql - list indexes
+\di
+
+# psql - list views
+\dv
+
+# psql - list materialized views
+\dm
+
+# psql - list sequences
+\ds
+
+# psql - list extensions
+\dx
+
+# psql - switch database
+\c <database>
+
+# psql - toggle expanded output
+\x
+
+# psql - toggle query timing
+\timing
+
+# psql - execute SQL from file
+\i <filepath>
+
+# psql - copy table to CSV file
+\copy <table_name> TO '<filepath>' WITH CSV HEADER;
+
+# psql - copy CSV file to table
+\copy <table_name> FROM '<filepath>' WITH CSV HEADER;
+
+# psql - set output format
+\pset format <output_format>
+
+$ output_format: echo -e "aligned\nunaligned\ncsv\nhtml\nlatex\nwrapped" --- --header "Output format"
+
+# psql - show current connection info
+\conninfo
+
+# psql - edit query in external editor
+\e
+
+# psql - show command history
+\s
+
+# psql - set variable
+\set <variable_name> <value>
+
+# psql - quit
+\q
+
+# psql - show help for SQL command
+\h <sql_command>
+
+# psql - show help for psql commands
+\?
+
+# psql - list all tables in all schemas
+\dt *.*
+
+# psql - list table privileges
+\dp <table_name>
+
+# psql - list large objects
+\dl
+
+# psql - show current search path
+SHOW search_path;
+
+# psql - set search path
+SET search_path TO <schema_name>, public;
+
+
+% postgresql, json, jsonb
+
+# Select a JSON key (returns JSON)
+SELECT <column>->'<key>' FROM <table_name>;
+
+# Select a JSON key as text
+SELECT <column>->>'<key>' FROM <table_name>;
+
+# Select nested JSON path (returns JSON)
+SELECT <column>->'<key1>'->'<key2>' FROM <table_name>;
+
+# Select nested JSON path as text
+SELECT <column>->>'<key1>' FROM <table_name>;
+
+# Select JSON path (PostgreSQL 12+)
+SELECT <column> #> '{<key1>,<key2>}' FROM <table_name>;
+
+# Select JSON path as text
+SELECT <column> #>> '{<key1>,<key2>}' FROM <table_name>;
+
+# Filter by JSON value
+SELECT * FROM <table_name> WHERE <column>->>'<key>' = '<value>';
+
+# Check if JSONB contains key-value pair (@>)
+SELECT * FROM <table_name> WHERE <column> @> '{"<key>": "<value>"}'::jsonb;
+
+# Check if JSONB has a key (?)
+SELECT * FROM <table_name> WHERE <column> ? '<key>';
+
+# Check if JSONB has any of keys (?|)
+SELECT * FROM <table_name> WHERE <column> ?| array['<key1>', '<key2>'];
+
+# Check if JSONB has all keys (?&)
+SELECT * FROM <table_name> WHERE <column> ?& array['<key1>', '<key2>'];
+
+# Set a JSONB key value
+SELECT jsonb_set(<column>, '{<key>}', '"<new_value>"') FROM <table_name>;
+
+# Set nested JSONB key value
+SELECT jsonb_set(<column>, '{<key1>,<key2>}', '"<new_value>"') FROM <table_name>;
+
+# Update JSONB key in a row
+UPDATE <table_name> SET <column> = jsonb_set(<column>, '{<key>}', '"<new_value>"') WHERE <condition>;
+
+# Remove a key from JSONB
+UPDATE <table_name> SET <column> = <column> - '<key>' WHERE <condition>;
+
+# Remove nested key from JSONB
+UPDATE <table_name> SET <column> = <column> #- '{<key1>,<key2>}' WHERE <condition>;
+
+# Concatenate/merge two JSONB objects
+SELECT <column> || '{"<key>": "<value>"}'::jsonb FROM <table_name>;
+
+# Expand JSONB array elements
+SELECT jsonb_array_elements(<column>->'<array_key>') FROM <table_name>;
+
+# Expand JSONB array elements as text
+SELECT jsonb_array_elements_text(<column>->'<array_key>') FROM <table_name>;
+
+# Get JSONB object keys
+SELECT jsonb_object_keys(<column>) FROM <table_name>;
+
+# Build JSONB from columns
+SELECT jsonb_build_object('<key1>', <column1>, '<key2>', <column2>) FROM <table_name>;
+
+# Aggregate rows into JSONB array
+SELECT jsonb_agg(jsonb_build_object('<key1>', <column1>, '<key2>', <column2>)) FROM <table_name>;
+
+# Pretty print JSONB
+SELECT jsonb_pretty(<column>) FROM <table_name>;
+
+# Get JSONB type
+SELECT jsonb_typeof(<column>->'<key>') FROM <table_name>;
+
+# JSONB array length
+SELECT jsonb_array_length(<column>->'<array_key>') FROM <table_name>;
+
+# Filter JSONB array (PostgreSQL 12+ jsonpath)
+SELECT * FROM <table_name> WHERE <column> @? '$.<key> ? (@ > 10)';
+
+# Create GIN index on JSONB column
+CREATE INDEX <index_name> ON <table_name> USING GIN (<column>);
+
+# Create GIN index on specific JSONB path
+CREATE INDEX <index_name> ON <table_name> USING GIN ((<column>->'<key>'));
+
+
+% postgresql, array
+
+# Create column with array type
+ALTER TABLE <table_name> ADD COLUMN <column_name> <element_type>[];
+
+# Insert array value
+INSERT INTO <table_name> (<column>) VALUES (ARRAY['<val1>', '<val2>', '<val3>']);
+
+# Insert with array literal syntax
+INSERT INTO <table_name> (<column>) VALUES ('{"<val1>","<val2>","<val3>"}');
+
+# Access array element (1-indexed)
+SELECT <column>[1] FROM <table_name>;
+
+# Array slice
+SELECT <column>[1:3] FROM <table_name>;
+
+# Check if array contains value
+SELECT * FROM <table_name> WHERE '<value>' = ANY(<column>);
+
+# Check if array contains all values
+SELECT * FROM <table_name> WHERE <column> @> ARRAY['<val1>', '<val2>'];
+
+# Check if arrays overlap (have common elements)
+SELECT * FROM <table_name> WHERE <column> && ARRAY['<val1>', '<val2>'];
+
+# Append to array
+UPDATE <table_name> SET <column> = array_append(<column>, '<new_value>') WHERE <condition>;
+
+# Prepend to array
+UPDATE <table_name> SET <column> = array_prepend('<new_value>', <column>) WHERE <condition>;
+
+# Remove value from array
+UPDATE <table_name> SET <column> = array_remove(<column>, '<value>') WHERE <condition>;
+
+# Array length
+SELECT array_length(<column>, 1) FROM <table_name>;
+
+# Unnest array to rows
+SELECT unnest(<column>) FROM <table_name>;
+
+# Aggregate values into array
+SELECT <group_col>, array_agg(<column> ORDER BY <column>) FROM <table_name> GROUP BY <group_col>;
+
+# Array concatenation
+SELECT ARRAY['<val1>'] || ARRAY['<val2>', '<val3>'];
+
+# Check array is contained by
+SELECT * FROM <table_name> WHERE <column> <@ ARRAY['<val1>', '<val2>', '<val3>'];
+
+# Array position
+SELECT array_position(<column>, '<value>') FROM <table_name>;
+
+# Replace array value
+UPDATE <table_name> SET <column> = array_replace(<column>, '<old_value>', '<new_value>') WHERE <condition>;
+
+# Array to string
+SELECT array_to_string(<column>, ', ') FROM <table_name>;
+
+# String to array
+SELECT string_to_array('<comma_separated>', ',');
+
+
+% postgresql, fulltext, search
+
+# Create tsvector from text
+SELECT to_tsvector('english', '<text>');
+
+# Create tsquery
+SELECT to_tsquery('english', '<search_terms>');
+
+# Plain text to tsquery (handles spaces)
+SELECT plainto_tsquery('english', '<search phrase>');
+
+# Websearch-style tsquery (PostgreSQL 11+)
+SELECT websearch_to_tsquery('english', '<search query>');
+
+# Full text search on column
+SELECT * FROM <table_name> WHERE to_tsvector('english', <column>) @@ to_tsquery('english', '<search_terms>');
+
+# Full text search with ranking
+SELECT *, ts_rank(to_tsvector('english', <column>), to_tsquery('english', '<search_terms>')) AS rank FROM <table_name> WHERE to_tsvector('english', <column>) @@ to_tsquery('english', '<search_terms>') ORDER BY rank DESC;
+
+# Add tsvector column for performance
+ALTER TABLE <table_name> ADD COLUMN search_vector tsvector;
+UPDATE <table_name> SET search_vector = to_tsvector('english', coalesce(<column1>,'') || ' ' || coalesce(<column2>,''));
+
+# Create GIN index on tsvector column
+CREATE INDEX <index_name> ON <table_name> USING GIN (search_vector);
+
+# Full text search highlighting
+SELECT ts_headline('english', <column>, to_tsquery('english', '<search_terms>'), 'StartSel=<b>, StopSel=</b>, MaxWords=50') FROM <table_name>;
+
+# Create trigger to auto-update tsvector
+CREATE TRIGGER <trigger_name> BEFORE INSERT OR UPDATE ON <table_name> FOR EACH ROW EXECUTE FUNCTION tsvector_update_trigger(search_vector, 'pg_catalog.english', <column1>, <column2>);
+
+# Trigram similarity search (requires pg_trgm)
+SELECT * FROM <table_name> WHERE <column> % '<search_term>' ORDER BY similarity(<column>, '<search_term>') DESC;
+
+# Create trigram index
+CREATE INDEX <index_name> ON <table_name> USING GIN (<column> gin_trgm_ops);
+
+
+% postgresql, explain, performance
+
+# Explain query plan
+EXPLAIN SELECT * FROM <table_name> WHERE <condition>;
+
+# Explain analyze (actually runs the query)
+EXPLAIN ANALYZE SELECT * FROM <table_name> WHERE <condition>;
+
+# Explain with all details
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) SELECT * FROM <table_name> WHERE <condition>;
+
+# Explain in JSON format (for visualization tools)
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM <table_name> WHERE <condition>;
+
+# Vacuum a table
+VACUUM <table_name>;
+
+# Vacuum analyze (update statistics)
+VACUUM ANALYZE <table_name>;
+
+# Vacuum full (reclaim disk space, locks table)
+VACUUM FULL <table_name>;
+
+# Analyze table (update planner statistics)
+ANALYZE <table_name>;
+
+# Show table statistics
+SELECT relname, n_live_tup, n_dead_tup, last_vacuum, last_autovacuum, last_analyze FROM pg_stat_user_tables WHERE relname = '<table_name>';
+
+# Show index usage statistics
+SELECT indexrelname, idx_scan, idx_tup_read, idx_tup_fetch FROM pg_stat_user_indexes WHERE relname = '<table_name>';
+
+# Show table size
+SELECT pg_size_pretty(pg_total_relation_size('<table_name>'));
+
+# Show table size breakdown
+SELECT pg_size_pretty(pg_relation_size('<table_name>')) AS table_size, pg_size_pretty(pg_indexes_size('<table_name>')) AS index_size, pg_size_pretty(pg_total_relation_size('<table_name>')) AS total_size;
+
+# Show database size
+SELECT pg_size_pretty(pg_database_size('<database_name>'));
+
+# Show all table sizes
+SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) AS total_size FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC;
+
+# Show unused indexes
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0 AND indexrelname NOT LIKE '%_pkey';
+
+# Show sequential scan vs index scan ratio
+SELECT relname, seq_scan, idx_scan, seq_tup_read, idx_tup_fetch FROM pg_stat_user_tables ORDER BY seq_scan DESC;
+
+# Show cache hit ratio
+SELECT sum(heap_blks_read) AS heap_read, sum(heap_blks_hit) AS heap_hit, sum(heap_blks_hit) / NULLIF(sum(heap_blks_hit) + sum(heap_blks_read), 0) AS ratio FROM pg_statio_user_tables;
+
+
+% postgresql, admin, activity, locks
+
+# Show active queries
+SELECT pid, state, query_start, now() - query_start AS duration, query FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC;
+
+# Show all connections
+SELECT pid, usename, datname, client_addr, state, query FROM pg_stat_activity;
+
+# Show long-running queries (over 5 minutes)
+SELECT pid, now() - query_start AS duration, query FROM pg_stat_activity WHERE state = 'active' AND now() - query_start > interval '5 minutes';
+
+# Kill a specific query (graceful)
+SELECT pg_cancel_backend(<pid>);
+
+# Kill a specific connection (force)
+SELECT pg_terminate_backend(<pid>);
+
+# Kill all connections to a database
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '<database_name>' AND pid <> pg_backend_pid();
+
+# Show current locks
+SELECT l.pid, l.locktype, l.mode, l.granted, a.query FROM pg_locks l JOIN pg_stat_activity a ON l.pid = a.pid WHERE NOT l.granted;
+
+# Show blocking queries
+SELECT blocked_locks.pid AS blocked_pid, blocked_activity.query AS blocked_query, blocking_locks.pid AS blocking_pid, blocking_activity.query AS blocking_query FROM pg_locks blocked_locks JOIN pg_stat_activity blocked_activity ON blocked_activity.pid = blocked_locks.pid JOIN pg_locks blocking_locks ON blocking_locks.locktype = blocked_locks.locktype AND blocking_locks.relation = blocked_locks.relation AND blocking_locks.pid != blocked_locks.pid JOIN pg_stat_activity blocking_activity ON blocking_activity.pid = blocking_locks.pid WHERE NOT blocked_locks.granted;
+
+# Show connection count per database
+SELECT datname, count(*) FROM pg_stat_activity GROUP BY datname ORDER BY count DESC;
+
+# Show max connections setting
+SHOW max_connections;
+
+# Show current configuration value
+SHOW <config_parameter>;
+
+$ config_parameter: echo -e "max_connections\nshared_buffers\nwork_mem\neffective_cache_size\nmaintenance_work_mem\nwal_level\nmax_wal_size\nstatement_timeout\nlock_timeout\nlog_min_duration_statement\nrandom_page_cost\ndefault_statistics_target" --- --header "Configuration parameter"
+
+# Set configuration value for session
+SET <config_parameter> = '<value>';
+
+# Set statement timeout
+SET statement_timeout = '<timeout>';
+
+$ timeout: echo -e "1s\n5s\n30s\n1min\n5min\n0" --- --header "Timeout (0=disable)"
+
+# Show server version
+SELECT version();
+
+# Show uptime
+SELECT pg_postmaster_start_time(), now() - pg_postmaster_start_time() AS uptime;
+
+
+% postgresql, dump, backup, restore
+
+# Dump database to file
+pg_dump -h <host> -U <username> -d <database> -f <output_file>;
+
+# Dump database in custom format (compressed)
+pg_dump -h <host> -U <username> -d <database> -Fc -f <output_file>.dump;
+
+# Dump specific table
+pg_dump -h <host> -U <username> -d <database> -t <table_name> -f <output_file>;
+
+# Dump schema only (no data)
+pg_dump -h <host> -U <username> -d <database> --schema-only -f <output_file>;
+
+# Dump data only (no schema)
+pg_dump -h <host> -U <username> -d <database> --data-only -f <output_file>;
+
+# Dump all databases
+pg_dumpall -h <host> -U <username> -f <output_file>;
+
+# Dump only roles/users
+pg_dumpall -h <host> -U <username> --roles-only -f <output_file>;
+
+# Restore from SQL dump
+psql -h <host> -U <username> -d <database> -f <input_file>;
+
+# Restore from custom format dump
+pg_restore -h <host> -U <username> -d <database> <input_file>.dump;
+
+# Restore with clean (drop objects first)
+pg_restore -h <host> -U <username> -d <database> --clean <input_file>.dump;
+
+# Restore specific table
+pg_restore -h <host> -U <username> -d <database> -t <table_name> <input_file>.dump;
+
+# Restore with parallel jobs
+pg_restore -h <host> -U <username> -d <database> -j <num_jobs> <input_file>.dump;
+
+# List contents of dump file
+pg_restore -l <input_file>.dump;
+
+
+% postgresql, role, permission, grant
+
+# Create a role
+CREATE ROLE <role_name> WITH <role_option>;
+
+$ role_option: echo -e "LOGIN PASSWORD 'password'\nLOGIN\nSUPERUSER\nCREATEDB\nCREATEROLE\nREPLICATION\nNOLOGIN" --- --header "Role option"
+
+# Create user (role with login)
+CREATE USER <username> WITH PASSWORD '<password>';
+
+# Alter role
+ALTER ROLE <role_name> WITH <role_option>;
+
+# Set role password
+ALTER ROLE <role_name> WITH PASSWORD '<new_password>';
+
+# Drop role
+DROP ROLE IF EXISTS <role_name>;
+
+# Grant all privileges on database
+GRANT ALL PRIVILEGES ON DATABASE <database> TO <role_name>;
+
+# Grant privileges on table
+GRANT <privilege> ON <table_name> TO <role_name>;
+
+$ privilege: echo -e "SELECT\nINSERT\nUPDATE\nDELETE\nALL PRIVILEGES\nSELECT, INSERT\nSELECT, INSERT, UPDATE, DELETE\nTRUNCATE\nREFERENCES\nTRIGGER" --- --header "Privilege"
+
+# Grant privileges on all tables in schema
+GRANT <privilege> ON ALL TABLES IN SCHEMA <schema_name> TO <role_name>;
+
+# Grant schema usage
+GRANT USAGE ON SCHEMA <schema_name> TO <role_name>;
+
+# Set default privileges for future tables
+ALTER DEFAULT PRIVILEGES IN SCHEMA <schema_name> GRANT <privilege> ON TABLES TO <role_name>;
+
+# Revoke privileges
+REVOKE <privilege> ON <table_name> FROM <role_name>;
+
+# Grant role to another role
+GRANT <role_name> TO <other_role>;
+
+# Revoke role membership
+REVOKE <role_name> FROM <other_role>;
+
+# List all roles
+SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolcanlogin FROM pg_roles;
+
+# Show grants on table
+SELECT grantee, privilege_type FROM information_schema.table_privileges WHERE table_name = '<table_name>';
+
+# Transfer ownership of table
+ALTER TABLE <table_name> OWNER TO <role_name>;
+
+# Transfer ownership of all tables in schema
+REASSIGN OWNED BY <old_role> TO <new_role>;
+
+
+% postgresql, extension
+
+# Create extension
+CREATE EXTENSION IF NOT EXISTS <extension_name>;
+
+$ extension_name: echo -e "uuid-ossp\npgcrypto\npg_trgm\npostgis\nhstore\ncitext\ntablefunc\npg_stat_statements\nbtree_gist\nbtree_gin\nfuzzystrmatch\nunaccent\nlo\npg_prewarm" --- --header "Extension"
+
+# Drop extension
+DROP EXTENSION IF EXISTS <extension_name>;
+
+# List installed extensions
+SELECT * FROM pg_extension;
+
+# List available extensions
+SELECT * FROM pg_available_extensions ORDER BY name;
+
+# Generate UUID (uuid-ossp)
+SELECT uuid_generate_v4();
+
+# Generate UUID (pgcrypto - preferred)
+SELECT gen_random_uuid();
+
+# Encrypt with pgcrypto
+SELECT crypt('<password>', gen_salt('bf'));
+
+# Verify password with pgcrypto
+SELECT crypt('<password>', <stored_hash>) = <stored_hash>;
+
+
+% postgresql, listen, notify
+
+# Listen on a channel
+LISTEN <channel_name>;
+
+# Send notification
+NOTIFY <channel_name>, '<payload>';
+
+# Send notification with pg_notify function
+SELECT pg_notify('<channel_name>', '<payload>');
+
+# Unlisten from channel
+UNLISTEN <channel_name>;
+
+# Unlisten from all channels
+UNLISTEN *;
+
+
+% postgresql, sequence
+
+# Create a sequence
+CREATE SEQUENCE <sequence_name> START WITH <start_value> INCREMENT BY <increment>;
+
+# Get next value from sequence
+SELECT nextval('<sequence_name>');
+
+# Get current value of sequence
+SELECT currval('<sequence_name>');
+
+# Set sequence value
+SELECT setval('<sequence_name>', <new_value>);
+
+# Reset sequence to 1
+ALTER SEQUENCE <sequence_name> RESTART WITH 1;
+
+# List all sequences
+SELECT sequencename FROM pg_sequences;
+
+# Set sequence to max id of table
+SELECT setval('<sequence_name>', (SELECT MAX(id) FROM <table_name>));
+
+# Associate sequence with column
+ALTER SEQUENCE <sequence_name> OWNED BY <table_name>.<column_name>;
+
+
+% postgresql, partition
+
+# Create partitioned table (range)
+CREATE TABLE <table_name> (<column1> INTEGER, <column2> DATE, <column3> TEXT) PARTITION BY RANGE (<column2>);
+
+# Create range partition
+CREATE TABLE <partition_name> PARTITION OF <table_name> FOR VALUES FROM ('<start_value>') TO ('<end_value>');
+
+# Create partitioned table (list)
+CREATE TABLE <table_name> (<column1> INTEGER, <column2> TEXT, <column3> TEXT) PARTITION BY LIST (<column2>);
+
+# Create list partition
+CREATE TABLE <partition_name> PARTITION OF <table_name> FOR VALUES IN ('<value1>', '<value2>');
+
+# Create partitioned table (hash)
+CREATE TABLE <table_name> (<column1> INTEGER, <column2> TEXT) PARTITION BY HASH (<column1>);
+
+# Create hash partition
+CREATE TABLE <partition_name> PARTITION OF <table_name> FOR VALUES WITH (MODULUS <num_partitions>, REMAINDER <remainder>);
+
+# Attach existing table as partition
+ALTER TABLE <table_name> ATTACH PARTITION <partition_name> FOR VALUES FROM ('<start_value>') TO ('<end_value>');
+
+# Detach partition
+ALTER TABLE <table_name> DETACH PARTITION <partition_name>;
+
+# Create default partition (catch-all)
+CREATE TABLE <partition_name> PARTITION OF <table_name> DEFAULT;
+
+# List partitions of a table
+SELECT inhrelid::regclass AS partition_name FROM pg_inherits WHERE inhparent = '<table_name>'::regclass;
+
+
+% postgresql, copy, import, export
+
+# Copy table to CSV file
+COPY <table_name> TO '<filepath>' WITH CSV HEADER;
+
+# Copy query results to CSV
+COPY (SELECT * FROM <table_name> WHERE <condition>) TO '<filepath>' WITH CSV HEADER;
+
+# Copy CSV file into table
+COPY <table_name> FROM '<filepath>' WITH CSV HEADER;
+
+# Copy with custom delimiter
+COPY <table_name> TO '<filepath>' WITH DELIMITER '<delimiter>' CSV HEADER;
+
+# Copy with NULL string
+COPY <table_name> FROM '<filepath>' WITH CSV HEADER NULL '';
+
+# Copy specific columns
+COPY <table_name> (<column1>, <column2>) FROM '<filepath>' WITH CSV HEADER;
+
+# Copy to stdout (for piping)
+COPY <table_name> TO STDOUT WITH CSV HEADER;
+
+# Copy from stdin
+COPY <table_name> FROM STDIN WITH CSV HEADER;
+
+
+% postgresql, schema
+
+# Create schema
+CREATE SCHEMA IF NOT EXISTS <schema_name>;
+
+# Create schema with owner
+CREATE SCHEMA IF NOT EXISTS <schema_name> AUTHORIZATION <role_name>;
+
+# Drop schema
+DROP SCHEMA IF EXISTS <schema_name> CASCADE;
+
+# List all schemas
+SELECT schema_name FROM information_schema.schemata;
+
+# Set search path
+SET search_path TO <schema_name>, public;
+
+# Show current search path
+SHOW search_path;
+
+# List tables in specific schema
+SELECT table_name FROM information_schema.tables WHERE table_schema = '<schema_name>';
+
+
+% postgresql, system, info
+
+# Show all databases with sizes
+SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database ORDER BY pg_database_size(datname) DESC;
+
+# Show all tables with row counts
+SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY n_live_tup DESC;
+
+# Show all columns of a table
+SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '<table_name>' ORDER BY ordinal_position;
+
+# Show all indexes
+SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' ORDER BY tablename;
+
+# Show replication status
+SELECT * FROM pg_stat_replication;
+
+# Show WAL position
+SELECT pg_current_wal_lsn();
+
+# Check if in recovery mode (standby)
+SELECT pg_is_in_recovery();
+
+# Show data directory
+SHOW data_directory;
+
+
+% sqlite, cli
+
+# Open or create SQLite database
+sqlite3 <database_file>
+
+# Open in-memory database
+sqlite3 :memory:
+
+# Execute SQL and exit
+sqlite3 <database_file> "<sql_query>"
+
+# SQLite - list all tables
+.tables
+
+# SQLite - show table schema
+.schema <table_name>
+
+# SQLite - show all schemas
+.schema
+
+# SQLite - show column headers
+.headers on
+
+# SQLite - set output mode
+.mode <sqlite_mode>
+
+$ sqlite_mode: echo -e "column\ncsv\nhtml\njson\nline\nlist\nmarkdown\ntable\ntabs\nascii\nbox" --- --header "Output mode"
+
+# SQLite - import CSV into table
+.import --csv <filepath> <table_name>
+
+# SQLite - set output to file
+.output <filepath>
+
+# SQLite - reset output to stdout
+.output stdout
+
+# SQLite - dump database to SQL
+.dump
+
+# SQLite - dump specific table
+.dump <table_name>
+
+# SQLite - show database list
+.databases
+
+# SQLite - show indexes
+.indexes
+
+# SQLite - show indexes for table
+.indexes <table_name>
+
+# SQLite - enable foreign keys
+PRAGMA foreign_keys = ON;
+
+# SQLite - exit
+.quit
+
+# SQLite - show help
+.help
+
+# SQLite - read and execute SQL from file
+.read <filepath>
+
+# SQLite - show current settings
+.show
+
+# SQLite - enable column names in results
+.headers on
+
+# SQLite - set column width
+.width <width1> <width2>
+
+# SQLite - explain query plan
+.eqp on
+
+# SQLite - enable timer
+.timer on
+
+# SQLite - nullvalue display string
+.nullvalue NULL
+
+# SQLite - separator for list mode
+.separator ","
+
+# SQLite - export table to CSV
+.headers on
+.mode csv
+.output <filepath>
+SELECT * FROM <table_name>;
+.output stdout
+
+
+% sqlite, pragma
+
+# Show table info (column names, types)
+PRAGMA table_info(<table_name>);
+
+# Show table info with more detail
+PRAGMA table_xinfo(<table_name>);
+
+# List attached databases
+PRAGMA database_list;
+
+# Show journal mode
+PRAGMA journal_mode;
+
+# Set journal mode to WAL
+PRAGMA journal_mode = WAL;
+
+$ journal_mode: echo -e "WAL\nDELETE\nTRUNCATE\nPERSIST\nMEMORY\nOFF" --- --header "Journal mode"
+
+# Enable foreign keys
+PRAGMA foreign_keys = ON;
+
+# Check foreign key status
+PRAGMA foreign_keys;
+
+# Show foreign key list for table
+PRAGMA foreign_key_list(<table_name>);
+
+# Check foreign key violations
+PRAGMA foreign_key_check;
+
+# Check foreign key violations for table
+PRAGMA foreign_key_check(<table_name>);
+
+# Show index list for table
+PRAGMA index_list(<table_name>);
+
+# Show index info
+PRAGMA index_info(<index_name>);
+
+# Set cache size (in pages, negative for KB)
+PRAGMA cache_size = <size>;
+
+# Show page size
+PRAGMA page_size;
+
+# Set busy timeout (milliseconds)
+PRAGMA busy_timeout = <milliseconds>;
+
+# Enable auto vacuum
+PRAGMA auto_vacuum = <auto_vacuum_mode>;
+
+$ auto_vacuum_mode: echo -e "NONE\nFULL\nINCREMENTAL" --- --header "Auto vacuum mode"
+
+# Show database file integrity
+PRAGMA integrity_check;
+
+# Quick integrity check
+PRAGMA quick_check;
+
+# Set synchronous mode
+PRAGMA synchronous = <sync_mode>;
+
+$ sync_mode: echo -e "OFF\nNORMAL\nFULL\nEXTRA" --- --header "Synchronous mode"
+
+# Show compile options
+PRAGMA compile_options;
+
+# Show SQLite version
+SELECT sqlite_version();
+
+# Set temp store
+PRAGMA temp_store = <temp_store_mode>;
+
+$ temp_store_mode: echo -e "DEFAULT\nFILE\nMEMORY" --- --header "Temp store"
+
+# Show page count
+PRAGMA page_count;
+
+# Show freelist count
+PRAGMA freelist_count;
+
+# Set max page count
+PRAGMA max_page_count = <count>;
+
+# Enable memory-mapped I/O (bytes)
+PRAGMA mmap_size = <bytes>;
+
+
+% sqlite, attach, database
+
+# Attach another database
+ATTACH DATABASE '<database_file>' AS <alias>;
+
+# Detach database
+DETACH DATABASE <alias>;
+
+# Query across attached databases
+SELECT * FROM <alias>.<table_name>;
+
+# Copy table between databases
+INSERT INTO <alias>.<table_name> SELECT * FROM main.<table_name>;
+
+
+% sqlite, json
+
+# Extract JSON value
+SELECT json_extract(<column>, '$.<key>') FROM <table_name>;
+
+# Extract JSON value with -> operator (SQLite 3.38+)
+SELECT <column> -> '$.<key>' FROM <table_name>;
+
+# Extract JSON value as text with ->> operator (SQLite 3.38+)
+SELECT <column> ->> '$.<key>' FROM <table_name>;
+
+# Expand JSON array elements
+SELECT value FROM <table_name>, json_each(<column>);
+
+# Expand JSON array at path
+SELECT value FROM <table_name>, json_each(<column>, '$.<array_key>');
+
+# Get JSON array length
+SELECT json_array_length(<column>) FROM <table_name>;
+
+# Get JSON array length at path
+SELECT json_array_length(<column>, '$.<array_key>') FROM <table_name>;
+
+# Create JSON object
+SELECT json_object('<key1>', <value1>, '<key2>', <value2>);
+
+# Create JSON array
+SELECT json_array(<value1>, <value2>, <value3>);
+
+# Aggregate into JSON array
+SELECT json_group_array(<column>) FROM <table_name>;
+
+# Aggregate into JSON object
+SELECT json_group_object(<key_column>, <value_column>) FROM <table_name>;
+
+# Set JSON value
+SELECT json_set(<column>, '$.<key>', '<new_value>') FROM <table_name>;
+
+# Insert JSON value (only if key doesn't exist)
+SELECT json_insert(<column>, '$.<key>', '<new_value>') FROM <table_name>;
+
+# Replace JSON value (only if key exists)
+SELECT json_replace(<column>, '$.<key>', '<new_value>') FROM <table_name>;
+
+# Remove JSON key
+SELECT json_remove(<column>, '$.<key>') FROM <table_name>;
+
+# Get JSON type
+SELECT json_type(<column>) FROM <table_name>;
+
+# Check if valid JSON
+SELECT json_valid(<column>) FROM <table_name>;
+
+# Pretty print JSON
+SELECT json(<column>) FROM <table_name>;
+
+# Expand JSON object key-value pairs
+SELECT key, value FROM <table_name>, json_each(<column>);
+
+# JSON tree walk
+SELECT * FROM <table_name>, json_tree(<column>);
+
+# Patch JSON (merge)
+SELECT json_patch(<column>, '{"<key>": "<new_value>"}') FROM <table_name>;
+
+
+% sqlite, date, time
+
+# Current date
+SELECT date('now');
+
+# Current time
+SELECT time('now');
+
+# Current datetime
+SELECT datetime('now');
+
+# Current datetime in local timezone
+SELECT datetime('now', 'localtime');
+
+# Format date with strftime
+SELECT strftime('<sqlite_date_format>', 'now');
+
+$ sqlite_date_format: echo -e "%Y-%m-%d\n%Y-%m-%d %H:%M:%S\n%H:%M:%S\n%Y\n%m\n%d\n%H\n%M\n%S\n%w\n%j\n%W\n%s" --- --header "Format (%s=epoch, %w=weekday, %j=day of year)"
+
+# Date arithmetic - add days
+SELECT date('now', '+<number> days');
+
+# Date arithmetic - subtract months
+SELECT date('now', '-<number> months');
+
+# Date arithmetic - add hours
+SELECT datetime('now', '+<number> hours');
+
+# Get start of month
+SELECT date('now', 'start of month');
+
+# Get start of year
+SELECT date('now', 'start of year');
+
+# Get end of month
+SELECT date('now', 'start of month', '+1 month', '-1 day');
+
+# Julian day number
+SELECT julianday('now');
+
+# Difference between dates in days
+SELECT julianday('<date1>') - julianday('<date2>') AS diff_days;
+
+# Unix timestamp
+SELECT strftime('%s', 'now');
+
+# Convert unix timestamp to datetime
+SELECT datetime(<timestamp>, 'unixepoch');
+
+# Convert unix timestamp to local datetime
+SELECT datetime(<timestamp>, 'unixepoch', 'localtime');
+
+# Day of week (0=Sunday)
+SELECT strftime('%w', 'now');
+
+# Week number
+SELECT strftime('%W', 'now');
+
+# Filter by date range
+SELECT * FROM <table_name> WHERE <column> BETWEEN date('now', '-7 days') AND date('now');
+
+
+% sqlite, fts5, fulltext
+
+# Create FTS5 virtual table
+CREATE VIRTUAL TABLE <fts_table> USING fts5(<column1>, <column2>);
+
+# Insert into FTS5 table
+INSERT INTO <fts_table> (<column1>, <column2>) VALUES ('<value1>', '<value2>');
+
+# Search FTS5 table
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<search_term>';
+
+# Search with ranking
+SELECT *, rank FROM <fts_table> WHERE <fts_table> MATCH '<search_term>' ORDER BY rank;
+
+# Search specific column in FTS5
+SELECT * FROM <fts_table> WHERE <column1> MATCH '<search_term>';
+
+# FTS5 phrase search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '"<phrase>"';
+
+# FTS5 boolean operators
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<term1> AND <term2>';
+
+# FTS5 prefix search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<prefix>*';
+
+# FTS5 NOT operator
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<term1> NOT <term2>';
+
+# FTS5 with content table (external content)
+CREATE VIRTUAL TABLE <fts_table> USING fts5(<column1>, <column2>, content=<table_name>, content_rowid=id);
+
+# Rebuild FTS5 index
+INSERT INTO <fts_table>(<fts_table>) VALUES('rebuild');
+
+# FTS5 highlight function
+SELECT highlight(<fts_table>, 0, '<b>', '</b>') FROM <fts_table> WHERE <fts_table> MATCH '<search_term>';
+
+# FTS5 snippet function
+SELECT snippet(<fts_table>, 0, '<b>', '</b>', '...', 10) FROM <fts_table> WHERE <fts_table> MATCH '<search_term>';
+
+
+% sqlite, backup, wal, vacuum
+
+# Backup database
+sqlite3 <database_file> ".backup <backup_file>"
+
+# Backup using SQL dump
+sqlite3 <database_file> ".dump" > <backup_file>.sql
+
+# Restore from SQL dump
+sqlite3 <database_file> < <backup_file>.sql
+
+# Enable WAL mode
+PRAGMA journal_mode = WAL;
+
+# Check WAL mode
+PRAGMA journal_mode;
+
+# Checkpoint WAL
+PRAGMA wal_checkpoint;
+
+# Full checkpoint (block until complete)
+PRAGMA wal_checkpoint(FULL);
+
+# Truncate checkpoint (reset WAL file)
+PRAGMA wal_checkpoint(TRUNCATE);
+
+# Vacuum database (reclaim space)
+VACUUM;
+
+# Vacuum into new file
+VACUUM INTO '<new_database_file>';
+
+# Incremental vacuum (if auto_vacuum=INCREMENTAL)
+PRAGMA incremental_vacuum(<pages>);
+
+# Optimize database (analyze all)
+PRAGMA optimize;
+
+# Analyze database
+ANALYZE;
+
+# Analyze specific table
+ANALYZE <table_name>;
+
+
+% sqlserver, connect, cli
+
+# Connect to SQL Server with sqlcmd
+sqlcmd -S <server> -U <username> -P '<password>' -d <database>
+
+# Connect with trusted authentication
+sqlcmd -S <server> -E -d <database>
+
+# Execute query from command line
+sqlcmd -S <server> -U <username> -P '<password>' -d <database> -Q "<sql_query>"
+
+# Execute SQL file
+sqlcmd -S <server> -U <username> -P '<password>' -d <database> -i <filepath>
+
+# Connect to named instance
+sqlcmd -S <server>\<instance_name> -U <username> -P '<password>'
+
+# Switch database
+USE <database>;
+
+# Show current database
+SELECT DB_NAME();
+
+# Show all databases
+SELECT name FROM sys.databases ORDER BY name;
+
+# Show SQL Server version
+SELECT @@VERSION;
+
+# Show server name
+SELECT @@SERVERNAME;
+
+
+% sqlserver, system, info
+
+# List all tables
+SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME;
+
+# List all tables with sys.tables
+SELECT name, create_date, modify_date FROM sys.tables ORDER BY name;
+
+# Show table information with sp_help
+EXEC sp_help '<table_name>';
+
+# List all tables with sp_tables
+EXEC sp_tables @table_type = "'TABLE'";
+
+# Show column information with sp_columns
+EXEC sp_columns '<table_name>';
+
+# Show columns from sys.columns
+SELECT c.name, t.name AS type, c.max_length, c.is_nullable, c.is_identity FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id WHERE c.object_id = OBJECT_ID('<table_name>') ORDER BY c.column_id;
+
+# List all indexes from sys.indexes
+SELECT i.name AS index_name, i.type_desc, c.name AS column_name FROM sys.indexes i JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id WHERE i.object_id = OBJECT_ID('<table_name>');
+
+# Show all foreign keys
+SELECT fk.name, OBJECT_NAME(fk.parent_object_id) AS table_name, OBJECT_NAME(fk.referenced_object_id) AS referenced_table FROM sys.foreign_keys fk;
+
+# Show table row counts
+SELECT t.name, p.rows FROM sys.tables t JOIN sys.partitions p ON t.object_id = p.object_id WHERE p.index_id IN (0,1) ORDER BY p.rows DESC;
+
+# Show database size
+EXEC sp_spaceused;
+
+# Show table sizes
+SELECT t.name, SUM(p.rows) AS row_count, SUM(a.total_pages) * 8 AS total_space_kb, SUM(a.used_pages) * 8 AS used_space_kb FROM sys.tables t JOIN sys.indexes i ON t.object_id = i.object_id JOIN sys.partitions p ON i.object_id = p.object_id AND i.index_id = p.index_id JOIN sys.allocation_units a ON p.partition_id = a.container_id GROUP BY t.name ORDER BY total_space_kb DESC;
+
+
+% sqlserver, top, select, syntax
+
+# Select TOP N rows (SQL Server instead of LIMIT)
+SELECT TOP <number> * FROM <table_name>;
+
+# Select TOP N percent
+SELECT TOP <percent> PERCENT * FROM <table_name>;
+
+# Select TOP with ties
+SELECT TOP <number> WITH TIES * FROM <table_name> ORDER BY <column>;
+
+# Offset-fetch (SQL Server 2012+ equivalent of LIMIT/OFFSET)
+SELECT * FROM <table_name> ORDER BY <column> OFFSET <offset> ROWS FETCH NEXT <number> ROWS ONLY;
+
+
+% sqlserver, identity
+
+# Create table with IDENTITY column
+CREATE TABLE <table_name> (id INT IDENTITY(1,1) PRIMARY KEY, <column> NVARCHAR(255));
+
+# Check current identity value
+SELECT IDENT_CURRENT('<table_name>');
+
+# Reseed identity
+DBCC CHECKIDENT('<table_name>', RESEED, <new_seed>);
+
+# Enable identity insert
+SET IDENTITY_INSERT <table_name> ON;
+
+# Insert with explicit identity value
+SET IDENTITY_INSERT <table_name> ON; INSERT INTO <table_name> (id, <column>) VALUES (<id_value>, '<value>'); SET IDENTITY_INSERT <table_name> OFF;
+
+# Get last inserted identity
+SELECT SCOPE_IDENTITY();
+
+# Get last identity for any table/scope
+SELECT @@IDENTITY;
+
+
+% sqlserver, pivot, unpivot
+
+# PIVOT - transform rows to columns
+SELECT * FROM (SELECT <category_col>, <value_col> FROM <table_name>) src PIVOT (SUM(<value_col>) FOR <category_col> IN ([<cat1>], [<cat2>], [<cat3>])) pvt;
+
+# UNPIVOT - transform columns to rows
+SELECT <id_col>, <category_name>, <value_name> FROM <table_name> UNPIVOT (<value_name> FOR <category_name> IN ([<col1>], [<col2>], [<col3>])) unpvt;
+
+
+% sqlserver, string, aggregate
+
+# STRING_AGG (SQL Server 2017+)
+SELECT <group_col>, STRING_AGG(<column>, ', ') WITHIN GROUP (ORDER BY <column>) FROM <table_name> GROUP BY <group_col>;
+
+# ISNULL (SQL Server specific)
+SELECT ISNULL(<column>, '<default_value>') FROM <table_name>;
+
+# ISNULL vs COALESCE comparison
+SELECT ISNULL(<column>, '<default>'), COALESCE(<column>, '<default>') FROM <table_name>;
+
+# FORMAT for dates (SQL Server)
+SELECT FORMAT(<date_column>, '<sqlserver_format>') FROM <table_name>;
+
+$ sqlserver_format: echo -e "yyyy-MM-dd\nyyyy-MM-dd HH:mm:ss\ndd/MM/yyyy\nMM/dd/yyyy\ndddd, MMMM dd, yyyy\nhh:mm tt\nN0\nC\nP" --- --header "Format string"
+
+# CONVERT date formats (SQL Server)
+SELECT CONVERT(VARCHAR, <date_column>, <style_number>) FROM <table_name>;
+
+$ style_number: echo -e "101\n103\n104\n110\n112\n120\n121\n126" --- --header "101=mm/dd/yyyy 103=dd/mm/yyyy 120=yyyy-mm-dd hh:mi:ss 126=ISO8601"
+
+
+% sqlserver, error, handling
+
+# TRY...CATCH error handling
+BEGIN TRY <sql_statements> END TRY BEGIN CATCH SELECT ERROR_NUMBER() AS ErrorNumber, ERROR_MESSAGE() AS ErrorMessage, ERROR_SEVERITY() AS Severity, ERROR_STATE() AS State, ERROR_LINE() AS Line; END CATCH;
+
+# TRY...CATCH with transaction
+BEGIN TRY BEGIN TRANSACTION; <sql_statements> COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;
+
+# Raise custom error
+RAISERROR('<error_message>', <severity>, <state>);
+
+# Throw error (SQL Server 2012+)
+THROW <error_number>, '<error_message>', <state>;
+
+# Re-throw current error in CATCH block
+THROW;
+
+
+% sqlserver, temp, table
+
+# Create local temp table
+CREATE TABLE #<temp_name> (<column1> INT, <column2> NVARCHAR(255));
+
+# Create global temp table
+CREATE TABLE ##<temp_name> (<column1> INT, <column2> NVARCHAR(255));
+
+# Select into temp table
+SELECT * INTO #<temp_name> FROM <table_name> WHERE <condition>;
+
+# Table variable
+DECLARE @<var_name> TABLE (<column1> INT, <column2> NVARCHAR(255));
+
+# Insert into table variable
+INSERT INTO @<var_name> SELECT <column1>, <column2> FROM <table_name>;
+
+# Drop temp table
+DROP TABLE IF EXISTS #<temp_name>;
+
+# Check if temp table exists
+IF OBJECT_ID('tempdb..#<temp_name>') IS NOT NULL DROP TABLE #<temp_name>;
+
+
+% sqlserver, merge, upsert
+
+# MERGE (upsert) in SQL Server
+MERGE <target_table> AS t USING <source_table> AS s ON t.<key_col> = s.<key_col> WHEN MATCHED THEN UPDATE SET t.<column> = s.<column> WHEN NOT MATCHED BY TARGET THEN INSERT (<column1>, <column2>) VALUES (s.<column1>, s.<column2>) WHEN NOT MATCHED BY SOURCE THEN DELETE OUTPUT $action, inserted.*, deleted.*;
+
+
+% sqlserver, apply, cross, outer
+
+# CROSS APPLY (like INNER JOIN with table-valued function)
+SELECT t.*, sub.* FROM <table_name> t CROSS APPLY (SELECT TOP 3 * FROM <other_table> o WHERE o.fk_id = t.id ORDER BY o.<column> DESC) sub;
+
+# OUTER APPLY (like LEFT JOIN with table-valued function)
+SELECT t.*, sub.* FROM <table_name> t OUTER APPLY (SELECT TOP 3 * FROM <other_table> o WHERE o.fk_id = t.id ORDER BY o.<column> DESC) sub;
+
+# CROSS APPLY with STRING_SPLIT
+SELECT t.*, value AS split_value FROM <table_name> t CROSS APPLY STRING_SPLIT(t.<column>, ',');
+
+
+% sqlserver, dynamic, sql
+
+# Execute dynamic SQL
+EXEC('<sql_string>');
+
+# Execute dynamic SQL with sp_executesql
+EXEC sp_executesql N'<sql_string>';
+
+# Dynamic SQL with parameters (prevents SQL injection)
+EXEC sp_executesql N'SELECT * FROM <table_name> WHERE <column> = @val', N'@val NVARCHAR(255)', @val = '<value>';
+
+# Dynamic SQL with output parameter
+DECLARE @result INT; EXEC sp_executesql N'SELECT @cnt = COUNT(*) FROM <table_name>', N'@cnt INT OUTPUT', @cnt = @result OUTPUT; SELECT @result;
+
+
+% sqlserver, backup, restore
+
+# Backup database (full)
+BACKUP DATABASE <database> TO DISK = '<backup_path>.bak' WITH COMPRESSION;
+
+# Backup database with description
+BACKUP DATABASE <database> TO DISK = '<backup_path>.bak' WITH COMPRESSION, DESCRIPTION = '<description>';
+
+# Differential backup
+BACKUP DATABASE <database> TO DISK = '<backup_path>.bak' WITH DIFFERENTIAL, COMPRESSION;
+
+# Transaction log backup
+BACKUP LOG <database> TO DISK = '<backup_path>.trn' WITH COMPRESSION;
+
+# Restore database
+RESTORE DATABASE <database> FROM DISK = '<backup_path>.bak' WITH RECOVERY;
+
+# Restore with move (relocate files)
+RESTORE DATABASE <database> FROM DISK = '<backup_path>.bak' WITH MOVE '<logical_data>' TO '<new_data_path>.mdf', MOVE '<logical_log>' TO '<new_log_path>.ldf', RECOVERY;
+
+# Restore to point in time
+RESTORE DATABASE <database> FROM DISK = '<backup_path>.bak' WITH NORECOVERY; RESTORE LOG <database> FROM DISK = '<backup_path>.trn' WITH STOPAT = '<datetime>', RECOVERY;
+
+# List backup contents
+RESTORE HEADERONLY FROM DISK = '<backup_path>.bak';
+
+# List database files in backup
+RESTORE FILELISTONLY FROM DISK = '<backup_path>.bak';
+
+# Verify backup
+RESTORE VERIFYONLY FROM DISK = '<backup_path>.bak';
+
+
+% sqlserver, index, include, hint
+
+# Create index with INCLUDE (covering index)
+CREATE NONCLUSTERED INDEX <index_name> ON <table_name> (<column1>) INCLUDE (<column2>, <column3>);
+
+# Create filtered index
+CREATE NONCLUSTERED INDEX <index_name> ON <table_name> (<column>) WHERE <condition>;
+
+# Create columnstore index
+CREATE NONCLUSTERED COLUMNSTORE INDEX <index_name> ON <table_name> (<column1>, <column2>);
+
+# Create clustered columnstore index
+CREATE CLUSTERED COLUMNSTORE INDEX <index_name> ON <table_name>;
+
+# Rebuild index
+ALTER INDEX <index_name> ON <table_name> REBUILD;
+
+# Rebuild all indexes on table
+ALTER INDEX ALL ON <table_name> REBUILD;
+
+# Reorganize index (lighter than rebuild)
+ALTER INDEX <index_name> ON <table_name> REORGANIZE;
+
+# Disable index
+ALTER INDEX <index_name> ON <table_name> DISABLE;
+
+# Query hint - force index
+SELECT * FROM <table_name> WITH (INDEX(<index_name>)) WHERE <condition>;
+
+# Query hint - no lock
+SELECT * FROM <table_name> WITH (NOLOCK) WHERE <condition>;
+
+# Query hint - force recompile
+SELECT * FROM <table_name> WHERE <condition> OPTION (RECOMPILE);
+
+# Query hint - maxdop
+SELECT * FROM <table_name> WHERE <condition> OPTION (MAXDOP <degree>);
+
+# Show index fragmentation
+SELECT i.name, ips.avg_fragmentation_in_percent, ips.page_count FROM sys.dm_db_index_physical_stats(DB_ID(), OBJECT_ID('<table_name>'), NULL, NULL, 'LIMITED') ips JOIN sys.indexes i ON ips.object_id = i.object_id AND ips.index_id = i.index_id;
+
+
+% sqlserver, dbcc
+
+# Check database integrity
+DBCC CHECKDB('<database>');
+
+# Check database integrity (no info messages)
+DBCC CHECKDB('<database>') WITH NO_INFOMSGS;
+
+# Shrink database file
+DBCC SHRINKFILE('<logical_name>', <target_size_mb>);
+
+# Shrink database
+DBCC SHRINKDATABASE('<database>', <target_percent_free>);
+
+# Free procedure cache
+DBCC FREEPROCCACHE;
+
+# Drop clean buffers (testing only)
+DBCC DROPCLEANBUFFERS;
+
+# Show statistics for table
+DBCC SHOW_STATISTICS('<table_name>', '<index_name>');
+
+# Update statistics
+UPDATE STATISTICS <table_name>;
+
+# Update all statistics in database
+EXEC sp_updatestats;
+
+# Check table integrity
+DBCC CHECKTABLE('<table_name>');
+
+# Show log space usage
+DBCC SQLPERF(LOGSPACE);
+
+# Show TempDB usage
+SELECT * FROM sys.dm_db_session_space_usage ORDER BY (user_objects_alloc_page_count + internal_objects_alloc_page_count) DESC;
+
+
+% sqlserver, system, views, dmv
+
+# Show active sessions
+SELECT session_id, login_name, status, cpu_time, memory_usage, reads, writes FROM sys.dm_exec_sessions WHERE is_user_process = 1;
+
+# Show currently executing queries
+SELECT r.session_id, r.status, r.command, t.text AS query, r.cpu_time, r.total_elapsed_time FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t WHERE r.session_id > 50;
+
+# Show wait statistics
+SELECT TOP 20 wait_type, wait_time_ms, waiting_tasks_count FROM sys.dm_os_wait_stats WHERE wait_type NOT LIKE '%SLEEP%' ORDER BY wait_time_ms DESC;
+
+# Kill a session
+KILL <session_id>;
+
+# Show top queries by CPU
+SELECT TOP 10 qs.total_worker_time/qs.execution_count AS avg_cpu, qs.execution_count, SUBSTRING(st.text, (qs.statement_start_offset/2)+1, ((CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text) ELSE qs.statement_end_offset END - qs.statement_start_offset)/2)+1) AS query FROM sys.dm_exec_query_stats qs CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st ORDER BY avg_cpu DESC;
+
+# Show missing indexes
+SELECT d.statement AS table_name, d.equality_columns, d.inequality_columns, d.included_columns, s.avg_total_user_cost * s.avg_user_impact * (s.user_seeks + s.user_scans) AS improvement_measure FROM sys.dm_db_missing_index_details d JOIN sys.dm_db_missing_index_groups g ON d.index_handle = g.index_handle JOIN sys.dm_db_missing_index_group_stats s ON g.index_group_handle = s.group_handle ORDER BY improvement_measure DESC;
+
+# Show blocking chains
+SELECT blocking_session_id, session_id, wait_type, wait_resource FROM sys.dm_exec_requests WHERE blocking_session_id > 0;
+
+# Show open transactions
+SELECT s.session_id, s.login_name, t.transaction_begin_time, t.transaction_type FROM sys.dm_tran_active_transactions t JOIN sys.dm_tran_session_transactions st ON t.transaction_id = st.transaction_id JOIN sys.dm_exec_sessions s ON st.session_id = s.session_id;

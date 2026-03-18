@@ -1,0 +1,1308 @@
+% adb, connection, devices
+
+# List connected devices
+adb devices
+
+# List connected devices with details (model, transport)
+adb devices -l
+
+# Connect to device over Wi-Fi (device IP)
+adb connect <device_ip>:5555
+
+# Connect to device on custom port
+adb connect <device_ip>:<port>
+
+# Disconnect from a wireless device
+adb disconnect <device_ip>:<port>
+
+# Disconnect all wireless devices
+adb disconnect
+
+# Enable TCP/IP mode on USB-connected device (port 5555)
+adb tcpip 5555
+
+# Enable TCP/IP on custom port
+adb tcpip <port>
+
+# Restart ADB in USB mode
+adb usb
+
+# Target a specific device (when multiple connected)
+adb -s <serial> shell
+
+# Kill ADB server
+adb kill-server
+
+# Start ADB server
+adb start-server
+
+# Restart ADB server
+adb kill-server && adb start-server
+
+# Show ADB version
+adb version
+
+# Pair device wirelessly (Android 11+)
+adb pair <device_ip>:<pair_port> <pairing_code>
+
+# Wait for device to come online
+adb wait-for-device
+
+# Wait for device and run a command
+adb wait-for-device shell <command>
+
+$ serial: adb devices | tail -n +2 | grep -v "^$" | awk '{print $1}' --- --header "Device Serial"
+
+% adb, device-info, system
+
+# Show device model
+adb shell getprop ro.product.model
+
+# Show device manufacturer
+adb shell getprop ro.product.manufacturer
+
+# Show device brand
+adb shell getprop ro.product.brand
+
+# Show device name
+adb shell getprop ro.product.name
+
+# Show Android version
+adb shell getprop ro.build.version.release
+
+# Show SDK/API level
+adb shell getprop ro.build.version.sdk
+
+# Show Android security patch level
+adb shell getprop ro.build.version.security_patch
+
+# Show build fingerprint
+adb shell getprop ro.build.fingerprint
+
+# Show build number
+adb shell getprop ro.build.display.id
+
+# Show device serial number
+adb shell getprop ro.serialno
+
+# Show device hardware
+adb shell getprop ro.hardware
+
+# Show board platform
+adb shell getprop ro.board.platform
+
+# Show CPU architecture
+adb shell getprop ro.product.cpu.abi
+
+# Show all supported ABIs
+adb shell getprop ro.product.cpu.abilist
+
+# Show kernel version
+adb shell cat /proc/version
+
+# Show uptime
+adb shell uptime
+
+# Show all system properties
+adb shell getprop
+
+# Show a specific system property
+adb shell getprop <property>
+
+# Set a system property (requires root)
+adb shell setprop <property> <value>
+
+# Show device IMEI (requires permissions)
+adb shell service call iphonesubinfo 1
+
+# Show device Wi-Fi MAC address
+adb shell cat /sys/class/net/wlan0/address
+
+# Show Bluetooth MAC address
+adb shell settings get secure bluetooth_address
+
+# Show device resolution
+adb shell wm size
+
+# Show device density (DPI)
+adb shell wm density
+
+# Show device physical size
+adb shell wm size physical
+
+# Override screen resolution
+adb shell wm size <width>x<height>
+
+# Override screen density
+adb shell wm density <dpi>
+
+# Reset screen resolution to default
+adb shell wm size reset
+
+# Reset screen density to default
+adb shell wm density reset
+
+# Show display info
+adb shell dumpsys display | grep -i "mbaseDisplayInfo"
+
+% adb, battery, power
+
+# Show battery status
+adb shell dumpsys battery
+
+# Show battery level
+adb shell dumpsys battery | grep level
+
+# Show battery health
+adb shell dumpsys battery | grep health
+
+# Show battery temperature
+adb shell dumpsys battery | grep temperature
+
+# Show if device is charging
+adb shell dumpsys battery | grep "AC powered\|USB powered\|Wireless powered"
+
+# Fake battery level (for testing)
+adb shell dumpsys battery set level <level>
+
+# Fake unplug (simulate battery drain)
+adb shell dumpsys battery unplug
+
+# Fake plug in (simulate charging)
+adb shell dumpsys battery set ac 1
+
+# Reset battery simulation to real values
+adb shell dumpsys battery reset
+
+# Show battery stats
+adb shell dumpsys batterystats
+
+# Show battery usage per app
+adb shell dumpsys batterystats --charged
+
+# Reset battery stats
+adb shell dumpsys batterystats --reset
+
+# Show power profile
+adb shell dumpsys power
+
+# Check if device is awake
+adb shell dumpsys power | grep "mWakefulness"
+
+% adb, network, connectivity
+
+# Show Wi-Fi status
+adb shell dumpsys wifi | grep "mWifiInfo"
+
+# Show current Wi-Fi SSID
+adb shell dumpsys wifi | grep "SSID"
+
+# Show IP address
+adb shell ip addr show wlan0
+
+# Show IP address (simple)
+adb shell ifconfig wlan0
+
+# Show all network interfaces
+adb shell ip link show
+
+# Show routing table
+adb shell ip route
+
+# Ping from device
+adb shell ping -c <count> <host>
+
+# Show DNS servers
+adb shell getprop net.dns1
+
+# Show all DNS servers
+adb shell getprop | grep dns
+
+# Enable Wi-Fi
+adb shell svc wifi enable
+
+# Disable Wi-Fi
+adb shell svc wifi disable
+
+# Enable mobile data
+adb shell svc data enable
+
+# Disable mobile data
+adb shell svc data disable
+
+# Enable airplane mode
+adb shell settings put global airplane_mode_on 1 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+
+# Disable airplane mode
+adb shell settings put global airplane_mode_on 0 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE
+
+# Show network stats
+adb shell dumpsys netstats
+
+# Show active network connections
+adb shell netstat -tlnp
+
+# Show connectivity status
+adb shell dumpsys connectivity | grep "NetworkAgentInfo"
+
+# Forward local port to device port
+adb forward tcp:<local_port> tcp:<device_port>
+
+# Reverse forward device port to local port
+adb reverse tcp:<device_port> tcp:<local_port>
+
+# List all port forwards
+adb forward --list
+
+# Remove all port forwards
+adb forward --remove-all
+
+# List all reverse port forwards
+adb reverse --list
+
+# Remove all reverse port forwards
+adb reverse --remove-all
+
+% adb, file-transfer, push, pull
+
+# Push file to device
+adb push <local_file> <remote_path>
+
+# Push file to device sdcard
+adb push <local_file> /sdcard/
+
+# Push file to device Downloads
+adb push <local_file> /sdcard/Download/
+
+# Push entire directory to device
+adb push <local_dir> <remote_path>
+
+# Push with sync (only newer files)
+adb push --sync <local_dir> <remote_path>
+
+# Pull file from device
+adb pull <remote_path> <local_file>
+
+# Pull file from device sdcard
+adb pull /sdcard/<file> .
+
+# Pull entire directory from device
+adb pull <remote_path> <local_dir>
+
+# Pull with preserve timestamps
+adb pull -a <remote_path> <local_file>
+
+# List files on device
+adb shell ls <remote_path>
+
+# List files with details
+adb shell ls -la <remote_path>
+
+# List files with human-readable sizes
+adb shell ls -lh <remote_path>
+
+# List sdcard contents
+adb shell ls -la /sdcard/
+
+# List Downloads folder
+adb shell ls -la /sdcard/Download/
+
+# Show file size
+adb shell du -h <remote_path>
+
+# Show directory total size
+adb shell du -sh <remote_path>
+
+# Create directory on device
+adb shell mkdir -p <remote_path>
+
+# Remove file on device
+adb shell rm <remote_path>
+
+# Remove directory on device
+adb shell rm -rf <remote_path>
+
+# Copy file on device
+adb shell cp <source> <destination>
+
+# Move/rename file on device
+adb shell mv <source> <destination>
+
+# Show available disk space
+adb shell df -h
+
+# Show storage details
+adb shell df -h /sdcard
+
+# Find files on device
+adb shell find <remote_path> -name "<pattern>"
+
+# Find files modified in last N minutes
+adb shell find <remote_path> -mmin -<minutes> -type f
+
+# Cat file content on device
+adb shell cat <remote_path>
+
+# Show file permissions
+adb shell stat <remote_path>
+
+# Change file permissions (requires root)
+adb shell chmod <permissions> <remote_path>
+
+# Sync local directory to device
+adb sync <local_dir>
+
+% adb, screenshots, screenrecord, media
+
+# Take a screenshot and save on device
+adb shell screencap /sdcard/screenshot.png
+
+# Take a screenshot and pull to local
+adb shell screencap /sdcard/screenshot.png && adb pull /sdcard/screenshot.png .
+
+# Take a screenshot directly to local (pipe)
+adb exec-out screencap -p > screenshot.png
+
+# Record screen video
+adb shell screenrecord /sdcard/recording.mp4
+
+# Record screen with time limit (seconds)
+adb shell screenrecord --time-limit <seconds> /sdcard/recording.mp4
+
+# Record screen at specific resolution
+adb shell screenrecord --size <width>x<height> /sdcard/recording.mp4
+
+# Record screen at specific bitrate
+adb shell screenrecord --bit-rate <bitrate> /sdcard/recording.mp4
+
+# Record screen and pull to local
+adb shell screenrecord --time-limit <seconds> /sdcard/recording.mp4 && adb pull /sdcard/recording.mp4 .
+
+# Push image to device gallery
+adb push <local_image> /sdcard/DCIM/ && adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/DCIM/<image_name>
+
+# Push multiple images to device
+adb push <local_dir>/*.jpg /sdcard/DCIM/
+
+# Refresh media scanner (make pushed files visible in gallery)
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://<remote_path>
+
+# Force full media scan
+adb shell am broadcast -a android.intent.action.MEDIA_MOUNTED -d file:///sdcard
+
+# Pull all photos from device DCIM
+adb pull /sdcard/DCIM/ <local_dir>
+
+# Pull all photos from camera folder
+adb pull /sdcard/DCIM/Camera/ <local_dir>
+
+# Pull all screenshots
+adb pull /sdcard/Pictures/Screenshots/ <local_dir>
+
+# List all images on device
+adb shell find /sdcard -name "*.jpg" -o -name "*.png" -o -name "*.jpeg" 2>/dev/null
+
+# List all videos on device
+adb shell find /sdcard -name "*.mp4" -o -name "*.mkv" -o -name "*.avi" 2>/dev/null
+
+# Open image on device
+adb shell am start -a android.intent.action.VIEW -d file://<remote_path> -t image/*
+
+# Open video on device
+adb shell am start -a android.intent.action.VIEW -d file://<remote_path> -t video/*
+
+% adb, apps, packages, install
+
+# Install an APK
+adb install <apk_file>
+
+# Install APK replacing existing app
+adb install -r <apk_file>
+
+# Install APK allowing downgrade
+adb install -r -d <apk_file>
+
+# Install APK on sdcard
+adb install -s <apk_file>
+
+# Install APK granting all permissions
+adb install -g <apk_file>
+
+# Install split APK (multiple files)
+adb install-multiple <apk1> <apk2> <apk3>
+
+# Install APK to specific user
+adb install --user <user_id> <apk_file>
+
+# Uninstall an app
+adb uninstall <package_name>
+
+# Uninstall app but keep data and cache
+adb uninstall -k <package_name>
+
+# List all installed packages
+adb shell pm list packages
+
+# List installed packages (names only, sorted)
+adb shell pm list packages | sed 's/package://' | sort
+
+# List third-party (user installed) packages
+adb shell pm list packages -3
+
+# List system packages only
+adb shell pm list packages -s
+
+# List disabled packages
+adb shell pm list packages -d
+
+# List enabled packages only
+adb shell pm list packages -e
+
+# Search for a package by name
+adb shell pm list packages | grep <search>
+
+# Show package info
+adb shell dumpsys package <package_name>
+
+# Show APK path of installed package
+adb shell pm path <package_name>
+
+# Pull installed APK to local
+adb pull $(adb shell pm path <package_name> | sed 's/package://') <output_file>.apk
+
+# Show package version
+adb shell dumpsys package <package_name> | grep versionName
+
+# Show package version code
+adb shell dumpsys package <package_name> | grep versionCode
+
+# Show package permissions
+adb shell dumpsys package <package_name> | grep "permission"
+
+# Show package install date
+adb shell dumpsys package <package_name> | grep "firstInstallTime"
+
+# Show package last update date
+adb shell dumpsys package <package_name> | grep "lastUpdateTime"
+
+# Show package signatures
+adb shell dumpsys package <package_name> | grep "signatures"
+
+# Clear app data and cache
+adb shell pm clear <package_name>
+
+# Clear only app cache
+adb shell rm -rf /data/data/<package_name>/cache/*
+
+# Disable an app (hide without uninstall)
+adb shell pm disable-user --user 0 <package_name>
+
+# Enable a disabled app
+adb shell pm enable <package_name>
+
+# Grant a permission to an app
+adb shell pm grant <package_name> <permission>
+
+# Revoke a permission from an app
+adb shell pm revoke <package_name> <permission>
+
+# List permissions of an app
+adb shell pm dump <package_name> | grep "granted=true"
+
+# Set app as default for an intent
+adb shell pm set-home-activity <package_name>/<activity_name>
+
+# Trim app caches globally
+adb shell pm trim-caches <size>
+
+# Show number of installed apps
+adb shell pm list packages | wc -l
+
+$ package_name: adb shell pm list packages -3 2>/dev/null | sed 's/package://' | sort --- --header "Package"
+$ permission: echo -e "android.permission.CAMERA\nandroid.permission.READ_CONTACTS\nandroid.permission.WRITE_CONTACTS\nandroid.permission.READ_EXTERNAL_STORAGE\nandroid.permission.WRITE_EXTERNAL_STORAGE\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\nandroid.permission.RECORD_AUDIO\nandroid.permission.READ_PHONE_STATE\nandroid.permission.SEND_SMS\nandroid.permission.READ_SMS\nandroid.permission.CALL_PHONE\nandroid.permission.READ_CALENDAR\nandroid.permission.WRITE_CALENDAR\nandroid.permission.BODY_SENSORS\nandroid.permission.ACCESS_BACKGROUND_LOCATION" --- --header "Permission"
+
+% adb, activity, intents, launch
+
+# Start an app by package name
+adb shell monkey -p <package_name> -c android.intent.category.LAUNCHER 1
+
+# Start a specific activity
+adb shell am start -n <package_name>/<activity_name>
+
+# Start an activity with action
+adb shell am start -a <action>
+
+# Open a URL in browser
+adb shell am start -a android.intent.action.VIEW -d "<url>"
+
+# Open Settings
+adb shell am start -a android.settings.SETTINGS
+
+# Open Wi-Fi settings
+adb shell am start -a android.settings.WIFI_SETTINGS
+
+# Open Bluetooth settings
+adb shell am start -a android.settings.BLUETOOTH_SETTINGS
+
+# Open display settings
+adb shell am start -a android.settings.DISPLAY_SETTINGS
+
+# Open battery settings
+adb shell am start -a android.intent.action.POWER_USAGE_SUMMARY
+
+# Open storage settings
+adb shell am start -a android.settings.INTERNAL_STORAGE_SETTINGS
+
+# Open developer options
+adb shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS
+
+# Open app details/info
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:<package_name>
+
+# Open date/time settings
+adb shell am start -a android.settings.DATE_SETTINGS
+
+# Open location settings
+adb shell am start -a android.settings.LOCATION_SOURCE_SETTINGS
+
+# Open accessibility settings
+adb shell am start -a android.settings.ACCESSIBILITY_SETTINGS
+
+# Open notification settings
+adb shell am start -a android.settings.NOTIFICATION_SETTINGS
+
+# Send a broadcast intent
+adb shell am broadcast -a <action>
+
+# Start a service
+adb shell am startservice -n <package_name>/<service_name>
+
+# Stop a service
+adb shell am stopservice -n <package_name>/<service_name>
+
+# Force stop an app
+adb shell am force-stop <package_name>
+
+# Kill an app process
+adb shell am kill <package_name>
+
+# Kill all background processes
+adb shell am kill-all
+
+# Send a deep link
+adb shell am start -a android.intent.action.VIEW -d "<deep_link_uri>"
+
+# Start activity with extras
+adb shell am start -n <package_name>/<activity_name> --es <key> "<string_value>"
+
+# Start activity with integer extra
+adb shell am start -n <package_name>/<activity_name> --ei <key> <int_value>
+
+# Start activity with boolean extra
+adb shell am start -n <package_name>/<activity_name> --ez <key> <bool_value>
+
+# Show current foreground activity
+adb shell dumpsys activity activities | grep "mResumedActivity"
+
+# Show current focused window
+adb shell dumpsys window | grep "mCurrentFocus"
+
+# Show activity stack
+adb shell dumpsys activity activities | grep -E "Hist|Stack"
+
+# Show running services
+adb shell dumpsys activity services | grep "ServiceRecord"
+
+$ action: echo -e "android.intent.action.VIEW\nandroid.intent.action.SEND\nandroid.intent.action.CALL\nandroid.intent.action.DIAL\nandroid.intent.action.SENDTO\nandroid.intent.action.EDIT\nandroid.intent.action.DELETE\nandroid.intent.action.PICK\nandroid.intent.action.MAIN" --- --header "Intent Action"
+
+% adb, input, simulate, interaction
+
+# Tap on screen at coordinates (x, y)
+adb shell input tap <x> <y>
+
+# Long press at coordinates
+adb shell input touchscreen swipe <x> <y> <x> <y> 1500
+
+# Swipe on screen
+adb shell input swipe <x1> <y1> <x2> <y2>
+
+# Swipe with duration (milliseconds)
+adb shell input swipe <x1> <y1> <x2> <y2> <duration_ms>
+
+# Swipe up (scroll down)
+adb shell input swipe 500 1500 500 500
+
+# Swipe down (scroll up)
+adb shell input swipe 500 500 500 1500
+
+# Swipe left
+adb shell input swipe 800 500 200 500
+
+# Swipe right
+adb shell input swipe 200 500 800 500
+
+# Type text
+adb shell input text "<text>"
+
+# Type text with spaces (use %s)
+adb shell input text "<text>" | sed 's/ /%s/g'
+
+# Press a key by keycode
+adb shell input keyevent <keycode>
+
+# Press Home button
+adb shell input keyevent KEYCODE_HOME
+
+# Press Back button
+adb shell input keyevent KEYCODE_BACK
+
+# Press Recent Apps
+adb shell input keyevent KEYCODE_APP_SWITCH
+
+# Press Power button
+adb shell input keyevent KEYCODE_POWER
+
+# Press Volume Up
+adb shell input keyevent KEYCODE_VOLUME_UP
+
+# Press Volume Down
+adb shell input keyevent KEYCODE_VOLUME_DOWN
+
+# Press Volume Mute
+adb shell input keyevent KEYCODE_VOLUME_MUTE
+
+# Press Enter
+adb shell input keyevent KEYCODE_ENTER
+
+# Press Tab
+adb shell input keyevent KEYCODE_TAB
+
+# Press Delete/Backspace
+adb shell input keyevent KEYCODE_DEL
+
+# Press Escape
+adb shell input keyevent KEYCODE_ESCAPE
+
+# Press Camera button
+adb shell input keyevent KEYCODE_CAMERA
+
+# Toggle notification shade
+adb shell cmd statusbar expand-notifications
+
+# Collapse notification shade
+adb shell cmd statusbar collapse
+
+# Expand quick settings
+adb shell cmd statusbar expand-settings
+
+# Press Menu button
+adb shell input keyevent KEYCODE_MENU
+
+# Press Search
+adb shell input keyevent KEYCODE_SEARCH
+
+# Media Play/Pause
+adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE
+
+# Media Next
+adb shell input keyevent KEYCODE_MEDIA_NEXT
+
+# Media Previous
+adb shell input keyevent KEYCODE_MEDIA_PREVIOUS
+
+# Media Stop
+adb shell input keyevent KEYCODE_MEDIA_STOP
+
+# Brightness Down
+adb shell input keyevent KEYCODE_BRIGHTNESS_DOWN
+
+# Brightness Up
+adb shell input keyevent KEYCODE_BRIGHTNESS_UP
+
+# Lock screen
+adb shell input keyevent KEYCODE_SLEEP
+
+# Unlock screen (wake)
+adb shell input keyevent KEYCODE_WAKEUP
+
+# Take screenshot via keyevent
+adb shell input keyevent KEYCODE_SYSRQ
+
+$ keycode: echo -e "KEYCODE_HOME\nKEYCODE_BACK\nKEYCODE_POWER\nKEYCODE_ENTER\nKEYCODE_DEL\nKEYCODE_TAB\nKEYCODE_ESCAPE\nKEYCODE_VOLUME_UP\nKEYCODE_VOLUME_DOWN\nKEYCODE_CAMERA\nKEYCODE_MENU\nKEYCODE_SEARCH\nKEYCODE_APP_SWITCH\nKEYCODE_SLEEP\nKEYCODE_WAKEUP\nKEYCODE_MEDIA_PLAY_PAUSE\nKEYCODE_MEDIA_NEXT\nKEYCODE_MEDIA_PREVIOUS\nKEYCODE_SYSRQ\nKEYCODE_BRIGHTNESS_UP\nKEYCODE_BRIGHTNESS_DOWN" --- --header "Keycode"
+
+% adb, logcat, logs, debug
+
+# Show all logcat output
+adb logcat
+
+# Show logcat and clear previous logs
+adb logcat -c && adb logcat
+
+# Clear logcat buffer
+adb logcat -c
+
+# Show logcat with tag filter
+adb logcat -s <tag>
+
+# Show logcat for a specific priority (V/D/I/W/E/F)
+adb logcat *:<priority>
+
+# Show only errors
+adb logcat *:E
+
+# Show only warnings and above
+adb logcat *:W
+
+# Show logcat for a specific app by PID
+adb logcat --pid=$(adb shell pidof <package_name>)
+
+# Show logcat with timestamps
+adb logcat -v time
+
+# Show logcat with thread info
+adb logcat -v threadtime
+
+# Show logcat with color
+adb logcat -v color
+
+# Show logcat with long format (all metadata)
+adb logcat -v long
+
+# Show logcat as brief (minimal)
+adb logcat -v brief
+
+# Show logcat filtered by regex
+adb logcat | grep -E "<pattern>"
+
+# Show logcat for specific tag and priority
+adb logcat <tag>:<priority> *:S
+
+# Save logcat to file
+adb logcat -d > <output_file>.txt
+
+# Save logcat continuously to file
+adb logcat -f /sdcard/logcat.txt
+
+# Show last N lines of logcat
+adb logcat -t <count>
+
+# Show logcat since a specific time
+adb logcat -T "<timestamp>"
+
+# Show logcat buffer size
+adb logcat -g
+
+# Set logcat buffer size
+adb logcat -G <size>
+
+# Show kernel log
+adb shell dmesg
+
+# Show kernel log (follow)
+adb shell dmesg -w
+
+# Show radio/telephony logs
+adb logcat -b radio
+
+# Show events log
+adb logcat -b events
+
+# Show crash log
+adb logcat -b crash
+
+# Show all log buffers
+adb logcat -b all
+
+# Dump bugreport to file
+adb bugreport <output_file>.zip
+
+# Show ANR traces
+adb pull /data/anr/traces.txt .
+
+$ priority: echo -e "V\nD\nI\nW\nE\nF\nS" --- --header "Priority (Verbose/Debug/Info/Warn/Error/Fatal/Silent)"
+
+% adb, processes, system-info
+
+# Show running processes
+adb shell ps
+
+# Show running processes (detailed)
+adb shell ps -A
+
+# Show running processes filtered
+adb shell ps -A | grep <search>
+
+# Show PID of a package
+adb shell pidof <package_name>
+
+# Kill a process by PID
+adb shell kill <pid>
+
+# Kill a process by PID (force)
+adb shell kill -9 <pid>
+
+# Show top processes (CPU usage)
+adb shell top -n 1
+
+# Show top processes sorted by memory
+adb shell top -n 1 -s rss
+
+# Show memory info
+adb shell cat /proc/meminfo
+
+# Show memory info summary
+adb shell dumpsys meminfo
+
+# Show memory usage for a specific app
+adb shell dumpsys meminfo <package_name>
+
+# Show CPU info
+adb shell cat /proc/cpuinfo
+
+# Show CPU usage per core
+adb shell cat /proc/stat
+
+# Show disk I/O stats
+adb shell cat /proc/diskstats
+
+# Show mount points
+adb shell mount
+
+# Show available disk space
+adb shell df -h
+
+# Show internal storage space
+adb shell df -h /data
+
+# Show SD card space
+adb shell df -h /sdcard
+
+# Show thermal info
+adb shell dumpsys thermalservice
+
+# Show GPU info
+adb shell dumpsys gfxinfo <package_name>
+
+# Show frame rendering stats
+adb shell dumpsys gfxinfo <package_name> framestats
+
+# Reset GPU stats
+adb shell dumpsys gfxinfo <package_name> reset
+
+% adb, settings, configuration
+
+# Show all system settings
+adb shell settings list system
+
+# Show all secure settings
+adb shell settings list secure
+
+# Show all global settings
+adb shell settings list global
+
+# Get a specific setting
+adb shell settings get <namespace> <setting_key>
+
+# Set a system setting
+adb shell settings put system <setting_key> <value>
+
+# Set a secure setting
+adb shell settings put secure <setting_key> <value>
+
+# Set a global setting
+adb shell settings put global <setting_key> <value>
+
+# Set screen brightness (0-255)
+adb shell settings put system screen_brightness <brightness>
+
+# Set automatic brightness on/off
+adb shell settings put system screen_brightness_mode <mode>
+
+# Set screen timeout (milliseconds)
+adb shell settings put system screen_off_timeout <ms>
+
+# Set font scale
+adb shell settings put system font_scale <scale>
+
+# Enable/disable auto-rotate
+adb shell settings put system accelerometer_rotation <enabled>
+
+# Set ringtone volume (0-7)
+adb shell settings put system volume_ring <volume>
+
+# Set media volume
+adb shell settings put system volume_music <volume>
+
+# Enable/disable stay awake while charging
+adb shell settings put global stay_on_while_plugged_in <mode>
+
+# Set animation scale (window)
+adb shell settings put global window_animation_scale <scale>
+
+# Set animation scale (transition)
+adb shell settings put global transition_animation_scale <scale>
+
+# Set animator duration scale
+adb shell settings put global animator_duration_scale <scale>
+
+# Disable all animations (speed up device)
+adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0 && adb shell settings put global animator_duration_scale 0
+
+# Restore default animations
+adb shell settings put global window_animation_scale 1 && adb shell settings put global transition_animation_scale 1 && adb shell settings put global animator_duration_scale 1
+
+# Enable/disable USB debugging
+adb shell settings put global adb_enabled <enabled>
+
+# Show developer options status
+adb shell settings get global development_settings_enabled
+
+# Enable mock locations
+adb shell settings put secure mock_location 1
+
+# Set default keyboard/input method
+adb shell settings put secure default_input_method <input_method_id>
+
+# Show current input method
+adb shell settings get secure default_input_method
+
+# List input methods
+adb shell ime list -s
+
+# Set time zone
+adb shell setprop persist.sys.timezone "<timezone>"
+
+# Enable 24-hour time format
+adb shell settings put system time_12_24 24
+
+$ namespace: echo -e "system\nsecure\nglobal" --- --header "Namespace"
+$ mode: echo -e "0\n1" --- --header "0=off 1=on"
+$ enabled: echo -e "0\n1" --- --header "0=disabled 1=enabled"
+$ scale: echo -e "0\n0.5\n1\n1.5\n2\n5\n10" --- --header "Animation Scale"
+
+% adb, screen, display, rotation
+
+# Turn screen on
+adb shell input keyevent KEYCODE_WAKEUP
+
+# Turn screen off
+adb shell input keyevent KEYCODE_SLEEP
+
+# Toggle screen on/off
+adb shell input keyevent KEYCODE_POWER
+
+# Check if screen is on
+adb shell dumpsys power | grep "mScreenOn\|Display Power"
+
+# Unlock screen (swipe up)
+adb shell input keyevent KEYCODE_WAKEUP && adb shell input swipe 500 1500 500 500
+
+# Unlock with PIN
+adb shell input keyevent KEYCODE_WAKEUP && adb shell input swipe 500 1500 500 500 && adb shell input text "<pin>" && adb shell input keyevent KEYCODE_ENTER
+
+# Disable lock screen (requires root)
+adb shell locksettings set-disabled true
+
+# Set screen rotation (0=natural, 1=90, 2=180, 3=270)
+adb shell settings put system user_rotation <rotation>
+
+# Force portrait mode
+adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 0
+
+# Force landscape mode
+adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1
+
+# Enable auto-rotation
+adb shell settings put system accelerometer_rotation 1
+
+# Force dark mode (Android 10+)
+adb shell cmd uimode night yes
+
+# Disable dark mode
+adb shell cmd uimode night no
+
+# Show current UI mode
+adb shell cmd uimode night
+
+$ rotation: echo -e "0\n1\n2\n3" --- --header "0=natural 1=90° 2=180° 3=270°"
+
+% adb, notifications, calls, sms
+
+# List current notifications
+adb shell dumpsys notification --noredact | grep "pkg\|tickerText\|android.title\|android.text"
+
+# Simulate a phone call (requires emulator or root)
+adb shell am start -a android.intent.action.CALL -d tel:<phone_number>
+
+# Open dialer with number
+adb shell am start -a android.intent.action.DIAL -d tel:<phone_number>
+
+# Send SMS via intent (opens app)
+adb shell am start -a android.intent.action.SENDTO -d sms:<phone_number> --es sms_body "<message>"
+
+# Send SMS via content provider (requires permissions)
+adb shell service call isms 7 i32 0 s16 "com.android.mms" s16 "<phone_number>" s16 "null" s16 "<message>" s16 "null" s16 "null"
+
+# Open email compose
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.EMAIL "<email>" --es android.intent.extra.SUBJECT "<subject>"
+
+# Post a notification (via command)
+adb shell cmd notification post -S bigtext -t "<title>" "<tag>" "<body>"
+
+# Cancel a notification
+adb shell cmd notification cancel "<tag>"
+
+# Cancel all notifications
+adb shell cmd notification cancel_all
+
+# Show do-not-disturb status
+adb shell settings get global zen_mode
+
+# Enable do-not-disturb
+adb shell settings put global zen_mode 1
+
+# Disable do-not-disturb
+adb shell settings put global zen_mode 0
+
+% adb, clipboard, text
+
+# Set clipboard text
+adb shell am broadcast -a clipper.set -e text "<text>"
+
+# Get clipboard text (Android 10+)
+adb shell cmd clipboard get-text
+
+# Type text into focused field
+adb shell input text "<text>"
+
+# Paste clipboard (Ctrl+V)
+adb shell input keyevent KEYCODE_PASTE
+
+# Copy selection (Ctrl+C)
+adb shell input keyevent KEYCODE_COPY
+
+# Cut selection (Ctrl+X)
+adb shell input keyevent KEYCODE_CUT
+
+# Select all (Ctrl+A)
+adb shell input keyevent KEYCODE_MOVE_HOME && adb shell input keyevent --longpress KEYCODE_SHIFT_LEFT KEYCODE_MOVE_END
+
+% adb, backup, restore
+
+# Full device backup (apps + data)
+adb backup -all -f <backup_file>.ab
+
+# Backup specific app
+adb backup -f <backup_file>.ab <package_name>
+
+# Backup app with APK included
+adb backup -f <backup_file>.ab -apk <package_name>
+
+# Backup all apps (no system)
+adb backup -all -nosystem -f <backup_file>.ab
+
+# Backup with shared storage
+adb backup -all -shared -f <backup_file>.ab
+
+# Restore from backup
+adb restore <backup_file>.ab
+
+# Backup app data only (no APK)
+adb backup -f <backup_file>.ab -noapk <package_name>
+
+% adb, reboot, recovery, bootloader
+
+# Reboot device
+adb reboot
+
+# Reboot into recovery mode
+adb reboot recovery
+
+# Reboot into bootloader/fastboot
+adb reboot bootloader
+
+# Reboot into download mode (Samsung)
+adb reboot download
+
+# Soft reboot (restart system server)
+adb shell stop && adb shell start
+
+# Reboot into safe mode
+adb shell setprop persist.sys.safemode 1 && adb reboot
+
+# Exit safe mode
+adb shell setprop persist.sys.safemode 0 && adb reboot
+
+# Show bootloader status
+adb shell getprop ro.boot.verifiedbootstate
+
+# Show if device is rooted
+adb shell su -c "id" 2>/dev/null && echo "Rooted" || echo "Not rooted"
+
+# Remount system as read-write (root required)
+adb root && adb remount
+
+# Open ADB shell
+adb shell
+
+# Open ADB shell as root
+adb root && adb shell
+
+# Run a command as root
+adb shell su -c "<command>"
+
+% adb, performance, profiling, debug
+
+# Enable GPU rendering profile bars
+adb shell setprop debug.hwui.profile true
+
+# Disable GPU rendering profile
+adb shell setprop debug.hwui.profile false
+
+# Enable strict mode flashing
+adb shell setprop debug.strict_mode_visual 1
+
+# Show layout bounds
+adb shell setprop debug.layout true && adb shell service call activity 1599295570
+
+# Hide layout bounds
+adb shell setprop debug.layout false && adb shell service call activity 1599295570
+
+# Enable overdraw visualization
+adb shell setprop debug.hwui.overdraw show
+
+# Disable overdraw visualization
+adb shell setprop debug.hwui.overdraw false
+
+# Dump activity info for profiling
+adb shell dumpsys activity <package_name>
+
+# Dump all window info
+adb shell dumpsys window windows
+
+# Profile app startup time
+adb shell am start -W -n <package_name>/<activity_name>
+
+# Measure cold start time
+adb shell am force-stop <package_name> && adb shell am start -W -n <package_name>/<activity_name>
+
+# Generate method trace
+adb shell am profile start <package_name> /sdcard/trace.trace
+
+# Stop method trace
+adb shell am profile stop <package_name>
+
+# Pull trace file
+adb pull /sdcard/trace.trace .
+
+# Dump heap for memory analysis
+adb shell am dumpheap <package_name> /sdcard/heap.hprof
+
+# Pull heap dump
+adb pull /sdcard/heap.hprof .
+
+# Show app memory limits
+adb shell getprop dalvik.vm.heapsize
+
+# Show app memory growth limit
+adb shell getprop dalvik.vm.heapgrowthlimit
+
+# Enable WebView debugging for all apps
+adb shell setprop debug.webview.devtools true
+
+# Dump accessibility info
+adb shell dumpsys accessibility
+
+# Dump content providers
+adb shell dumpsys content
+
+# Dump all system services
+adb shell dumpsys -l
+
+# Dump specific system service
+adb shell dumpsys <service_name>
+
+# Show currently visible activities
+adb shell dumpsys activity top
+
+# Show app usage stats
+adb shell dumpsys usagestats
+
+# Dump alarm manager info
+adb shell dumpsys alarm
+
+# Dump job scheduler info
+adb shell dumpsys jobscheduler
+
+% adb, multi-user
+
+# List all users on device
+adb shell pm list users
+
+# Create a new user
+adb shell pm create-user "<user_name>"
+
+# Remove a user
+adb shell pm remove-user <user_id>
+
+# Switch to a user
+adb shell am switch-user <user_id>
+
+# Get current user
+adb shell am get-current-user
+
+# Install app for specific user
+adb shell pm install-existing --user <user_id> <package_name>
+
+# Uninstall app for specific user
+adb shell pm uninstall --user <user_id> <package_name>
+
+% adb, scrcpy, mirror
+
+# Mirror device screen (requires scrcpy installed)
+scrcpy
+
+# Mirror with specific resolution
+scrcpy --max-size <resolution>
+
+# Mirror with specific bitrate
+scrcpy --video-bit-rate <bitrate>M
+
+# Mirror with window title
+scrcpy --window-title "<title>"
+
+# Mirror in borderless window
+scrcpy --window-borderless
+
+# Mirror always on top
+scrcpy --always-on-top
+
+# Mirror fullscreen
+scrcpy --fullscreen
+
+# Mirror with recording
+scrcpy --record <output_file>.mp4
+
+# Mirror read-only (no control)
+scrcpy --no-control
+
+# Mirror with specific device
+scrcpy --serial <serial>
+
+# Mirror and turn off device screen
+scrcpy --turn-screen-off
+
+# Mirror with no audio
+scrcpy --no-audio
+
+# Mirror with keyboard injection (for physical keyboard)
+scrcpy --prefer-text
+
+# Mirror rotated
+scrcpy --rotation <rotation>
+
+# Mirror with crop
+scrcpy --crop <width>:<height>:<x>:<y>
+
+$ resolution: echo -e "640\n800\n1024\n1280\n1920" --- --header "Max Size (px)"
+$ bitrate: echo -e "2\n4\n8\n16\n32" --- --header "Bitrate (Mbps)"

@@ -1,0 +1,376 @@
+% nvim, basics
+
+# Save current file
+Space + w
+
+# Quit Neovim
+Space + q
+
+# Save and quit
+Space + x
+
+# Enter command mode
+:
+
+# Enter insert mode
+i
+
+# Enter visual mode
+v
+
+# Enter visual line mode
+V
+
+# Enter visual block mode
+Ctrl + v
+
+# Return to normal mode
+Esc
+
+# Undo last change
+u
+
+# Redo last change
+Ctrl + r
+
+# Repeat last command
+.
+
+% nvim, navigation
+
+# Move left / down / up / right
+h / j / k / l
+
+# Jump to start of line
+0
+
+# Jump to first non-blank character
+^
+
+# Jump to end of line
+$
+
+# Jump to top / middle / bottom of screen
+H / M / L
+
+# Scroll half page down (centered)
+Ctrl + d
+
+# Scroll half page up (centered)
+Ctrl + u
+
+# Jump to next search result (centered)
+n
+
+# Jump to previous search result (centered)
+N
+
+# Go to line number N
+:N  (e.g. :42)
+
+# Go to top of file
+gg
+
+# Go to bottom of file
+G
+
+# Flash jump — leap to any visible character
+s
+
+% nvim, windows
+
+# Focus window left
+Ctrl + h
+
+# Focus window right
+Ctrl + l
+
+# Focus window down
+Ctrl + j
+
+# Focus window up
+Ctrl + k
+
+# Split window horizontally
+:split
+
+# Split window vertically
+:vsplit
+
+# Close current window
+:close
+
+# Make all windows equal size
+Ctrl + w =
+
+# Increase window height
+Ctrl + w +
+
+# Decrease window height
+Ctrl + w -
+
+% nvim, buffers
+
+# Previous buffer
+Shift + h
+
+# Next buffer
+Shift + l
+
+# Delete current buffer
+Space + bd
+
+# List buffers with Telescope
+Space + fb
+
+% nvim, telescope, search
+
+# Find files
+Space + ff
+
+# Live grep (search text in project)
+Space + fg
+
+# List open buffers
+Space + fb
+
+# Recent files
+Space + fr
+
+# Command history
+Space + fc
+
+# Find TODOs / FIXME / HACK / NOTE
+Space + ft
+
+% nvim, file-explorer, nvimtree
+
+# Toggle file explorer (NvimTree)
+Space + e
+
+# Inside NvimTree: create new file
+a
+
+# Inside NvimTree: rename file
+r
+
+# Inside NvimTree: delete file
+d
+
+# Inside NvimTree: copy file
+c
+
+# Inside NvimTree: paste file
+p
+
+# Inside NvimTree: cut file
+x
+
+# Inside NvimTree: open file in vertical split
+Ctrl + v
+
+# Inside NvimTree: open file in horizontal split
+Ctrl + x
+
+# Inside NvimTree: toggle hidden files
+H
+
+% nvim, lsp, code-intelligence
+
+# Go to definition
+gd
+
+# Find references
+gr
+
+# Hover documentation
+K
+
+# Rename symbol
+Space + rn
+
+# Code action (quick fix, refactor)
+Space + ca
+
+# Go to previous diagnostic (error/warning)
+[ d
+
+# Go to next diagnostic (error/warning)
+] d
+
+# Open diagnostics panel (Trouble)
+Space + dd
+
+# Open buffer diagnostics only (Trouble)
+Space + db
+
+# Open Mason (LSP installer)
+:Mason
+
+% nvim, editing
+
+# Comment / uncomment line (normal mode)
+gcc
+
+# Comment / uncomment selection (visual mode)
+gc
+
+# Move selected lines down (visual mode)
+J
+
+# Move selected lines up (visual mode)
+K
+
+# Paste without losing register (visual mode)
+Space + p
+
+# Clear search highlights
+Esc
+
+# Indent line right
+>>
+
+# Indent line left
+<<
+
+# Indent selection right (visual mode)
+>
+
+# Indent selection left (visual mode)
+<
+
+# Select all
+ggVG
+
+# Delete line
+dd
+
+# Yank (copy) line
+yy
+
+# Delete word forward
+dw
+
+# Change word (delete + insert mode)
+cw
+
+% nvim, surround, mini-surround
+
+# Add surrounding (e.g. sa" to wrap with quotes)
+sa{motion}{char}
+
+# Delete surrounding (e.g. sd" to remove quotes)
+sd{char}
+
+# Replace surrounding (e.g. sr"' to change " to ')
+sr{old}{new}
+
+% nvim, copilot
+
+# Setup Copilot authentication
+:Copilot setup
+
+# Check Copilot status
+:Copilot status
+
+# Enable Copilot
+:Copilot enable
+
+# Disable Copilot
+:Copilot disable
+
+# Accept Copilot suggestion
+Tab
+
+# Dismiss Copilot suggestion
+Ctrl + ]
+
+# Next Copilot suggestion
+Alt + ]
+
+# Previous Copilot suggestion
+Alt + [
+
+% nvim, flutter, dart
+
+# Run Flutter app
+Space + Fs
+
+# Hot reload
+Space + Fr
+
+# Hot restart
+Space + FR
+
+# Quit Flutter app
+Space + Fq
+
+# Select device
+Space + Fd
+
+# Toggle outline
+Space + Fo
+
+% nvim, git, gitsigns
+
+# Preview hunk (inline diff)
+:Gitsigns preview_hunk
+
+# Stage hunk
+:Gitsigns stage_hunk
+
+# Undo stage hunk
+:Gitsigns undo_stage_hunk
+
+# Reset hunk (discard change)
+:Gitsigns reset_hunk
+
+# Toggle line blame
+:Gitsigns toggle_current_line_blame
+
+# Diff this file
+:Gitsigns diffthis
+
+% nvim, format, conform
+
+# Format on save is automatic (enabled by default)
+:w
+
+# Format manually
+:ConformInfo
+
+% nvim, lazy, plugin-manager
+
+# Open Lazy plugin manager
+:Lazy
+
+# Install missing plugins
+:Lazy install
+
+# Update all plugins
+:Lazy update
+
+# Sync plugins (install + clean + update)
+:Lazy sync
+
+# Check plugin status
+:Lazy health
+
+% nvim, which-key
+
+# Show all available keybindings (press Space and wait)
+Space
+
+# Show keybindings for a prefix (e.g. Space + f)
+Space + f  (then wait)
+
+% nvim, treesitter
+
+# Update all parsers
+:TSUpdate
+
+# Install a specific parser
+:TSInstall <language>
+
+# Check installed parsers
+:TSInstallInfo

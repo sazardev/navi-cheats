@@ -1,0 +1,1343 @@
+% paru, aur, install, package
+
+# Install a package (repos + AUR)
+paru -S <package_name>
+
+# Install without confirmation
+paru -S --noconfirm <package_name>
+
+# Install a specific version from AUR (edit PKGBUILD)
+paru -S --fm $EDITOR <aur_package>
+
+# Install from AUR only (skip repos)
+paru -Sa <aur_package>
+
+# Install package as dependency (not explicit)
+paru -S --asdeps <package_name>
+
+# Install package group
+paru -S <group>
+
+# Install local .pkg.tar.zst file
+sudo pacman -U <pkg_file>
+
+# Install from a URL
+sudo pacman -U <url>
+
+# Reinstall a package
+paru -S --rebuild <package_name>
+
+# Install and overwrite conflicting files
+sudo pacman -S --overwrite '*' <package_name>
+
+# Install package ignoring dependency version checks
+sudo pacman -Sdd <package_name>
+
+# Install development/git version from AUR
+paru -S <aur_git_package>
+
+# Try installing package, skip if fails
+paru -S --skipreview --noconfirm <package_name>
+
+$ package_name: paru -Slq 2>/dev/null | head -500 --- --header "Package"
+$ aur_package: paru -Slqa 2>/dev/null | head -200 --- --header "AUR Package"
+$ aur_git_package: paru -Slqa 2>/dev/null | grep '\-git$' | head -100 --- --header "AUR Git Package"
+$ group: pacman -Sg | awk '{print $1}' | sort -u --- --header "Group"
+$ pkg_file: find . -name "*.pkg.tar.*" -type f 2>/dev/null | head -20 --- --header "Package File"
+
+% paru, aur, remove, uninstall, package
+
+# Remove a package
+sudo pacman -R <installed_package>
+
+# Remove package and its unused dependencies
+sudo pacman -Rs <installed_package>
+
+# Remove package, dependencies, and config files
+sudo pacman -Rns <installed_package>
+
+# Remove package even if other packages depend on it (dangerous)
+sudo pacman -Rdd <installed_package>
+
+# Remove all orphan packages (unused dependencies)
+paru -Rns $(paru -Qdtq)
+
+# Remove all optional orphan dependencies too
+paru -Rns $(paru -Qdttq)
+
+# List orphan packages before removing
+paru -Qdt
+
+# List optional orphan packages
+paru -Qdtt
+
+# Remove package and cascade to dependents
+sudo pacman -Rc <installed_package>
+
+# Dry run: see what would be removed
+sudo pacman -Rns --print <installed_package>
+
+$ installed_package: pacman -Qq --- --header "Installed Package"
+
+% paru, aur, search, query, info, package
+
+# Search for a package (repos + AUR)
+paru -Ss <search_term>
+
+# Search AUR only
+paru -Ssa <search_term>
+
+# Search repos only
+pacman -Ss <search_term>
+
+# Search installed packages
+pacman -Qs <search_term>
+
+# Show package info (remote)
+paru -Si <package_name>
+
+# Show package info (installed)
+paru -Qi <installed_package>
+
+# Show which package owns a file
+pacman -Qo <file_path>
+
+# Show which package provides a file (even if not installed)
+paru -F <filename>
+
+# List all files installed by a package
+pacman -Ql <installed_package>
+
+# List only executable files from a package
+pacman -Ql <installed_package> | grep '/bin/'
+
+# Show package dependencies
+paru -Si <package_name> | grep "Depends On"
+
+# Show reverse dependencies (what depends on this)
+paru -Sii <package_name> | grep "Required By"
+
+# Show optional dependencies
+paru -Qi <installed_package> | grep "Optional Deps"
+
+# Show package changelog
+pacman -Qc <installed_package>
+
+# Check if package is installed
+pacman -Q <installed_package> 2>/dev/null && echo "Installed" || echo "Not installed"
+
+# Show install reason (explicit vs dependency)
+pacman -Qi <installed_package> | grep "Install Reason"
+
+# Show install date
+pacman -Qi <installed_package> | grep "Install Date"
+
+# Show package size
+pacman -Qi <installed_package> | grep "Installed Size"
+
+# Search for package providing a library
+paru -F <library>
+
+# Show PKGBUILD of AUR package
+paru -Gp <aur_package>
+
+# Download PKGBUILD without installing
+paru -G <aur_package>
+
+$ filename: echo "" --- --header "File or library name"
+$ file_path: echo "" --- --header "Full file path"
+$ library: echo "" --- --header "Library name (e.g. libssl.so)"
+
+% paru, pacman, list, packages
+
+# List all explicitly installed packages
+pacman -Qe
+
+# List explicitly installed packages (no version)
+pacman -Qeq
+
+# List all foreign/AUR packages
+pacman -Qm
+
+# List all native/repo packages
+pacman -Qn
+
+# List explicitly installed native packages
+pacman -Qen
+
+# List explicitly installed AUR packages
+pacman -Qem
+
+# List all installed packages sorted by size
+pacman -Qi | awk '/^Name/{name=$3} /^Installed Size/{print $4,$5,name}' | sort -rh | head -<count>
+
+# List all installed packages sorted by install date
+pacman -Qi | awk '/^Name/{name=$3} /^Install Date/{$1=$2=""; print $0, name}' | sort -r | head -<count>
+
+# List recently installed packages (last N)
+expac --timefmt='%Y-%m-%d %T' '%l\t%n' | sort -r | head -<count>
+
+# List packages installed today
+expac --timefmt='%Y-%m-%d' '%l\t%n' | grep "$(date +%Y-%m-%d)"
+
+# List packages in a group
+pacman -Sg <group>
+
+# Count total installed packages
+pacman -Q | wc -l
+
+# Count AUR packages
+pacman -Qm | wc -l
+
+# Count repo packages
+pacman -Qn | wc -l
+
+# List packages that are not required by any other package
+pacman -Qt
+
+# List packages with no optional or hard dependents
+pacman -Qtt
+
+# Export list of explicitly installed packages
+pacman -Qqe > ~/pkglist.txt
+
+# Export list of AUR packages
+pacman -Qqem > ~/aurpkglist.txt
+
+# Install packages from saved list
+paru -S --needed - < ~/pkglist.txt
+
+# Show differences between saved list and installed
+diff <(pacman -Qqe | sort) <(sort ~/pkglist.txt)
+
+$ count: echo -e "10\n20\n30\n50\n100" --- --header "Count"
+
+% paru, pacman, update, upgrade, sync
+
+# Full system update (repos + AUR)
+paru -Syu
+
+# Full system update without confirmation
+paru -Syu --noconfirm
+
+# Update only official repos
+sudo pacman -Syu
+
+# Update AUR packages only
+paru -Sua
+
+# Update and rebuild all devel packages (-git, -svn, etc)
+paru -Syu --devel
+
+# Force refresh package databases then update
+sudo pacman -Syyu
+
+# Check for available updates
+checkupdates
+
+# Check for AUR updates
+paru -Qua
+
+# List packages with available updates (repos)
+pacman -Qu
+
+# Download updates without installing
+sudo pacman -Syuw
+
+# Update a single package
+paru -S <package_name>
+
+# Update ignoring a specific package
+paru -Syu --ignore <package_name>
+
+# Update ignoring a group
+paru -Syu --ignoregroup <group>
+
+# Update keyring first (fix signature errors)
+sudo pacman -Sy archlinux-keyring cachyos-keyring && sudo pacman -Su
+
+# Show news before updating (informant)
+informant read
+
+% paru, pacman, cache, clean, maintenance
+
+# Clean package cache (keep last 2 versions)
+sudo paccache -rk2
+
+# Clean package cache (keep last 1 version)
+sudo paccache -rk1
+
+# Remove all cached versions of uninstalled packages
+sudo paccache -ruk0
+
+# Remove ALL cached packages (frees most space)
+sudo pacman -Scc
+
+# Clean only paru's AUR build cache
+paru -Sc
+
+# Clean paru cache completely
+paru -Scc
+
+# Show package cache size
+du -sh /var/cache/pacman/pkg/
+
+# Show paru build cache size
+du -sh ~/.cache/paru/
+
+# List cached package files
+ls /var/cache/pacman/pkg/ | head -50
+
+# Remove specific package from cache
+sudo rm /var/cache/pacman/pkg/<cached_pkg>
+
+# Clean orphan packages
+paru -Rns $(paru -Qdtq) 2>/dev/null || echo "No orphans found"
+
+# Remove old config files (.pacsave, .pacnew)
+sudo find /etc -name "*.pacsave" -o -name "*.pacnew" 2>/dev/null
+
+# List .pacnew files
+sudo pacdiff -o
+
+# Merge .pacnew config files interactively
+sudo pacdiff
+
+# Show disk usage of all package-related dirs
+echo "Pacman cache:" && du -sh /var/cache/pacman/pkg/ && echo "Paru cache:" && du -sh ~/.cache/paru/ 2>/dev/null && echo "Logs:" && du -sh /var/log/
+
+# Verify all installed packages integrity
+sudo pacman -Qkk 2>&1 | grep -v "0 altered"
+
+# Verify a specific package integrity
+sudo pacman -Qkk <installed_package>
+
+# Check for broken dependencies
+sudo pacman -Dk
+
+# Check for packages not in any repo
+pacman -Qm
+
+$ cached_pkg: ls /var/cache/pacman/pkg/ | head -100 --- --header "Cached Package"
+
+% paru, pacman, downgrade, rollback, history
+
+# Downgrade package from cache
+sudo pacman -U /var/cache/pacman/pkg/<cached_pkg>
+
+# Downgrade using the downgrade tool
+sudo downgrade <installed_package>
+
+# Downgrade to a specific cached version
+sudo pacman -U /var/cache/pacman/pkg/<cached_pkg>
+
+# Show pacman log (all actions)
+cat /var/log/pacman.log | tail -50
+
+# Show recent installs in pacman log
+grep '\[ALPM\] installed' /var/log/pacman.log | tail -<count>
+
+# Show recent upgrades in pacman log
+grep '\[ALPM\] upgraded' /var/log/pacman.log | tail -<count>
+
+# Show recent removals in pacman log
+grep '\[ALPM\] removed' /var/log/pacman.log | tail -<count>
+
+# Show all actions for a specific package
+grep '<installed_package>' /var/log/pacman.log
+
+# Show pacman log for a specific date
+grep '<date>' /var/log/pacman.log
+
+# Add package to IgnorePkg (prevent updates)
+sudo sed -i 's/^#IgnorePkg.*$/&\nIgnorePkg = <installed_package>/' /etc/pacman.conf
+
+# Show ignored packages
+grep "^IgnorePkg" /etc/pacman.conf
+
+$ date: echo -e "$(date +%Y-%m-%d)\n$(date -d yesterday +%Y-%m-%d 2>/dev/null || date -v-1d +%Y-%m-%d 2>/dev/null)" --- --header "Date"
+
+% paru, aur, build, makepkg, pkgbuild
+
+# Clone AUR package to review/build manually
+git clone https://aur.archlinux.org/<aur_package>.git
+
+# Build package from PKGBUILD in current dir
+makepkg -si
+
+# Build without installing
+makepkg
+
+# Build and install without confirmation
+makepkg -si --noconfirm
+
+# Build skipping dependency checks
+makepkg -d
+
+# Build skipping PGP signature verification
+makepkg --skippgpcheck
+
+# Build and clean build files after
+makepkg -siC
+
+# Build using all CPU cores
+makepkg -si MAKEFLAGS="-j$(nproc)"
+
+# Download sources only
+makepkg --allsource
+
+# Generate .SRCINFO from PKGBUILD
+makepkg --printsrcinfo > .SRCINFO
+
+# Edit PKGBUILD before building with paru
+paru -S --fm $EDITOR <aur_package>
+
+# Review PKGBUILD differences before updating
+paru -S --diffmenu <aur_package>
+
+# Rebuild an installed AUR package
+paru -S --rebuild <aur_package>
+
+# Rebuild all AUR packages
+paru -Sa --rebuild $(pacman -Qqm)
+
+# Show paru build dir for package
+echo ~/.cache/paru/clone/<aur_package>
+
+# Clean paru build directory
+rm -rf ~/.cache/paru/clone/<aur_package>
+
+% pacman, repos, mirrors, repository, cachyos
+
+# Show enabled repositories
+grep '^\[' /etc/pacman.conf | grep -v '^#'
+
+# Show configured repos with details
+cat /etc/pacman.conf | grep -A2 '^\['
+
+# Show current mirror list
+cat /etc/pacman.d/mirrorlist
+
+# Show CachyOS mirror list
+cat /etc/pacman.d/cachyos-mirrorlist 2>/dev/null
+
+# Refresh package databases
+sudo pacman -Sy
+
+# Force refresh all package databases
+sudo pacman -Syy
+
+# Rate and sort mirrors by speed (reflector)
+sudo reflector --country '<country>' --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+
+# Rate mirrors: fastest 10 globally
+sudo reflector --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+
+# Show current mirror speeds
+reflector --list | head -20
+
+# Edit pacman configuration
+sudo $EDITOR /etc/pacman.conf
+
+# Edit paru configuration
+$EDITOR ~/.config/paru/paru.conf
+
+# Show pacman config (parsed)
+pacman-conf
+
+# Show specific pacman config option
+pacman-conf <config_option>
+
+# Show repos configured in pacman
+pacman-conf --repo-list
+
+# Test mirror connectivity
+curl -s -o /dev/null -w "%{time_total}\n" <mirror_url>
+
+# Run CachyOS mirror ranking
+sudo cachyos-rate-mirrors 2>/dev/null || echo "cachyos-rate-mirrors not found"
+
+# Update file database (for pacman -F)
+sudo pacman -Fy
+
+# Force update file database
+sudo pacman -Fyy
+
+$ country: echo -e "US\nDE\nFR\nGB\nNL\nJP\nAU\nCA\nBR\nSE" --- --header "Country Code"
+$ config_option: echo -e "Architecture\nColor\nParallelDownloads\nSigLevel\nCheckSpace\nVerbosePkgLists" --- --header "Config Option"
+
+% pacman, gpg, keys, security, signing
+
+# Initialize pacman keyring
+sudo pacman-key --init
+
+# Populate default keys (Arch + CachyOS)
+sudo pacman-key --populate archlinux cachyos
+
+# Refresh all keys
+sudo pacman-key --refresh-keys
+
+# Add a key from keyserver
+sudo pacman-key --recv-keys <key_id>
+
+# Locally sign a key
+sudo pacman-key --lsign-key <key_id>
+
+# Delete a key
+sudo pacman-key --delete <key_id>
+
+# List all keys in keyring
+sudo pacman-key --list-keys
+
+# List signatures for a key
+sudo pacman-key --list-sigs <key_id>
+
+# Verify a key fingerprint
+sudo pacman-key --finger <key_id>
+
+# Export a key
+sudo pacman-key --export <key_id>
+
+# Fix corrupted keyring
+sudo rm -rf /etc/pacman.d/gnupg && sudo pacman-key --init && sudo pacman-key --populate archlinux cachyos
+
+# Check package signature level
+pacman-conf SigLevel
+
+# Show package signature info
+pacman -Si <package_name> | grep "Validated By"
+
+# Verify downloaded package
+pacman -V <pkg_file> 2>/dev/null || pacman -Qkk <installed_package>
+
+# Import key from file
+sudo pacman-key --add <key_file>
+
+# Update CachyOS keyring
+sudo pacman -S cachyos-keyring
+
+# Update Arch keyring
+sudo pacman -S archlinux-keyring
+
+$ key_id: echo "" --- --header "GPG Key ID (e.g. 0x12345678)"
+$ key_file: find . -name "*.gpg" -o -name "*.asc" 2>/dev/null | head -20 --- --header "Key File"
+
+% pacman, hooks, triggers, automation
+
+# List all pacman hooks
+ls /usr/share/libalpm/hooks/ /etc/pacman.d/hooks/ 2>/dev/null
+
+# Show a specific hook
+cat /usr/share/libalpm/hooks/<hook_file>
+
+# Show custom hooks
+ls /etc/pacman.d/hooks/ 2>/dev/null
+
+# Create hooks directory
+sudo mkdir -p /etc/pacman.d/hooks
+
+# Show what triggers a hook runs on
+grep -r "Operation" /usr/share/libalpm/hooks/ 2>/dev/null
+
+# Show hooks that run on install
+grep -rl "Install" /usr/share/libalpm/hooks/ 2>/dev/null
+
+# Show hooks that run on upgrade
+grep -rl "Upgrade" /usr/share/libalpm/hooks/ 2>/dev/null
+
+# Show hooks that run on remove
+grep -rl "Remove" /usr/share/libalpm/hooks/ 2>/dev/null
+
+$ hook_file: ls /usr/share/libalpm/hooks/ 2>/dev/null | head -30 --- --header "Hook"
+
+% paru, config, settings, options
+
+# Show paru config
+cat ~/.config/paru/paru.conf 2>/dev/null || echo "No paru.conf found (using defaults)"
+
+# Edit paru config
+$EDITOR ~/.config/paru/paru.conf
+
+# Create default paru config
+mkdir -p ~/.config/paru && paru -G paru 2>/dev/null; echo "# See paru.conf(5)" > ~/.config/paru/paru.conf
+
+# Show paru version
+paru --version
+
+# Show paru stats
+paru --stats
+
+# Show all paru build flags
+paru --help
+
+# Use paru with a different AUR URL
+paru --aururl <aur_url> -Ss <search_term>
+
+# Paru: skip review of PKGBUILD
+paru -S --skipreview <aur_package>
+
+# Paru: always show diffs before updating
+paru -S --diffmenu <aur_package>
+
+# Paru: use bottom-up display (AUR first)
+paru -Ss --bottomup <search_term>
+
+# Paru: batch install multiple packages
+paru -S <pkg1> <pkg2> <pkg3>
+
+# Enable parallel downloads in pacman (edit ParallelDownloads)
+sudo sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' /etc/pacman.conf
+
+# Enable color output in pacman
+sudo sed -i 's/^#Color/Color/' /etc/pacman.conf
+
+# Enable verbose package lists
+sudo sed -i 's/^#VerbosePkgLists/VerbosePkgLists/' /etc/pacman.conf
+
+$ aur_url: echo -e "https://aur.archlinux.org\nhttps://aur.chaotic.cx" --- --header "AUR URL"
+
+% tar, compress, archive, extract, gzip, zstd, xz, bzip2
+
+# Create tar.gz archive
+tar -czf <archive_name>.tar.gz <source>
+
+# Create tar.gz with progress (pv)
+tar cf - <source> | pv | gzip > <archive_name>.tar.gz
+
+# Create tar.zst archive (Zstandard — fast + good ratio)
+tar -cf <archive_name>.tar.zst --zstd <source>
+
+# Create tar.xz archive (best compression ratio)
+tar -cJf <archive_name>.tar.xz <source>
+
+# Create tar.bz2 archive
+tar -cjf <archive_name>.tar.bz2 <source>
+
+# Create tar.lz4 archive (fastest compression)
+tar -cf <archive_name>.tar.lz4 --use-compress-program=lz4 <source>
+
+# Create plain tar (no compression)
+tar -cf <archive_name>.tar <source>
+
+# Create archive excluding patterns
+tar -czf <archive_name>.tar.gz --exclude='<exclude_pattern>' <source>
+
+# Create archive excluding multiple patterns
+tar -czf <archive_name>.tar.gz --exclude='node_modules' --exclude='.git' --exclude='*.log' <source>
+
+# Create archive preserving permissions and ownership
+tar -czpf <archive_name>.tar.gz <source>
+
+# Create archive with verbose output
+tar -czvf <archive_name>.tar.gz <source>
+
+# Create incremental backup (with snapshot)
+tar -czf <archive_name>.tar.gz -g <snapshot_file> <source>
+
+# Create split archive (split into N-MB chunks)
+tar -czf - <source> | split -b <split_size>M - <archive_name>.tar.gz.part
+
+# Extract tar.gz
+tar -xzf <archive>
+
+# Extract tar.zst
+tar -xf <archive> --zstd
+
+# Extract tar.xz
+tar -xJf <archive>
+
+# Extract tar.bz2
+tar -xjf <archive>
+
+# Extract tar.lz4
+tar --use-compress-program=lz4 -xf <archive>
+
+# Extract to specific directory
+tar -xzf <archive> -C <destination>
+
+# Extract specific file from archive
+tar -xzf <archive> <specific_path>
+
+# Extract with verbose output
+tar -xzvf <archive>
+
+# Extract and strip leading directory
+tar -xzf <archive> --strip-components=1
+
+# Extract split archive
+cat <archive_name>.tar.gz.part* | tar -xzf -
+
+# Auto-detect format and extract
+tar -xf <archive>
+
+# List contents without extracting
+tar -tf <archive>
+
+# List contents with details
+tar -tvf <archive>
+
+# List contents and grep for a file
+tar -tf <archive> | grep '<search_term>'
+
+# Append files to existing tar (uncompressed only)
+tar -rf <archive_name>.tar <source>
+
+# Update files in tar if newer
+tar -uf <archive_name>.tar <source>
+
+# Compare archive with filesystem
+tar -df <archive>
+
+# Test archive integrity
+tar -tzf <archive> > /dev/null && echo "OK" || echo "CORRUPTED"
+
+$ archive: find . -maxdepth 2 \( -name "*.tar.*" -o -name "*.tar" -o -name "*.tgz" -o -name "*.tbz2" \) -type f 2>/dev/null | head -30 --- --header "Archive"
+$ source: ls -d */ . 2>/dev/null | head -20 --- --header "Source"
+$ destination: echo -e ".\n/tmp\n$HOME" --- --header "Destination"
+$ exclude_pattern: echo -e "*.log\n*.tmp\nnode_modules\n.git\n__pycache__\n*.pyc\n.DS_Store" --- --header "Exclude Pattern"
+$ split_size: echo -e "100\n500\n1024\n2048\n4096" --- --header "Size in MB"
+
+% gzip, compress, decompress, single-file
+
+# Compress file with gzip (replaces original)
+gzip <file>
+
+# Compress keeping original
+gzip -k <file>
+
+# Compress with best compression (level 9)
+gzip -9 <file>
+
+# Compress with fastest speed (level 1)
+gzip -1 <file>
+
+# Compress with custom level (1-9)
+gzip -<compression_level> <file>
+
+# Compress multiple files
+gzip <file1> <file2>
+
+# Compress all files in directory
+gzip <directory>/*
+
+# Decompress gzip
+gunzip <gz_file>
+
+# Decompress keeping compressed file
+gunzip -k <gz_file>
+
+# Decompress to stdout (pipe)
+zcat <gz_file>
+
+# Show compression info
+gzip -l <gz_file>
+
+# Test gzip integrity
+gzip -t <gz_file>
+
+# Force compress (overwrite existing)
+gzip -f <file>
+
+# Verbose compression (show ratio)
+gzip -v <file>
+
+# Recursive compress all files in directory
+gzip -r <directory>
+
+# Recursive decompress
+gunzip -r <directory>
+
+$ gz_file: find . -maxdepth 2 -name "*.gz" -type f 2>/dev/null | head -20 --- --header "Gzip File"
+$ compression_level: echo -e "1\n3\n5\n6\n7\n9" --- --header "Level (1=fast, 9=best)"
+
+% zstd, zstandard, compress, decompress
+
+# Compress with zstd (default level 3)
+zstd <file>
+
+# Compress keeping original
+zstd -k <file>
+
+# Compress with best compression (level 19)
+zstd -19 <file>
+
+# Compress with ultra mode (level 22, max)
+zstd --ultra -22 <file>
+
+# Compress with fastest speed (level 1)
+zstd -1 <file>
+
+# Compress with custom level
+zstd -<zstd_level> <file>
+
+# Compress with multithreading
+zstd -T0 <file>
+
+# Compress with multithreading and best compression
+zstd -T0 -19 <file>
+
+# Decompress zstd
+zstd -d <zst_file>
+
+# Decompress keeping compressed file
+zstd -dk <zst_file>
+
+# Decompress to stdout
+zstd -dc <zst_file>
+
+# Show compression info
+zstd -l <zst_file>
+
+# Test zstd integrity
+zstd -t <zst_file>
+
+# Benchmark compression levels
+zstd -b <file>
+
+# Train dictionary for small files
+zstd --train <directory>/* -o <dict_file>
+
+# Compress using dictionary
+zstd -D <dict_file> <file>
+
+# Decompress using dictionary
+zstd -D <dict_file> -d <zst_file>
+
+# Force compress (overwrite)
+zstd -f <file>
+
+# Verbose output
+zstd -v <file>
+
+$ zst_file: find . -maxdepth 2 -name "*.zst" -type f 2>/dev/null | head -20 --- --header "Zstd File"
+$ zstd_level: echo -e "1\n3\n5\n9\n15\n19\n22" --- --header "Level (1=fast, 22=max)"
+$ dict_file: find . -name "*.dict" -type f 2>/dev/null | head -10 --- --header "Dictionary File"
+
+% xz, lzma, compress, decompress
+
+# Compress with xz (replaces original)
+xz <file>
+
+# Compress keeping original
+xz -k <file>
+
+# Compress with best compression (level 9)
+xz -9 <file>
+
+# Compress with extreme preset
+xz -9e <file>
+
+# Compress with fastest speed
+xz -1 <file>
+
+# Compress with multithreading
+xz -T0 <file>
+
+# Decompress xz
+xz -d <xz_file>
+
+# Decompress keeping compressed file
+xz -dk <xz_file>
+
+# Decompress to stdout
+xzcat <xz_file>
+
+# Show compression info
+xz -l <xz_file>
+
+# Test xz integrity
+xz -t <xz_file>
+
+# Force compress (overwrite)
+xz -f <file>
+
+# Verbose compression
+xz -v <file>
+
+$ xz_file: find . -maxdepth 2 -name "*.xz" -type f 2>/dev/null | head -20 --- --header "XZ File"
+
+% bzip2, compress, decompress
+
+# Compress with bzip2 (replaces original)
+bzip2 <file>
+
+# Compress keeping original
+bzip2 -k <file>
+
+# Compress with best compression
+bzip2 -9 <file>
+
+# Decompress bzip2
+bunzip2 <bz2_file>
+
+# Decompress keeping compressed file
+bunzip2 -k <bz2_file>
+
+# Decompress to stdout
+bzcat <bz2_file>
+
+# Test bzip2 integrity
+bzip2 -t <bz2_file>
+
+# Force compress
+bzip2 -f <file>
+
+# Verbose compression
+bzip2 -v <file>
+
+$ bz2_file: find . -maxdepth 2 -name "*.bz2" -type f 2>/dev/null | head -20 --- --header "Bzip2 File"
+
+% zip, unzip, archive, compress
+
+# Create zip archive
+zip -r <archive_name>.zip <source>
+
+# Create zip with compression level
+zip -r -<zip_level> <archive_name>.zip <source>
+
+# Create zip excluding patterns
+zip -r <archive_name>.zip <source> -x "<exclude_pattern>"
+
+# Create zip with password
+zip -e -r <archive_name>.zip <source>
+
+# Create zip of a single file
+zip <archive_name>.zip <file>
+
+# Add file to existing zip
+zip <archive_name>.zip <file>
+
+# Delete file from zip
+zip -d <zip_archive> <specific_path>
+
+# Update modified files in zip
+zip -u <zip_archive> <source>
+
+# Create zip from stdin
+ls | zip -@ <archive_name>.zip
+
+# List zip contents
+unzip -l <zip_archive>
+
+# List zip contents with details
+unzip -v <zip_archive>
+
+# Extract zip
+unzip <zip_archive>
+
+# Extract zip to specific directory
+unzip <zip_archive> -d <destination>
+
+# Extract specific file from zip
+unzip <zip_archive> <specific_path>
+
+# Extract and overwrite without prompting
+unzip -o <zip_archive>
+
+# Extract and never overwrite
+unzip -n <zip_archive>
+
+# Test zip integrity
+unzip -t <zip_archive>
+
+# Show zip info (verbose)
+zipinfo <zip_archive>
+
+# Create split zip archive
+zip -r -s <split_size>m <archive_name>.zip <source>
+
+$ zip_archive: find . -maxdepth 2 -name "*.zip" -type f 2>/dev/null | head -20 --- --header "Zip Archive"
+$ zip_level: echo -e "0\n1\n5\n6\n9" --- --header "Level (0=store, 9=best)"
+
+% 7zip, 7z, archive, compress
+
+# Create 7z archive
+7z a <archive_name>.7z <source>
+
+# Create 7z with max compression
+7z a -mx=9 <archive_name>.7z <source>
+
+# Create 7z with password
+7z a -p <archive_name>.7z <source>
+
+# Create 7z with password and encrypt filenames
+7z a -p -mhe=on <archive_name>.7z <source>
+
+# Extract 7z archive
+7z x <seven_z_archive>
+
+# Extract 7z to specific directory
+7z x <seven_z_archive> -o<destination>
+
+# List 7z contents
+7z l <seven_z_archive>
+
+# Test 7z integrity
+7z t <seven_z_archive>
+
+# Extract specific file from 7z
+7z x <seven_z_archive> <specific_path>
+
+# Add files to existing archive
+7z a <seven_z_archive> <source>
+
+# Update files in archive
+7z u <seven_z_archive> <source>
+
+# Delete files from archive
+7z d <seven_z_archive> <specific_path>
+
+# Create self-extracting archive
+7z a -sfx <archive_name>.exe <source>
+
+# Show archive info
+7z l -slt <seven_z_archive>
+
+$ seven_z_archive: find . -maxdepth 2 -name "*.7z" -type f 2>/dev/null | head -20 --- --header "7z Archive"
+
+% pacman, troubleshoot, fix, repair, problems
+
+# Fix "unable to lock database" error
+sudo rm /var/lib/pacman/db.lck
+
+# Fix corrupted package database
+sudo pacman -Syy
+
+# Fix broken GPG keys
+sudo pacman-key --init && sudo pacman-key --populate archlinux cachyos
+
+# Fix "invalid or corrupted package (PGP signature)"
+sudo pacman -S archlinux-keyring cachyos-keyring && sudo pacman -Syu
+
+# Fix "error: failed to commit transaction (conflicting files)"
+sudo pacman -S --overwrite '*' <package_name>
+
+# Fix partial upgrade issues
+sudo pacman -Syyu
+
+# Reinstall all packages (fix broken system)
+sudo pacman -S $(pacman -Qqn)
+
+# Check filesystem for package conflicts
+sudo pacman -Qkk 2>&1 | grep -v "0 altered"
+
+# Find which package owns a missing file
+pacman -Qo <file_path>
+
+# Restore missing files from a package
+sudo pacman -S --overwrite '*' <installed_package>
+
+# List all files modified from their package
+sudo pacman -Qkk 2>&1 | grep "MODIFIED"
+
+# Check for packages from removed repos
+pacman -Qm
+
+# Show packages blocking upgrade
+paru -Syu 2>&1 | grep "conflict"
+
+# Rebuild all AUR packages after major update
+paru -Sua --rebuild
+
+# Force reinstall package ignoring deps
+sudo pacman -Sdd <package_name>
+
+# Reset pacman config to default
+sudo cp /etc/pacman.conf /etc/pacman.conf.bak
+
+% cachyos, system, maintenance, cleanup, optimize
+
+# Full system cleanup (cache + orphans + logs)
+sudo paccache -rk2 && paru -Rns $(paru -Qdtq) 2>/dev/null; sudo journalctl --vacuum-size=100M
+
+# Show total disk space used by packages
+du -sh /var/cache/pacman/pkg/ ~/.cache/paru/ /var/log/ 2>/dev/null
+
+# Clean journal logs older than 2 weeks
+sudo journalctl --vacuum-time=2weeks
+
+# Clean journal logs to max size
+sudo journalctl --vacuum-size=<journal_size>
+
+# Clean thumbnail cache
+rm -rf ~/.cache/thumbnails/*
+
+# Clean general user cache
+du -sh ~/.cache/* 2>/dev/null | sort -rh | head -20
+
+# Remove broken symlinks in home
+find ~ -xtype l -delete 2>/dev/null
+
+# Show biggest packages installed
+expac -H M '%m\t%n' | sort -rh | head -<count>
+
+# Show package dependency tree
+pactree <installed_package>
+
+# Show reverse dependency tree (what depends on this)
+pactree -r <installed_package>
+
+# Show package dependency tree (graphical)
+pactree -g <installed_package> | dot -Tpng -o /tmp/deps.png && xdg-open /tmp/deps.png
+
+# Check which services need restart after update
+checkservices 2>/dev/null || sudo needrestart 2>/dev/null || echo "Install checkservices or needrestart"
+
+# Show boot time analysis
+systemd-analyze
+
+# Show boot time blame (slowest services)
+systemd-analyze blame | head -20
+
+# Show boot critical chain
+systemd-analyze critical-chain
+
+# Optimize pacman database
+sudo pacman-optimize 2>/dev/null || sudo pacman -Sc
+
+# Trim SSD (if applicable)
+sudo fstrim -av
+
+# Update mlocate database
+sudo updatedb
+
+# Check system for known issues
+journalctl -p err -b --no-pager | head -30
+
+$ journal_size: echo -e "50M\n100M\n200M\n500M" --- --header "Max Size"
+
+% pacman, pkgbuild, custom, build, package-creation
+
+# Create basic PKGBUILD template
+cat << 'TMPL'
+pkgname=mypackage
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Description"
+arch=('x86_64')
+url="https://example.com"
+license=('MIT')
+depends=()
+makedepends=()
+source=("$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$pkgname-$pkgver"
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+}
+TMPL
+
+# Validate PKGBUILD
+namcap PKGBUILD
+
+# Validate built package
+namcap <pkg_file>
+
+# Generate checksums for PKGBUILD sources
+updpkgsums
+
+# Build in clean chroot (cleanest build)
+extra-x86_64-build
+
+# Update .SRCINFO
+makepkg --printsrcinfo > .SRCINFO
+
+# Check PKGBUILD for common errors
+shellcheck PKGBUILD
+
+% pacman, snapshot, backup, restore, timeshift
+
+# Create system snapshot with timeshift
+sudo timeshift --create --comments "<snapshot_comment>"
+
+# List existing snapshots
+sudo timeshift --list
+
+# Restore a snapshot
+sudo timeshift --restore
+
+# Delete a snapshot
+sudo timeshift --delete --snapshot <snapshot_id>
+
+# Create snapshot with snapper (btrfs)
+sudo snapper -c root create --description "<snapshot_comment>"
+
+# List snapper snapshots
+sudo snapper -c root list
+
+# Compare two snapshots
+sudo snapper -c root status <snap_id1>..<snap_id2>
+
+# Undo changes between snapshots
+sudo snapper -c root undochange <snap_id1>..<snap_id2>
+
+# Backup package list for migration
+pacman -Qqe > ~/pkglist-$(date +%Y%m%d).txt && pacman -Qqem > ~/aurlist-$(date +%Y%m%d).txt
+
+# Restore packages from backup list
+paru -S --needed - < ~/pkglist-*.txt
+
+# Restore AUR packages from backup list
+paru -Sa --needed - < ~/aurlist-*.txt
+
+$ snapshot_comment: echo -e "before-update\nclean-system\npre-config-change\nworking-state" --- --header "Comment"
+$ snapshot_id: sudo timeshift --list 2>/dev/null | grep -oP '\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}' | head -10 --- --header "Snapshot"
+
+% file, move, copy, rename, manage
+
+# Copy file
+cp <file> <destination>
+
+# Copy file preserving attributes
+cp -a <file> <destination>
+
+# Copy directory recursively
+cp -r <source_dir> <destination>
+
+# Copy with progress (rsync)
+rsync -ah --progress <source> <destination>
+
+# Copy with progress and compression
+rsync -ahz --progress <source> <destination>
+
+# Move/rename file
+mv <source> <destination>
+
+# Move multiple files to directory
+mv <file1> <file2> <destination_dir>/
+
+# Rename with pattern (rename tool)
+rename 's/<old_pattern>/<new_pattern>/' <glob>
+
+# Batch rename: lowercase all files
+rename 'y/A-Z/a-z/' *
+
+# Batch rename: replace spaces with underscores
+rename 's/ /_/g' *
+
+# Batch rename: add prefix
+rename 's/^/<prefix>_/' *
+
+# Batch rename: add suffix before extension
+rename 's/\.([^.]+)$/_<suffix>.$1/' *
+
+# Batch rename: change extension
+rename 's/\.<old_ext>$/.<new_ext>/' *.<old_ext>
+
+# Safe move (don't overwrite)
+mv -n <source> <destination>
+
+# Interactive move (ask before overwrite)
+mv -i <source> <destination>
+
+# Create hard link
+ln <target> <link_name>
+
+# Create symbolic link
+ln -s <target> <link_name>
+
+# Show real path of symlink
+readlink -f <link_name>
+
+# Remove file
+rm <file>
+
+# Remove file (force, no confirmation)
+rm -f <file>
+
+# Remove directory recursively
+rm -rf <directory>
+
+# Remove interactively (ask for each file)
+rm -ri <directory>
+
+# Secure delete (shred file)
+shred -vfz -n 5 <file>
+
+# Create empty file or update timestamp
+touch <filename>
+
+# Create file with specific timestamp
+touch -t <timestamp> <filename>
+
+# Open file with default application
+xdg-open <file>
+
+# Open directory in file manager
+xdg-open <directory>
+
+# Show file type
+file <file>
+
+# Show file MIME type
+file --mime-type <file>
+
+# Show detailed file info
+stat <file>
+
+$ source_dir: ls -d */ 2>/dev/null | head -20 --- --header "Source Directory"
+$ destination_dir: ls -d */ 2>/dev/null | head -20 --- --header "Destination Directory"
+$ timestamp: echo -e "202601011200\n$(date +%Y%m%d%H%M)" --- --header "Timestamp (YYYYMMDDhhmm)"
+$ glob: echo -e "*.txt\n*.jpg\n*.png\n*.pdf\n*" --- --header "File Pattern"
+
+% rsync, sync, backup, transfer
+
+# Sync directories (local)
+rsync -avh <source>/ <destination>/
+
+# Sync with delete (mirror — removes extra files in dest)
+rsync -avh --delete <source>/ <destination>/
+
+# Sync dry run (preview changes)
+rsync -avhn <source>/ <destination>/
+
+# Sync excluding patterns
+rsync -avh --exclude='<exclude_pattern>' <source>/ <destination>/
+
+# Sync excluding multiple patterns
+rsync -avh --exclude='node_modules' --exclude='.git' --exclude='*.log' <source>/ <destination>/
+
+# Sync only specific file types
+rsync -avh --include='*.<extension>' --exclude='*' <source>/ <destination>/
+
+# Sync with progress bar
+rsync -avh --progress <source>/ <destination>/
+
+# Sync with bandwidth limit (KB/s)
+rsync -avh --bwlimit=<bandwidth> <source>/ <destination>/
+
+# Sync with compression
+rsync -avhz <source>/ <destination>/
+
+# Sync to remote server
+rsync -avhz <source>/ <user>@<host>:<destination>/
+
+# Sync from remote server
+rsync -avhz <user>@<host>:<source>/ <destination>/
+
+# Sync with SSH on custom port
+rsync -avhz -e "ssh -p <port>" <source>/ <user>@<host>:<destination>/
+
+# Resume interrupted transfer
+rsync -avhP <source>/ <destination>/
+
+# Sync preserving hard links
+rsync -avhH <source>/ <destination>/
+
+# Sync with checksum verification (slower but safer)
+rsync -avhc <source>/ <destination>/
+
+# Backup with date-stamped directory
+rsync -avh <source>/ <destination>/backup-$(date +%Y%m%d)/
+
+# Incremental backup with hard links to previous
+rsync -avh --link-dest=<previous_backup> <source>/ <destination>/
+
+$ bandwidth: echo -e "1000\n5000\n10000\n50000" --- --header "KB/s"
+$ previous_backup: echo "" --- --header "Path to previous backup"

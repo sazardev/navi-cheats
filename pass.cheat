@@ -1,0 +1,61 @@
+% pass, passwords, secrets
+
+# Inicializar pass con GPG
+pass init <gpg-email>
+
+# Insertar nueva contraseña
+pass insert <categoria>/<nombre>
+
+# Insertar entrada multilinea (token + notas)
+pass insert -m <categoria>/<nombre>
+
+# Mostrar contraseña
+pass show <categoria>/<nombre>
+
+# Copiar contraseña al clipboard (45s)
+pass -c <categoria>/<nombre>
+
+# Listar todas las contraseñas
+pass
+
+# Listar carpeta específica
+pass ls <categoria>
+
+# Buscar por nombre
+pass find <termino>
+
+# Buscar dentro del contenido
+pass grep <termino>
+
+# Editar entrada existente
+pass edit <categoria>/<nombre>
+
+# Generar contraseña aleatoria con símbolos
+pass generate <categoria>/<nombre> <longitud>
+
+# Generar contraseña sin símbolos
+pass generate -n <categoria>/<nombre> <longitud>
+
+# Generar y copiar al clipboard
+pass generate -c <categoria>/<nombre> <longitud>
+
+# Eliminar entrada
+pass rm <categoria>/<nombre>
+
+# Eliminar carpeta completa
+pass rm -r <categoria>
+
+# Mover / renombrar entrada
+pass mv <origen> <destino>
+
+# Copiar entrada
+pass cp <origen> <destino>
+
+# Sincronizar con git - push
+pass git push
+
+# Sincronizar con git - pull
+pass git pull
+
+# Ver historial git del store
+pass git log

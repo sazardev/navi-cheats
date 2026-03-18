@@ -1,0 +1,409 @@
+% cachyos, power, shutdown, reboot, suspend, hibernate
+
+# Shutdown immediately
+systemctl poweroff
+
+# Shutdown at a specific time
+shutdown <time>
+
+# Shutdown after N minutes
+shutdown +<minutes>
+
+# Cancel scheduled shutdown
+shutdown -c
+
+# Reboot immediately
+systemctl reboot
+
+# Reboot into BIOS/UEFI
+systemctl reboot --firmware-setup
+
+# Suspend (sleep / RAM)
+systemctl suspend
+
+# Hibernate (RAM to disk)
+systemctl hibernate
+
+# Hybrid sleep (suspend + hibernate)
+systemctl hybrid-sleep
+
+# Suspend then hibernate after delay
+systemctl suspend-then-hibernate
+
+$ time: echo -e "22:00\n23:00\n00:00\n01:00\n02:00"
+$ minutes: echo -e "5\n10\n15\n30\n60"
+
+% cachyos, lock, screen, hyprlock, swaylock
+
+# Lock screen with hyprlock
+hyprlock
+
+# Lock screen with swaylock
+swaylock
+
+# Lock screen with swaylock (solid color background)
+swaylock -c <hex_color>
+
+# Lock and suspend
+hyprlock & systemctl suspend
+
+# Lock and suspend (swaylock)
+swaylock -f && systemctl suspend
+
+# Auto-lock after idle (swayidle)
+swayidle -w timeout 600 'hyprlock' timeout 900 'systemctl suspend' before-sleep 'hyprlock' &
+
+# Kill swayidle daemon
+pkill swayidle
+
+$ hex_color: echo -e "1d2021\n282828\n000000\n3c3836"
+
+% cachyos, update, pacman, paru, yay, packages
+
+# Full system update (paru)
+paru -Syu
+
+# Full system update (yay)
+yay -Syu
+
+# Update only official repos
+sudo pacman -Syu
+
+# Update without confirmation
+paru -Syu --noconfirm
+
+# Force refresh package databases
+sudo pacman -Syy
+
+# List packages with available updates
+paru -Qu
+
+# Install a package
+paru -S <package>
+
+# Remove a package
+sudo pacman -R <package>
+
+# Remove package and unused dependencies
+sudo pacman -Rns <package>
+
+# Remove all orphan packages
+paru -Rns $(paru -Qdtq)
+
+# Search for a package
+paru -Ss <search_term>
+
+# Show package info
+paru -Si <package>
+
+# List explicitly installed packages
+pacman -Qe
+
+# List foreign/AUR packages
+pacman -Qm
+
+# Clean package cache (keep 2 versions)
+sudo paccache -rk2
+
+# Clean all package cache
+sudo paccache -ruk0
+
+# Check for broken packages
+sudo pacman -Dk
+
+$ package: paru -Qqe | head -200
+
+% cachyos, systemd, services, daemon
+
+# List all running services
+systemctl list-units --type=service --state=running
+
+# List all failed services
+systemctl --failed
+
+# Start a service
+sudo systemctl start <service>
+
+# Stop a service
+sudo systemctl stop <service>
+
+# Restart a service
+sudo systemctl restart <service>
+
+# Reload service config without restart
+sudo systemctl reload <service>
+
+# Enable service at boot
+sudo systemctl enable <service>
+
+# Disable service at boot
+sudo systemctl disable <service>
+
+# Enable and start immediately
+sudo systemctl enable --now <service>
+
+# Disable and stop immediately
+sudo systemctl disable --now <service>
+
+# Show service status
+systemctl status <service>
+
+# Show service logs live
+journalctl -u <service> -f
+
+# Show last 50 lines of service logs
+journalctl -u <service> -n 50
+
+# Reload all systemd unit files
+sudo systemctl daemon-reload
+
+# Reload user systemd units
+systemctl --user daemon-reload
+
+$ service: systemctl list-units --type=service --all --no-legend | awk '{print $1}' | sed 's/.service$//'
+
+% cachyos, systemd, timers, automation, schedule
+
+# List all active timers
+systemctl list-timers
+
+# List all timers including inactive
+systemctl list-timers --all
+
+# List user timers
+systemctl --user list-timers --all
+
+# Enable and start a user timer
+systemctl --user enable --now <timer>.timer
+
+# Disable and stop a user timer
+systemctl --user disable --now <timer>.timer
+
+# Check next trigger of a timer
+systemctl --user status <timer>.timer
+
+# Edit a user timer unit
+$EDITOR ~/.config/systemd/user/<timer>.timer
+
+# Edit a user service unit
+$EDITOR ~/.config/systemd/user/<timer>.service
+
+# Reload user units after editing
+systemctl --user daemon-reload
+
+$ timer: systemctl --user list-timers --all --no-legend | awk '{print $NF}' | sed 's/.timer$//'
+
+% cachyos, processes, kill, background, jobs
+
+# List all processes
+ps aux
+
+# Find process by name
+pgrep -a <process_name>
+
+# Kill process by name
+pkill <process_name>
+
+# Force kill process by name
+pkill -9 <process_name>
+
+# Kill process by PID
+kill <pid>
+
+# Force kill process by PID
+kill -9 <pid>
+
+# Kill all instances of an app
+killall <process_name>
+
+# Show process tree
+pstree -p
+
+# Run command in background
+<command> &
+
+# Run command immune to hangups
+nohup <command> &
+
+# Watch resource usage (btop)
+btop
+
+# Watch command output every N seconds
+watch -n <interval> <command>
+
+# Show top CPU consuming processes
+ps aux --sort=-%cpu | head -10
+
+# Show top RAM consuming processes
+ps aux --sort=-%mem | head -10
+
+$ process_name: ps aux | awk 'NR>1 {print $11}' | sort -u | head -100
+$ pid: ps aux | awk 'NR>1 {print $2, $11}' | head -50
+$ interval: echo -e "1\n2\n5\n10\n30"
+
+% cachyos, logs, journalctl
+
+# Follow system logs live
+journalctl -f
+
+# Show logs since last boot
+journalctl -b
+
+# Show logs from previous boot
+journalctl -b -1
+
+# Show logs from 2 boots ago
+journalctl -b -2
+
+# List available boots
+journalctl --list-boots
+
+# Show kernel messages
+journalctl -k
+
+# Show only errors and above
+journalctl -p err -b
+
+# Show logs since a time
+journalctl --since "<since_time>"
+
+# Show logs in a time range
+journalctl --since "<since_time>" --until "<until_time>"
+
+# Show logs for a specific unit
+journalctl -u <service> -b
+
+# Show journal disk usage
+journalctl --disk-usage
+
+# Vacuum journal to max size
+sudo journalctl --vacuum-size=<max_size>
+
+# Vacuum journal older than
+sudo journalctl --vacuum-time=<max_age>
+
+$ since_time: echo -e "today\nyesterday\n1 hour ago\n2 hours ago\n30 min ago"
+$ until_time: echo -e "now\n1 hour ago\n30 min ago"
+$ max_size: echo -e "100M\n200M\n500M\n1G"
+$ max_age: echo -e "1week\n2weeks\n1month\n3months"
+
+% cachyos, hyprland, window, workspace, dispatch
+
+# Reload Hyprland config
+hyprctl reload
+
+# Kill active window
+hyprctl dispatch killactive
+
+# Move to workspace
+hyprctl dispatch workspace <workspace>
+
+# Move active window to workspace
+hyprctl dispatch movetoworkspace <workspace>
+
+# Toggle floating for active window
+hyprctl dispatch togglefloating
+
+# Toggle fullscreen
+hyprctl dispatch fullscreen 0
+
+# List all open windows
+hyprctl clients
+
+# List all workspaces
+hyprctl workspaces
+
+# Get active window info
+hyprctl activewindow
+
+# Get all monitors info
+hyprctl monitors
+
+# Set monitor scale
+hyprctl keyword monitor <monitor>,preferred,auto,<scale>
+
+# Set monitor layout
+hyprctl keyword monitor <monitor>,<resolution>@<hz>,<position>,<scale>
+
+# Disable a monitor
+hyprctl keyword monitor <monitor>,disable
+
+# Execute a keybind manually
+hyprctl dispatch exec <app>
+
+$ workspace: echo -e "1\n2\n3\n4\n5\n6\n7\n8\n9\n10"
+$ monitor: hyprctl monitors -j 2>/dev/null | grep '"name"' | awk -F'"' '{print $4}'
+$ scale: echo -e "1\n1.25\n1.5\n1.75\n2"
+$ resolution: echo -e "1920x1080\n2560x1440\n3840x2160"
+$ hz: echo -e "60\n75\n120\n144\n165\n240"
+$ position: echo -e "0x0\n1920x0\n2560x0"
+
+% cachyos, screenshot, grim, slurp, wayland
+
+# Screenshot region (select area)
+grim -g "$(slurp)" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
+
+# Screenshot fullscreen
+grim ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
+
+# Screenshot region to clipboard
+grim -g "$(slurp)" - | wl-copy
+
+# Screenshot fullscreen to clipboard
+grim - | wl-copy
+
+# Screenshot active window
+grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
+
+% cachyos, kitty, terminal
+
+# Open new kitty window
+kitty &
+
+# Open kitty with a title
+kitty --title "<title>" &
+
+# Open kitty in a specific directory
+kitty --directory <dir> &
+
+# Run command in new kitty window and keep open
+kitty sh -c "<command>; exec fish"
+
+# Open kitty with a specific session
+kitty --session <session_file> &
+
+# Reload kitty config (send signal)
+kill -SIGUSR1 $(pgrep -a kitty | awk '{print $1}' | head -1)
+
+# Open kitty ssh with term fix
+kitty +kitten ssh <user>@<host>
+
+$ dir: ls -d ~/*/
+$ title: echo -e "terminal\nwork\nmonitor\nlogs\nssh"
+$ session_file: find ~/.config/kitty -name "*.session" 2>/dev/null
+
+% cachyos, at, cron, schedule, one-shot
+
+# Schedule a one-shot command
+echo "<command>" | at <at_time>
+
+# List scheduled at jobs
+atq
+
+# Remove a scheduled at job
+atrm <job_id>
+
+# Run command at midnight
+echo "<command>" | at midnight
+
+# Run command at next occurrence of time
+echo "<command>" | at <at_time> tomorrow
+
+# Notify when long command finishes (success)
+<command> && notify-send "Done" "Command finished successfully"
+
+# Notify when long command finishes (success or fail)
+<command> && notify-send "Done" "Finished" || notify-send "Failed" "Command failed"
+
+$ at_time: echo -e "now + 5 minutes\nnow + 1 hour\nnow + 30 minutes\n22:00\n23:00"
+$ job_id: atq | awk '{print $1}'

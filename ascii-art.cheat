@@ -1,0 +1,128 @@
+% ascii-art, figlet, toilet, lolcat, banner
+
+; ── FIGLET ───────────────────────────────────────────────────
+
+# Print text with default font
+figlet "<text>"
+
+# Print text with a specific font
+figlet -f <font> "<text>"
+
+# List available fonts directory
+figlet -I2
+
+# Print text centered
+figlet -c "<text>"
+
+# Print text right-aligned
+figlet -r "<text>"
+
+# Print text with custom max width
+figlet -w <width> "<text>"
+
+# Print text using a font from a custom path
+figlet -d <font_dir> -f <font> "<text>"
+
+# Print all available fonts preview
+for f in $(ls /usr/share/figlet/fonts/*.flf | xargs -I{} basename {} .flf); do echo "--- $f ---"; figlet -f "$f" "hello"; done
+
+$ font: ls /usr/share/figlet/fonts/*.flf | xargs -I{} basename {} .flf
+$ font_dir: echo "/usr/share/figlet/fonts"
+$ width: echo -e "60\n80\n100\n120"
+
+; ── TOILET ───────────────────────────────────────────────────
+
+# Print text with toilet default font
+toilet "<text>"
+
+# Print text with a specific font
+toilet -f <toilet_font> "<text>"
+
+# Print text with a color filter
+toilet -f <toilet_font> -F <filter> "<text>"
+
+# Print text with a border
+toilet -f <toilet_font> -F border "<text>"
+
+# Print text with gay (rainbow) colors
+toilet -F gay "<text>"
+
+# Print text with metal shading effect
+toilet -F metal "<text>"
+
+# List all available toilet filters
+toilet --filter-list
+
+# Preview all toilet fonts
+for f in $(ls /usr/share/figlet/fonts/*.tlf 2>/dev/null | xargs -I{} basename {} .tlf); do echo "--- $f ---"; toilet -f "$f" "hello"; done
+
+$ toilet_font: ls /usr/share/figlet/fonts/*.tlf 2>/dev/null | xargs -I{} basename {} .tlf --- --prevent-extra
+$ filter: echo -e "gay\nmetal\nbold\nborder\nflip\nflop\nrotate\ntrim"
+
+; ── LOLCAT ───────────────────────────────────────────────────
+
+# Pipe figlet output through lolcat for rainbow colors
+figlet "<text>" | lolcat
+
+# Pipe toilet output through lolcat
+toilet -f <font> "<text>" | lolcat
+
+# Animate the rainbow (scrolling)
+figlet "<text>" | lolcat -a
+
+# Set rainbow frequency (default 0.3)
+figlet "<text>" | lolcat -F <frequency>
+
+# Set rainbow seed (for consistent colors)
+figlet "<text>" | lolcat -S <seed>
+
+$ frequency: echo -e "0.1\n0.3\n0.5\n1.0\n2.0"
+$ seed: echo -e "1\n42\n100\n255"
+
+; ── COMBINING TOOLS ──────────────────────────────────────────
+
+# figlet + lolcat rainbow
+figlet -f slant "<text>" | lolcat
+
+# toilet with border + metal filter
+toilet -f bigmono9 -F border -F metal "<text>"
+
+# figlet piped to toilet filters
+figlet -f slant "<text>" | toilet --filter gay
+
+# figlet with gruvbox-style gradient (orange tones)
+figlet -f slant "<text>" | awk 'NR%3==1{print "\033[1;33m"$0"\033[0m"} NR%3==2{print "\033[1;208m"$0"\033[0m"} NR%3==0{print "\033[0;130m"$0"\033[0m"}'
+
+; ── FONTS REFERENCE ──────────────────────────────────────────
+
+# Retro / 3D style fonts
+figlet -f slant "<text>"
+figlet -f shadow "<text>"
+figlet -f lean "<text>"
+
+# Bold / block style fonts
+figlet -f big "<text>"
+figlet -f block "<text>"
+figlet -f banner "<text>"
+
+# Compact / minimal style fonts
+figlet -f small "<text>"
+figlet -f mini "<text>"
+figlet -f term "<text>"
+
+# Script / decorative style fonts
+figlet -f script "<text>"
+figlet -f smscript "<text>"
+
+; ── EXTRA FONTS (DOWNLOAD) ───────────────────────────────────
+
+# Clone a large figlet fonts pack from GitHub
+git clone https://github.com/xero/figlet-fonts ~/.local/share/figlet-fonts
+
+# Use a font from a custom downloaded directory
+figlet -d ~/.local/share/figlet-fonts -f <extra_font> "<text>"
+
+# Preview all extra downloaded fonts
+for f in $(ls ~/.local/share/figlet-fonts/*.flf | xargs -I{} basename {} .flf); do echo "=== $f ==="; figlet -d ~/.local/share/figlet-fonts -f "$f" "hi"; done
+
+$ extra_font: ls ~/.local/share/figlet-fonts/*.flf 2>/dev/null | xargs -I{} basename {} .flf --- --prevent-extra

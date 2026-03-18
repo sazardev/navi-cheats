@@ -1,0 +1,229 @@
+% buf, init, setup
+
+# Initialize a new buf module
+buf mod init <module_name>
+
+# Initialize buf in current directory (prompts for module name)
+buf mod init
+
+# Initialize a buf workspace (monorepo)
+buf work init <proto_dir1> <proto_dir2>
+
+# Update buf dependencies (buf.lock)
+buf mod update
+
+# List available modules in buf registry
+buf beta registry module list
+
+$ module_name: echo -e "github.com/myorg/myproject\nbuf.build/myorg/myproject" --- --header "Module Name"
+
+% buf, generate, codegen
+
+# Generate code using buf.gen.yaml
+buf generate
+
+# Generate from a specific directory
+buf generate <proto_dir>
+
+# Generate with a specific template
+buf generate --template <template_file>
+
+# Generate and show what would be generated (dry run)
+buf generate --dry-run
+
+# Generate with verbose output
+buf generate -v
+
+# Generate only for specific files
+buf generate --path <proto_file>
+
+# Generate from a remote BSR module
+buf generate buf.build/<owner>/<module>
+
+# Generate with error format
+buf generate --error-format json
+
+$ proto_dir: echo -e "proto\napi\nproto/v1" --- --header "Proto Directory"
+
+% buf, lint, validation
+
+# Lint all proto files
+buf lint
+
+# Lint a specific directory
+buf lint <proto_dir>
+
+# Lint and output as JSON
+buf lint --error-format json
+
+# Lint with verbose output
+buf lint -v
+
+# List all available lint rules
+buf config ls-lint-rules
+
+# List lint rules used in current config
+buf config ls-lint-rules --config buf.yaml
+
+# Show lint rule details
+buf config ls-lint-rules --version v2
+
+% buf, format, formatting
+
+# Format all proto files (dry run — show diff)
+buf format
+
+# Format all proto files in place
+buf format -w
+
+# Format a specific file
+buf format -w <file>.proto
+
+# Format a specific directory
+buf format -w <proto_dir>
+
+# Show diff of format changes
+buf format --diff
+
+# Format and exit with error if changes needed (CI)
+buf format --exit-code
+
+% buf, breaking, api-compatibility
+
+# Check for breaking changes against main branch
+buf breaking --against .git#branch=main
+
+# Check against a specific branch
+buf breaking --against .git#branch=<branch>
+
+# Check against a specific tag
+buf breaking --against .git#tag=<tag>
+
+# Check against a local directory snapshot
+buf breaking --against <proto_dir>
+
+# Check against a remote BSR module
+buf breaking --against buf.build/<owner>/<module>
+
+# Check breaking with JSON output
+buf breaking --against .git#branch=main --error-format json
+
+# List all available breaking change rules
+buf config ls-breaking-rules
+
+# List breaking rules used in current config
+buf config ls-breaking-rules --config buf.yaml
+
+$ branch: echo -e "main\nmaster\ndevelop\nstaging" --- --header "Branch"
+
+% buf, build, schema
+
+# Build and validate proto files
+buf build
+
+# Build and output to a binary file
+buf build -o <output>.binpb
+
+# Build and output as JSON
+buf build -o -#format=json
+
+# Build and print the FileDescriptorSet
+buf build --as-file-descriptor-set -o -
+
+# Build only specific files
+buf build --path <proto_file>
+
+# Validate proto files without generating
+buf build --dry-run
+
+% buf, push, registry (BSR)
+
+# Push module to Buf Schema Registry
+buf push
+
+# Push with a specific tag
+buf push --tag <tag>
+
+# Push with a label
+buf push --label <label>
+
+# Push and show verbose output
+buf push -v
+
+# Login to BSR
+buf registry login
+
+# Logout from BSR
+buf registry logout
+
+# Create a new repository on BSR
+buf beta registry repository create buf.build/<owner>/<module> --visibility public
+
+$ tag: echo -e "latest\nv1.0.0\nv1.1.0\nstable" --- --header "Tag"
+
+% buf, lsp, editor
+
+# Start buf LSP server (used by editors like Neovim)
+buf lsp serve
+
+# Start buf LSP on a specific port
+buf lsp serve --port <port>
+
+% buf, config, info
+
+# Show current buf config
+buf config ls-lint-rules
+
+# Show buf version
+buf --version
+
+# Show help for a command
+buf <command> --help
+
+# Show all available plugins
+buf beta registry plugin list
+
+# Show module info
+buf beta registry module info buf.build/<owner>/<module>
+
+$ command: echo -e "generate\nlint\nformat\nbreaking\nbuild\npush\nmod" --- --header "Command"
+
+% buf, workflow, fullstack
+
+# Full validation workflow (format + lint + breaking)
+buf format -w && buf lint && buf breaking --against .git#branch=main
+
+# Regenerate all code after proto changes
+buf format -w && buf generate
+
+# CI pipeline check (no changes, just validate)
+buf format --exit-code && buf lint && buf breaking --against .git#branch=main
+
+# Initialize a new gRPC project with Go
+buf mod init <module_name> && buf generate
+
+# Watch and regenerate on proto changes (with entr)
+find proto -name "*.proto" | entr buf generate
+
+% buf, plugins, protoc-gen
+
+# Install protoc-gen-go
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+
+# Install protoc-gen-go-grpc
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+# Install protoc-gen-go-grpc-gateway
+go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+
+# Install protoc-gen-openapiv2 (Swagger)
+go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
+
+# Install protoc-gen-validate
+go install github.com/envoyproxy/protoc-gen-validate@latest
+
+# Install protoc-gen-connect-go (ConnectRPC)
+go install connectrpc.com/connect/cmd/protoc-gen-connect-go@latest
+
+# Verify plugin is in PATH
+which protoc-gen-go

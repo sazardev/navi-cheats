@@ -1,0 +1,342 @@
+% markdown, headings, structure
+
+# Heading 1
+# Heading
+
+# Heading 2
+## Heading
+
+# Heading 3
+### Heading
+
+# Heading 4
+#### Heading
+
+# Heading 5
+##### Heading
+
+# Heading 6
+###### Heading
+
+# Alternate heading 1
+Heading
+=======
+
+# Alternate heading 2
+Heading
+-------
+
+# Horizontal rule (three options)
+---
+***
+___
+
+# Line break (two spaces + enter or <br>)
+Text with
+line break
+
+% markdown, text, formatting
+
+# Bold text
+**bold text**
+
+# Italic text
+*italic text*
+
+# Bold and italic
+***bold italic***
+
+# Strikethrough
+~~strikethrough~~
+
+# Inline code
+`inline code`
+
+# Highlight (some renderers)
+==highlighted text==
+
+# Subscript
+H~2~O
+
+# Superscript
+X^2^
+
+# Escape special characters
+\* \_ \# \[ \] \( \) \{ \} \` \| \\ \- \. \!
+
+% markdown, links, images
+
+# Inline link
+[link text](url)
+
+# Inline link with title
+[link text](url "title")
+
+# Reference link
+[link text][ref]
+[ref]: url "title"
+
+# Auto link
+<https://example.com>
+
+# Email link
+<email@example.com>
+
+# Image
+![alt text](image-url)
+
+# Image with title
+![alt text](image-url "title")
+
+# Image with link
+[![alt text](image-url)](link-url)
+
+# Reference image
+![alt text][img-ref]
+[img-ref]: image-url "title"
+
+# Image with width (HTML)
+<img src="image-url" alt="alt text" width="300">
+
+# Footnote
+Text with footnote[^1]
+[^1]: Footnote content
+
+# Anchor link (to heading)
+[Go to section](#heading-name)
+
+% markdown, lists, items
+
+# Unordered list
+- Item 1
+- Item 2
+- Item 3
+
+# Unordered list (alternate)
+* Item 1
+* Item 2
+* Item 3
+
+# Ordered list
+1. First
+2. Second
+3. Third
+
+# Ordered list (auto-number)
+1. First
+1. Second
+1. Third
+
+# Nested list
+- Parent
+  - Child
+    - Grandchild
+
+# Mixed nested list
+1. Ordered
+   - Unordered child
+   - Another child
+2. Second ordered
+
+# Task list (checkboxes)
+- [ ] Unchecked task
+- [x] Checked task
+- [ ] Another task
+
+# Definition list
+Term
+: Definition of the term
+
+Term 2
+: First definition
+: Second definition
+
+% markdown, code, blocks
+
+# Inline code
+`code here`
+
+# Fenced code block
+```
+code block
+```
+
+# Fenced code block with language
+```javascript
+const x = 42;
+```
+
+# Fenced code block with title
+```python title="example.py"
+print("hello")
+```
+
+# Fenced code block with line numbers
+```js {1,3-5}
+line 1
+line 2
+line 3
+```
+
+# Fenced code block with diff
+```diff
+- removed line
++ added line
+  unchanged line
+```
+
+# Indented code block (4 spaces)
+    code block
+    more code
+
+# Common language identifiers
+/* js, ts, python, go, rust, java, dart, bash, sh, sql, html, css, json, yaml, toml, markdown, md, diff, lua, c, cpp, ruby, php, swift, kotlin, dockerfile, graphql, astro, mdx, jsx, tsx */
+
+% markdown, tables, data
+
+# Basic table
+| Header 1 | Header 2 | Header 3 |
+|----------|----------|----------|
+| Cell 1   | Cell 2   | Cell 3   |
+| Cell 4   | Cell 5   | Cell 6   |
+
+# Left-aligned column
+| Left |
+|:-----|
+| text |
+
+# Center-aligned column
+| Center |
+|:------:|
+| text   |
+
+# Right-aligned column
+|  Right |
+|-------:|
+|   text |
+
+# Mixed alignment
+| Left   | Center | Right  |
+|:-------|:------:|-------:|
+| text   | text   | text   |
+
+# Table with inline formatting
+| Name     | Status       |
+|----------|-------------|
+| Feature  | **Done**    |
+| Bug fix  | ~~Pending~~ |
+| Task     | `in-progress` |
+
+% markdown, blockquotes, callouts
+
+# Blockquote
+> This is a blockquote
+
+# Multi-line blockquote
+> Line one
+> Line two
+> Line three
+
+# Nested blockquote
+> Outer quote
+>> Nested quote
+>>> Deep nested
+
+# Blockquote with other elements
+> ### Heading in quote
+> - List item in quote
+> **Bold in quote**
+
+# GitHub-style callouts
+> [!NOTE]
+> Useful information
+
+# Tip callout
+> [!TIP]
+> Helpful advice
+
+# Important callout
+> [!IMPORTANT]
+> Key information
+
+# Warning callout
+> [!WARNING]
+> Urgent warning
+
+# Caution callout
+> [!CAUTION]
+> Negative consequences
+
+% markdown, advanced, features
+
+# Collapsed section (details)
+<details>
+<summary>Click to expand</summary>
+Hidden content here
+</details>
+
+# Collapsed section with code
+<details>
+<summary>Show code</summary>
+
+```js
+const x = 42;
+```
+</details>
+
+# Abbreviation
+*[HTML]: Hyper Text Markup Language
+
+# Math inline (LaTeX)
+$E = mc^2$
+
+# Math block (LaTeX)
+$$
+\frac{n!}{k!(n-k)!} = \binom{n}{k}
+$$
+
+# Emoji shortcodes (GitHub)
+:rocket: :fire: :bug: :white_check_mark: :warning:
+
+# Mention user (GitHub)
+@username
+
+# Reference issue/PR (GitHub)
+#123
+
+# Reference commit (GitHub)
+SHA: a1b2c3d
+
+# Keyboard keys
+<kbd>Ctrl</kbd> + <kbd>C</kbd>
+
+# Comments (invisible in rendered output)
+<!-- This is a comment -->
+
+# HTML in markdown
+<div align="center">
+  <h1>Centered heading</h1>
+</div>
+
+# Color badge (GitHub)
+![#d65d0e](https://via.placeholder.com/15/d65d0e/d65d0e.png) `#d65d0e`
+
+# Table of contents (manual)
+- [Section 1](#section-1)
+- [Section 2](#section-2)
+  - [Subsection](#subsection)
+
+# Mermaid diagram (GitHub)
+```mermaid
+graph TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Result 1]
+    B -->|No| D[Result 2]
+```
+
+# Mermaid sequence diagram
+```mermaid
+sequenceDiagram
+    Client->>Server: Request
+    Server-->>Client: Response
+```

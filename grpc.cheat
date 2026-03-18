@@ -1,0 +1,237 @@
+% grpcurl, basics
+
+# List all services on a server (reflection)
+grpcurl -plaintext <host>:<port> list
+
+# List methods of a specific service
+grpcurl -plaintext <host>:<port> list <service>
+
+# Describe a service (show full schema)
+grpcurl -plaintext <host>:<port> describe <service>
+
+# Describe a specific method
+grpcurl -plaintext <host>:<port> describe <service>/<method>
+
+# Describe a message type
+grpcurl -plaintext <host>:<port> describe <message_type>
+
+$ host: echo -e "localhost" --- --header "Host"
+$ port: echo -e "50051\n8080\n9090\n443" --- --header "Port"
+
+% grpcurl, call, requests
+
+# Call a unary RPC method
+grpcurl -plaintext -d '{"field": "value"}' <host>:<port> <service>/<method>
+
+# Call with JSON from a file
+grpcurl -plaintext -d @ <host>:<port> <service>/<method> < request.json
+
+# Call with empty request
+grpcurl -plaintext <host>:<port> <service>/<method>
+
+# Call with metadata/headers
+grpcurl -plaintext -H 'Authorization: Bearer <token>' -d '{}' <host>:<port> <service>/<method>
+
+# Call with multiple headers
+grpcurl -plaintext -H 'key1: val1' -H 'key2: val2' -d '{}' <host>:<port> <service>/<method>
+
+# Call with TLS (production)
+grpcurl -d '{"field": "value"}' <host>:<port> <service>/<method>
+
+# Call with TLS and skip verification (dev)
+grpcurl -insecure -d '{"field": "value"}' <host>:<port> <service>/<method>
+
+# Call with custom TLS cert
+grpcurl -cacert <cert.pem> -d '{}' <host>:<port> <service>/<method>
+
+# Call and format output as JSON
+grpcurl -plaintext -format json -d '{}' <host>:<port> <service>/<method>
+
+# Call with timeout
+grpcurl -plaintext -max-time <seconds> -d '{}' <host>:<port> <service>/<method>
+
+$ token: echo -e "your_jwt_token_here" --- --header "Bearer Token"
+$ seconds: echo -e "5\n10\n30\n60" --- --header "Timeout (seconds)"
+
+% grpcurl, streaming
+
+# Server streaming RPC
+grpcurl -plaintext -d '{"field": "value"}' <host>:<port> <service>/<stream_method>
+
+# Client streaming RPC (pipe multiple JSON objects)
+echo -e '{"msg":"one"}\n{"msg":"two"}' | grpcurl -plaintext -d @ <host>:<port> <service>/<method>
+
+# Bidirectional streaming (interactive via stdin)
+grpcurl -plaintext -d @ <host>:<port> <service>/<method>
+
+% grpcurl, proto-files, no-reflection
+
+# Call using local proto file (no server reflection)
+grpcurl -plaintext -proto <file>.proto -d '{}' <host>:<port> <service>/<method>
+
+# Call using proto import path
+grpcurl -plaintext -import-path <proto_dir> -proto <file>.proto -d '{}' <host>:<port> <service>/<method>
+
+# List services from proto file
+grpcurl -plaintext -proto <file>.proto <host>:<port> list
+
+# Describe using proto file
+grpcurl -plaintext -proto <file>.proto <host>:<port> describe
+
+% evans, repl, interactive
+
+# Connect to gRPC server (REPL mode with reflection)
+evans --host <host> --port <port> --reflection repl
+
+# Connect with TLS
+evans --host <host> --port <port> --tls --reflection repl
+
+# Connect with a proto file
+evans --host <host> --port <port> --proto <file>.proto repl
+
+# Connect with proto import path
+evans --host <host> --port <port> --path <proto_dir> --proto <file>.proto repl
+
+# Connect and auto-select package/service
+evans --host <host> --port <port> --reflection --package <package> --service <service> repl
+
+$ package: echo -e "myservice.v1\nhello.v1\napi.v1" --- --header "Package"
+$ service: echo -e "MyService\nHelloService\nUserService" --- --header "Service"
+
+% evans, repl-commands, inside-evans
+
+# Show all available packages (inside evans REPL)
+show package
+
+# Show all services in selected package (inside evans REPL)
+show service
+
+# Show all messages (inside evans REPL)
+show message
+
+# Show all RPCs for selected service (inside evans REPL)
+show rpc
+
+# Select a package (inside evans REPL)
+package <package_name>
+
+# Select a service (inside evans REPL)
+service <service_name>
+
+# Call an RPC method (inside evans REPL)
+call <method_name>
+
+# Show current headers (inside evans REPL)
+header
+
+# Add a header (inside evans REPL)
+header add <key> <value>
+
+# Remove a header (inside evans REPL)
+header remove <key>
+
+# Show current context info (inside evans REPL)
+desc <message_name>
+
+# Exit evans (inside evans REPL)
+exit
+
+% evans, cli, non-interactive
+
+# Call an RPC from CLI (no REPL)
+evans --host <host> --port <port> --reflection cli call <package>.<service>/<method>
+
+# Call with input JSON
+echo '{"name": "world"}' | evans --host <host> --port <port> --reflection cli call <package>.<service>/<method>
+
+# Call with a file
+evans --host <host> --port <port> --reflection cli call <package>.<service>/<method> < request.json
+
+% grpcui, web-ui
+
+# Start grpcui web UI (server reflection)
+grpcui -plaintext <host>:<port>
+
+# Start grpcui on specific local port
+grpcui -plaintext -port <local_port> <host>:<port>
+
+# Start grpcui with proto file
+grpcui -plaintext -proto <file>.proto <host>:<port>
+
+# Start grpcui with import path
+grpcui -plaintext -import-path <proto_dir> -proto <file>.proto <host>:<port>
+
+# Start grpcui with TLS skip verify (dev)
+grpcui -insecure <host>:<port>
+
+$ local_port: echo -e "8080\n8081\n9999" --- --header "Local Port"
+
+% grpc, proto, writing
+
+# Check proto syntax (uses protoc)
+protoc --proto_path=<proto_dir> <file>.proto
+
+# Compile proto to Go (with protoc directly)
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative <file>.proto
+
+# Validate proto files (with buf)
+buf lint
+
+# Format proto files (with buf)
+buf format -w
+
+# Generate Go code from proto (with buf — recommended)
+buf generate
+
+% grpc, go, server-patterns
+
+# Install grpc-go library
+go get google.golang.org/grpc@latest
+
+# Install protobuf go runtime
+go get google.golang.org/protobuf@latest
+
+# Install grpc-gateway (REST <-> gRPC)
+go get github.com/grpc-ecosystem/grpc-gateway/v2@latest
+
+# Install grpc health check
+go get google.golang.org/grpc/health@latest
+
+# Install grpc middleware
+go get github.com/grpc-ecosystem/go-grpc-middleware/v2@latest
+
+# Install protovalidate-go (field validation)
+go get buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go@latest
+
+# Install connectrpc (modern gRPC compatible)
+go get connectrpc.com/connect@latest
+
+% grpc, debugging, troubleshooting
+
+# Enable verbose gRPC logging (Go env)
+GRPC_GO_LOG_VERBOSITY_LEVEL=99 GRPC_GO_LOG_SEVERITY_LEVEL=info go run .
+
+# Check if server has reflection enabled
+grpcurl -plaintext <host>:<port> list
+
+# Test connectivity with empty call
+grpcurl -plaintext <host>:<port> grpc.health.v1.Health/Check
+
+# Show gRPC status codes reference
+echo -e "0=OK\n1=CANCELLED\n2=UNKNOWN\n3=INVALID_ARGUMENT\n4=DEADLINE_EXCEEDED\n5=NOT_FOUND\n6=ALREADY_EXISTS\n7=PERMISSION_DENIED\n13=INTERNAL\n14=UNAVAILABLE\n16=UNAUTHENTICATED"
+
+# Check server metadata/headers
+grpcurl -plaintext -v -d '{}' <host>:<port> <service>/<method>
+
+# Test with maximum message size
+grpcurl -plaintext -max-recv-msg-sz <bytes> -d '{}' <host>:<port> <service>/<method>
+
+$ bytes: echo -e "4194304\n16777216\n67108864" --- --header "Max message size (bytes)"
+
+% grpc, azure, firebase-grpc
+
+# Test Firebase Remote Config gRPC endpoint
+grpcurl -H 'Authorization: Bearer <token>' firebaseremoteconfig.googleapis.com:443 google.firebase.remoteconfig.v1.RemoteConfig/GetRemoteConfig
+
+# Test Azure Communication Services
+grpcurl -H 'Authorization: Bearer <token>' <azure_endpoint>:443 list

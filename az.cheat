@@ -1,0 +1,1067 @@
+% az, login, auth
+
+# Login to Azure interactively (browser)
+az login
+
+# Login with a specific tenant
+az login --tenant <tenant_id>
+
+# Login with service principal (client secret)
+az login --service-principal -u <app_id> -p <client_secret> --tenant <tenant_id>
+
+# Login with service principal (certificate)
+az login --service-principal -u <app_id> -p <cert_path> --tenant <tenant_id>
+
+# Login using device code (no browser)
+az login --use-device-code
+
+# Login to a specific cloud (e.g. AzureUSGovernment, AzureChinaCloud)
+az cloud set --name <cloud_name> && az login
+
+# Show current logged-in account
+az account show
+
+# Show current account as table
+az account show -o table
+
+# List all available subscriptions
+az account list -o table
+
+# Set active subscription
+az account set --subscription <subscription>
+
+# Show access token for current session
+az account get-access-token
+
+# Logout
+az logout
+
+# Clear all cached accounts and tokens
+az account clear
+
+$ subscription: az account list --query "[].{name:name,id:id}" -o tsv --- --header "Subscription"
+$ cloud_name: echo -e "AzureCloud\nAzureUSGovernment\nAzureChinaCloud\nAzureGermanCloud" --- --header "Cloud"
+
+% az, resource-groups
+
+# List all resource groups
+az group list -o table
+
+# List resource groups filtered by location
+az group list --query "[?location=='<location>']" -o table
+
+# Create a resource group
+az group create --name <rg_name> --location <location>
+
+# Create resource group with tags
+az group create --name <rg_name> --location <location> --tags env=<env> project=<project>
+
+# Show resource group details
+az group show --name <rg_name>
+
+# Update resource group tags
+az group update --name <rg_name> --tags env=<env> project=<project>
+
+# Delete a resource group (and ALL its resources)
+az group delete --name <rg_name> --yes --no-wait
+
+# Check if resource group exists
+az group exists --name <rg_name>
+
+# List all resources in a resource group
+az resource list --resource-group <rg_name> -o table
+
+# List resources by type in a resource group
+az resource list --resource-group <rg_name> --resource-type <resource_type> -o table
+
+# Export resource group as ARM template
+az group export --name <rg_name>
+
+# Lock a resource group (prevent deletion)
+az lock create --name <lock_name> --resource-group <rg_name> --lock-type CanNotDelete
+
+# Remove lock from resource group
+az lock delete --name <lock_name> --resource-group <rg_name>
+
+# List locks on a resource group
+az lock list --resource-group <rg_name> -o table
+
+# Move resources between resource groups
+az resource move --destination-group <dest_rg> --ids <resource_id>
+
+$ rg_name: az group list --query "[].name" -o tsv --- --header "Resource Group"
+$ location: az account list-locations --query "[].name" -o tsv --- --header "Location"
+$ env: echo -e "dev\nstaging\nprod\ntest" --- --header "Environment"
+
+% az, container-instances, aci
+
+# Create a container instance
+az container create --resource-group <rg_name> --name <container_name> --image <image> --ports <port> --dns-name-label <dns_label>
+
+# Create container with environment variables
+az container create --resource-group <rg_name> --name <container_name> --image <image> --ports <port> --environment-variables <key>=<value>
+
+# Create container with secure environment variables
+az container create --resource-group <rg_name> --name <container_name> --image <image> --ports <port> --secure-environment-variables <key>=<value>
+
+# Create container with CPU and memory limits
+az container create --resource-group <rg_name> --name <container_name> --image <image> --cpu <cpu_cores> --memory <memory_gb> --ports <port>
+
+# Create container with restart policy
+az container create --resource-group <rg_name> --name <container_name> --image <image> --restart-policy <restart_policy>
+
+# Create container from Azure Container Registry
+az container create --resource-group <rg_name> --name <container_name> --image <acr_name>.azurecr.io/<image>:<tag> --registry-login-server <acr_name>.azurecr.io --registry-username <acr_user> --registry-password <acr_pass>
+
+# Create container with mounted Azure file share
+az container create --resource-group <rg_name> --name <container_name> --image <image> --azure-file-volume-account-name <storage_account> --azure-file-volume-account-key <storage_key> --azure-file-volume-share-name <share_name> --azure-file-volume-mount-path /mnt/data
+
+# Create container with YAML definition
+az container create --resource-group <rg_name> --file <yaml_file>
+
+# Create container with managed identity
+az container create --resource-group <rg_name> --name <container_name> --image <image> --assign-identity
+
+# List all container instances
+az container list -o table
+
+# List containers in a resource group
+az container list --resource-group <rg_name> -o table
+
+# Show container details
+az container show --resource-group <rg_name> --name <container_name>
+
+# Show container status and state
+az container show --resource-group <rg_name> --name <container_name> --query "{State:instanceView.state,Events:instanceView.events}" -o table
+
+# Show container IP address
+az container show --resource-group <rg_name> --name <container_name> --query "ipAddress.ip" -o tsv
+
+# Show container FQDN
+az container show --resource-group <rg_name> --name <container_name> --query "ipAddress.fqdn" -o tsv
+
+# Show container environment variables
+az container show --resource-group <rg_name> --name <container_name> --query "containers[0].environmentVariables" -o table
+
+# Show container resource usage (CPU/Memory)
+az container show --resource-group <rg_name> --name <container_name> --query "containers[0].instanceView.currentState" -o json
+
+# View container logs
+az container logs --resource-group <rg_name> --name <container_name>
+
+# View container logs (follow/stream)
+az container logs --resource-group <rg_name> --name <container_name> --follow
+
+# View logs for a specific container in a group
+az container logs --resource-group <rg_name> --name <container_name> --container-name <specific_container>
+
+# View previous container logs (crashed/restarted)
+az container logs --resource-group <rg_name> --name <container_name> --previous
+
+# Execute command inside running container
+az container exec --resource-group <rg_name> --name <container_name> --exec-command "/bin/sh"
+
+# Execute a specific command inside container
+az container exec --resource-group <rg_name> --name <container_name> --exec-command "<command>"
+
+# Start a stopped container
+az container start --resource-group <rg_name> --name <container_name>
+
+# Stop a running container
+az container stop --resource-group <rg_name> --name <container_name>
+
+# Restart a container
+az container restart --resource-group <rg_name> --name <container_name>
+
+# Delete a container instance
+az container delete --resource-group <rg_name> --name <container_name> --yes
+
+# Export container to YAML
+az container export --resource-group <rg_name> --name <container_name> --file <output_file>.yaml
+
+# Attach to container output (stdout/stderr)
+az container attach --resource-group <rg_name> --name <container_name>
+
+$ container_name: az container list --resource-group ${rg_name} --query "[].name" -o tsv 2>/dev/null --- --header "Container"
+$ restart_policy: echo -e "Always\nOnFailure\nNever" --- --header "Restart Policy"
+
+% az, container-registry, acr
+
+# Create a container registry
+az acr create --resource-group <rg_name> --name <acr_name> --sku <acr_sku>
+
+# List all container registries
+az acr list -o table
+
+# Show registry details
+az acr show --name <acr_name> -o table
+
+# Show registry login server
+az acr show --name <acr_name> --query "loginServer" -o tsv
+
+# Login to container registry
+az acr login --name <acr_name>
+
+# Enable admin user on registry
+az acr update --name <acr_name> --admin-enabled true
+
+# Show admin credentials
+az acr credential show --name <acr_name>
+
+# Rotate registry password
+az acr credential renew --name <acr_name> --password-name password
+
+# List images/repositories in registry
+az acr repository list --name <acr_name> -o table
+
+# List tags for an image
+az acr repository show-tags --name <acr_name> --repository <repository> -o table
+
+# Show image manifest details
+az acr repository show-manifests --name <acr_name> --repository <repository> -o table
+
+# Delete an image tag
+az acr repository delete --name <acr_name> --image <repository>:<tag> --yes
+
+# Delete entire repository
+az acr repository delete --name <acr_name> --repository <repository> --yes
+
+# Build image directly in ACR (cloud build)
+az acr build --registry <acr_name> --image <image>:<tag> .
+
+# Build with specific Dockerfile
+az acr build --registry <acr_name> --image <image>:<tag> --file <dockerfile> .
+
+# Run a quick container in ACR
+az acr run --registry <acr_name> --cmd "<image>:<tag>" /dev/null
+
+# Show build tasks
+az acr task list --registry <acr_name> -o table
+
+# Show build logs
+az acr task logs --registry <acr_name> --name <task_name>
+
+# Purge old/untagged images
+az acr run --cmd "acr purge --filter '<repository>:.*' --ago 30d --untagged" --registry <acr_name> /dev/null
+
+# Import image from Docker Hub to ACR
+az acr import --name <acr_name> --source docker.io/library/<image>:<tag> --image <image>:<tag>
+
+# Import image from another ACR
+az acr import --name <acr_name> --source <source_acr>.azurecr.io/<image>:<tag> --image <image>:<tag>
+
+# Show registry usage/quota
+az acr show-usage --name <acr_name> -o table
+
+# Enable geo-replication
+az acr replication create --registry <acr_name> --location <location>
+
+# List replications
+az acr replication list --registry <acr_name> -o table
+
+# Check registry health
+az acr check-health --name <acr_name>
+
+# Delete container registry
+az acr delete --name <acr_name> --yes
+
+$ acr_name: az acr list --query "[].name" -o tsv 2>/dev/null --- --header "Registry"
+$ acr_sku: echo -e "Basic\nStandard\nPremium" --- --header "SKU"
+$ repository: az acr repository list --name ${acr_name} -o tsv 2>/dev/null --- --header "Repository"
+
+% az, container-apps, aca
+
+# Create a container app environment
+az containerapp env create --name <env_name> --resource-group <rg_name> --location <location>
+
+# List container app environments
+az containerapp env list -o table
+
+# Show environment details
+az containerapp env show --name <env_name> --resource-group <rg_name>
+
+# Create a container app
+az containerapp create --name <app_name> --resource-group <rg_name> --environment <env_name> --image <image> --target-port <port> --ingress external
+
+# Create container app with min/max replicas
+az containerapp create --name <app_name> --resource-group <rg_name> --environment <env_name> --image <image> --target-port <port> --ingress external --min-replicas <min> --max-replicas <max>
+
+# Create container app with env vars
+az containerapp create --name <app_name> --resource-group <rg_name> --environment <env_name> --image <image> --target-port <port> --ingress external --env-vars <key>=<value>
+
+# Create container app with secrets
+az containerapp create --name <app_name> --resource-group <rg_name> --environment <env_name> --image <image> --target-port <port> --secrets <secret_name>=<secret_value> --env-vars <key>=secretref:<secret_name>
+
+# Create container app from ACR
+az containerapp create --name <app_name> --resource-group <rg_name> --environment <env_name> --image <acr_name>.azurecr.io/<image>:<tag> --registry-server <acr_name>.azurecr.io --target-port <port> --ingress external
+
+# List all container apps
+az containerapp list -o table
+
+# List container apps in a resource group
+az containerapp list --resource-group <rg_name> -o table
+
+# Show container app details
+az containerapp show --name <app_name> --resource-group <rg_name>
+
+# Show container app URL/FQDN
+az containerapp show --name <app_name> --resource-group <rg_name> --query "properties.configuration.ingress.fqdn" -o tsv
+
+# Show container app provisioning state
+az containerapp show --name <app_name> --resource-group <rg_name> --query "properties.provisioningState" -o tsv
+
+# Update container app image
+az containerapp update --name <app_name> --resource-group <rg_name> --image <image>:<tag>
+
+# Update container app CPU and memory
+az containerapp update --name <app_name> --resource-group <rg_name> --cpu <cpu_cores> --memory <memory_gb>Gi
+
+# Update container app min/max replicas
+az containerapp update --name <app_name> --resource-group <rg_name> --min-replicas <min> --max-replicas <max>
+
+# Set environment variables on container app
+az containerapp update --name <app_name> --resource-group <rg_name> --set-env-vars <key>=<value>
+
+# Remove environment variable from container app
+az containerapp update --name <app_name> --resource-group <rg_name> --remove-env-vars <key>
+
+# Replace all env vars on container app
+az containerapp update --name <app_name> --resource-group <rg_name> --replace-env-vars <key1>=<value1> <key2>=<value2>
+
+# Add secrets to container app
+az containerapp secret set --name <app_name> --resource-group <rg_name> --secrets <secret_name>=<secret_value>
+
+# List secrets
+az containerapp secret list --name <app_name> --resource-group <rg_name> -o table
+
+# Remove a secret
+az containerapp secret remove --name <app_name> --resource-group <rg_name> --secret-names <secret_name>
+
+# Show container app logs (system)
+az containerapp logs show --name <app_name> --resource-group <rg_name> --type system
+
+# Show container app logs (console/stdout)
+az containerapp logs show --name <app_name> --resource-group <rg_name> --type console
+
+# Follow/stream container app logs
+az containerapp logs show --name <app_name> --resource-group <rg_name> --type console --follow
+
+# Show container app revisions
+az containerapp revision list --name <app_name> --resource-group <rg_name> -o table
+
+# Show active revision details
+az containerapp revision show --name <app_name> --resource-group <rg_name> --revision <revision_name>
+
+# Activate a specific revision
+az containerapp revision activate --name <app_name> --resource-group <rg_name> --revision <revision_name>
+
+# Deactivate a revision
+az containerapp revision deactivate --name <app_name> --resource-group <rg_name> --revision <revision_name>
+
+# Restart a revision
+az containerapp revision restart --name <app_name> --resource-group <rg_name> --revision <revision_name>
+
+# Set revision mode (single or multiple)
+az containerapp ingress update --name <app_name> --resource-group <rg_name> --revision-mode <revision_mode>
+
+# Set traffic split between revisions
+az containerapp ingress traffic set --name <app_name> --resource-group <rg_name> --revision-weight <revision_name>=<weight>
+
+# Enable/disable ingress
+az containerapp ingress enable --name <app_name> --resource-group <rg_name> --target-port <port> --type external
+az containerapp ingress disable --name <app_name> --resource-group <rg_name>
+
+# Show ingress configuration
+az containerapp ingress show --name <app_name> --resource-group <rg_name>
+
+# Add custom domain
+az containerapp hostname add --name <app_name> --resource-group <rg_name> --hostname <custom_domain>
+
+# List custom domains
+az containerapp hostname list --name <app_name> --resource-group <rg_name> -o table
+
+# Create container app with scale rule (HTTP)
+az containerapp update --name <app_name> --resource-group <rg_name> --scale-rule-name http-rule --scale-rule-type http --scale-rule-http-concurrency <concurrency>
+
+# Enable managed identity
+az containerapp identity assign --name <app_name> --resource-group <rg_name> --system-assigned
+
+# Show identity
+az containerapp identity show --name <app_name> --resource-group <rg_name>
+
+# Connect to container app console
+az containerapp exec --name <app_name> --resource-group <rg_name> --command "/bin/sh"
+
+# Browse container app in browser
+az containerapp browse --name <app_name> --resource-group <rg_name>
+
+# Delete container app
+az containerapp delete --name <app_name> --resource-group <rg_name> --yes
+
+# Delete container app environment
+az containerapp env delete --name <env_name> --resource-group <rg_name> --yes
+
+$ app_name: az containerapp list --resource-group ${rg_name} --query "[].name" -o tsv 2>/dev/null --- --header "Container App"
+$ env_name: az containerapp env list --query "[].name" -o tsv 2>/dev/null --- --header "Environment"
+$ revision_mode: echo -e "single\nmultiple" --- --header "Revision Mode"
+
+% az, app-service, webapp
+
+# Create an App Service plan
+az appservice plan create --name <plan_name> --resource-group <rg_name> --sku <webapp_sku> --is-linux
+
+# List App Service plans
+az appservice plan list -o table
+
+# Show App Service plan details
+az appservice plan show --name <plan_name> --resource-group <rg_name>
+
+# Scale App Service plan (change SKU)
+az appservice plan update --name <plan_name> --resource-group <rg_name> --sku <webapp_sku>
+
+# Create a web app
+az webapp create --name <webapp_name> --resource-group <rg_name> --plan <plan_name> --runtime "<runtime>"
+
+# Create web app from container image
+az webapp create --name <webapp_name> --resource-group <rg_name> --plan <plan_name> --container-image-name <image>
+
+# Create web app from ACR
+az webapp create --name <webapp_name> --resource-group <rg_name> --plan <plan_name> --container-image-name <acr_name>.azurecr.io/<image>:<tag>
+
+# List web apps
+az webapp list -o table
+
+# List web apps in resource group
+az webapp list --resource-group <rg_name> -o table
+
+# Show web app details
+az webapp show --name <webapp_name> --resource-group <rg_name>
+
+# Show web app URL
+az webapp show --name <webapp_name> --resource-group <rg_name> --query "defaultHostName" -o tsv
+
+# Show web app state (running/stopped)
+az webapp show --name <webapp_name> --resource-group <rg_name> --query "state" -o tsv
+
+# Start web app
+az webapp start --name <webapp_name> --resource-group <rg_name>
+
+# Stop web app
+az webapp stop --name <webapp_name> --resource-group <rg_name>
+
+# Restart web app
+az webapp restart --name <webapp_name> --resource-group <rg_name>
+
+# Browse web app in browser
+az webapp browse --name <webapp_name> --resource-group <rg_name>
+
+# Show app settings (environment variables)
+az webapp config appsettings list --name <webapp_name> --resource-group <rg_name> -o table
+
+# Set app settings (environment variables)
+az webapp config appsettings set --name <webapp_name> --resource-group <rg_name> --settings <key>=<value>
+
+# Set multiple app settings
+az webapp config appsettings set --name <webapp_name> --resource-group <rg_name> --settings <key1>=<value1> <key2>=<value2>
+
+# Delete an app setting
+az webapp config appsettings delete --name <webapp_name> --resource-group <rg_name> --setting-names <key>
+
+# Set connection string
+az webapp config connection-string set --name <webapp_name> --resource-group <rg_name> --settings <conn_name>="<conn_string>" --connection-string-type <conn_type>
+
+# List connection strings
+az webapp config connection-string list --name <webapp_name> --resource-group <rg_name> -o table
+
+# Show runtime configuration
+az webapp config show --name <webapp_name> --resource-group <rg_name>
+
+# Set always-on
+az webapp config set --name <webapp_name> --resource-group <rg_name> --always-on true
+
+# Set startup command
+az webapp config set --name <webapp_name> --resource-group <rg_name> --startup-file "<command>"
+
+# Set min TLS version
+az webapp config set --name <webapp_name> --resource-group <rg_name> --min-tls-version 1.2
+
+# Configure container settings
+az webapp config container set --name <webapp_name> --resource-group <rg_name> --container-image-name <image>:<tag>
+
+# Enable continuous deployment for containers
+az webapp deployment container config --name <webapp_name> --resource-group <rg_name> --enable-cd true
+
+# Show container settings
+az webapp config container show --name <webapp_name> --resource-group <rg_name>
+
+# View web app logs (live tail)
+az webapp log tail --name <webapp_name> --resource-group <rg_name>
+
+# Enable application logging
+az webapp log config --name <webapp_name> --resource-group <rg_name> --application-logging filesystem --level information
+
+# Enable Docker container logging
+az webapp log config --name <webapp_name> --resource-group <rg_name> --docker-container-logging filesystem
+
+# Download web app logs
+az webapp log download --name <webapp_name> --resource-group <rg_name> --log-file <output_file>.zip
+
+# Deploy from local zip
+az webapp deploy --resource-group <rg_name> --name <webapp_name> --src-path <zip_file> --type zip
+
+# Deploy from GitHub
+az webapp deployment source config --name <webapp_name> --resource-group <rg_name> --repo-url <repo_url> --branch <branch> --manual-integration
+
+# Show deployment status
+az webapp deployment list-publishing-profiles --name <webapp_name> --resource-group <rg_name>
+
+# List deployment slots
+az webapp deployment slot list --name <webapp_name> --resource-group <rg_name> -o table
+
+# Create deployment slot
+az webapp deployment slot create --name <webapp_name> --resource-group <rg_name> --slot <slot_name>
+
+# Swap deployment slots
+az webapp deployment slot swap --name <webapp_name> --resource-group <rg_name> --slot <slot_name> --target-slot production
+
+# SSH into web app
+az webapp ssh --name <webapp_name> --resource-group <rg_name>
+
+# Create snapshot (backup)
+az webapp config snapshot list --name <webapp_name> --resource-group <rg_name>
+
+# Scale out (number of instances)
+az appservice plan update --name <plan_name> --resource-group <rg_name> --number-of-workers <count>
+
+# Enable managed identity
+az webapp identity assign --name <webapp_name> --resource-group <rg_name>
+
+# Show managed identity
+az webapp identity show --name <webapp_name> --resource-group <rg_name>
+
+# Delete web app
+az webapp delete --name <webapp_name> --resource-group <rg_name>
+
+# Delete App Service plan
+az appservice plan delete --name <plan_name> --resource-group <rg_name> --yes
+
+$ webapp_name: az webapp list --resource-group ${rg_name} --query "[].name" -o tsv 2>/dev/null --- --header "Web App"
+$ plan_name: az appservice plan list --query "[].name" -o tsv 2>/dev/null --- --header "Plan"
+$ webapp_sku: echo -e "F1\nB1\nB2\nB3\nS1\nS2\nS3\nP1v2\nP2v2\nP3v2\nP1v3\nP2v3\nP3v3" --- --header "SKU"
+$ conn_type: echo -e "SQLServer\nSQLAzure\nMySQL\nPostgreSQL\nCustom\nRedisCache" --- --header "Connection Type"
+
+% az, functions
+
+# Create a function app
+az functionapp create --name <func_name> --resource-group <rg_name> --storage-account <storage_account> --consumption-plan-location <location> --runtime <func_runtime> --functions-version 4
+
+# Create function app with dedicated plan
+az functionapp create --name <func_name> --resource-group <rg_name> --storage-account <storage_account> --plan <plan_name> --runtime <func_runtime> --functions-version 4
+
+# Create function app from container
+az functionapp create --name <func_name> --resource-group <rg_name> --storage-account <storage_account> --plan <plan_name> --container-image-name <image>
+
+# List function apps
+az functionapp list -o table
+
+# List function apps in resource group
+az functionapp list --resource-group <rg_name> -o table
+
+# Show function app details
+az functionapp show --name <func_name> --resource-group <rg_name>
+
+# Show function app URL
+az functionapp show --name <func_name> --resource-group <rg_name> --query "defaultHostName" -o tsv
+
+# List functions in a function app
+az functionapp function list --name <func_name> --resource-group <rg_name> -o table
+
+# Show a specific function
+az functionapp function show --name <func_name> --resource-group <rg_name> --function-name <function_name>
+
+# Show function keys
+az functionapp function keys list --name <func_name> --resource-group <rg_name> --function-name <function_name>
+
+# Show function app host keys
+az functionapp keys list --name <func_name> --resource-group <rg_name>
+
+# Start function app
+az functionapp start --name <func_name> --resource-group <rg_name>
+
+# Stop function app
+az functionapp stop --name <func_name> --resource-group <rg_name>
+
+# Restart function app
+az functionapp restart --name <func_name> --resource-group <rg_name>
+
+# Show function app settings
+az functionapp config appsettings list --name <func_name> --resource-group <rg_name> -o table
+
+# Set function app settings
+az functionapp config appsettings set --name <func_name> --resource-group <rg_name> --settings <key>=<value>
+
+# Delete function app setting
+az functionapp config appsettings delete --name <func_name> --resource-group <rg_name> --setting-names <key>
+
+# Show function app runtime config
+az functionapp config show --name <func_name> --resource-group <rg_name>
+
+# Deploy function app from zip
+az functionapp deployment source config-zip --name <func_name> --resource-group <rg_name> --src <zip_file>
+
+# View function app logs (live)
+az functionapp log tail --name <func_name> --resource-group <rg_name>
+
+# Enable Application Insights
+az functionapp config appsettings set --name <func_name> --resource-group <rg_name> --settings APPINSIGHTS_INSTRUMENTATIONKEY=<key>
+
+# Enable managed identity
+az functionapp identity assign --name <func_name> --resource-group <rg_name>
+
+# Delete function app
+az functionapp delete --name <func_name> --resource-group <rg_name>
+
+$ func_name: az functionapp list --resource-group ${rg_name} --query "[].name" -o tsv 2>/dev/null --- --header "Function App"
+$ func_runtime: echo -e "dotnet\nnode\npython\njava\npowershell\ncustom" --- --header "Runtime"
+
+% az, storage, accounts
+
+# Create a storage account
+az storage account create --name <storage_name> --resource-group <rg_name> --location <location> --sku <storage_sku> --kind StorageV2
+
+# List storage accounts
+az storage account list -o table
+
+# Show storage account details
+az storage account show --name <storage_name> --resource-group <rg_name>
+
+# Show storage account keys
+az storage account keys list --account-name <storage_name> --resource-group <rg_name> -o table
+
+# Regenerate storage account key
+az storage account keys renew --account-name <storage_name> --resource-group <rg_name> --key key1
+
+# Show connection string
+az storage account show-connection-string --name <storage_name> --resource-group <rg_name> -o tsv
+
+# Update storage account (change SKU)
+az storage account update --name <storage_name> --resource-group <rg_name> --sku <storage_sku>
+
+# Enable static website hosting
+az storage blob service-properties update --account-name <storage_name> --static-website --index-document index.html --404-document 404.html
+
+# Delete storage account
+az storage account delete --name <storage_name> --resource-group <rg_name> --yes
+
+$ storage_name: az storage account list --query "[].name" -o tsv 2>/dev/null --- --header "Storage Account"
+$ storage_sku: echo -e "Standard_LRS\nStandard_GRS\nStandard_RAGRS\nStandard_ZRS\nPremium_LRS\nPremium_ZRS" --- --header "SKU"
+
+% az, storage, blobs
+
+# Create a blob container
+az storage container create --name <blob_container> --account-name <storage_name>
+
+# List blob containers
+az storage container list --account-name <storage_name> -o table
+
+# Upload a file to blob storage
+az storage blob upload --account-name <storage_name> --container-name <blob_container> --file <local_file> --name <blob_name>
+
+# Upload a directory to blob storage
+az storage blob upload-batch --account-name <storage_name> --destination <blob_container> --source <local_dir>
+
+# Download a blob
+az storage blob download --account-name <storage_name> --container-name <blob_container> --name <blob_name> --file <local_file>
+
+# Download all blobs from container
+az storage blob download-batch --account-name <storage_name> --source <blob_container> --destination <local_dir>
+
+# List blobs in container
+az storage blob list --account-name <storage_name> --container-name <blob_container> -o table
+
+# Show blob properties
+az storage blob show --account-name <storage_name> --container-name <blob_container> --name <blob_name>
+
+# Delete a blob
+az storage blob delete --account-name <storage_name> --container-name <blob_container> --name <blob_name>
+
+# Delete a blob container
+az storage container delete --name <blob_container> --account-name <storage_name>
+
+# Generate SAS token for a blob
+az storage blob generate-sas --account-name <storage_name> --container-name <blob_container> --name <blob_name> --permissions r --expiry <expiry_date>
+
+# Generate SAS token for a container
+az storage container generate-sas --account-name <storage_name> --name <blob_container> --permissions rwdl --expiry <expiry_date>
+
+# Copy blob between containers
+az storage blob copy start --account-name <storage_name> --destination-container <dest_container> --destination-blob <blob_name> --source-uri <source_uri>
+
+# Set blob access tier
+az storage blob set-tier --account-name <storage_name> --container-name <blob_container> --name <blob_name> --tier <blob_tier>
+
+$ blob_tier: echo -e "Hot\nCool\nCold\nArchive" --- --header "Access Tier"
+
+% az, kubernetes, aks
+
+# Create an AKS cluster
+az aks create --resource-group <rg_name> --name <aks_name> --node-count <count> --generate-ssh-keys
+
+# Create AKS with specific VM size
+az aks create --resource-group <rg_name> --name <aks_name> --node-count <count> --node-vm-size <vm_size> --generate-ssh-keys
+
+# Create AKS with ACR integration
+az aks create --resource-group <rg_name> --name <aks_name> --node-count <count> --attach-acr <acr_name> --generate-ssh-keys
+
+# List AKS clusters
+az aks list -o table
+
+# Show AKS cluster details
+az aks show --resource-group <rg_name> --name <aks_name>
+
+# Get AKS credentials (configure kubectl)
+az aks get-credentials --resource-group <rg_name> --name <aks_name>
+
+# Get AKS credentials (overwrite existing)
+az aks get-credentials --resource-group <rg_name> --name <aks_name> --overwrite-existing
+
+# Scale AKS cluster node count
+az aks scale --resource-group <rg_name> --name <aks_name> --node-count <count>
+
+# Upgrade AKS cluster
+az aks upgrade --resource-group <rg_name> --name <aks_name> --kubernetes-version <k8s_version>
+
+# Show available AKS versions
+az aks get-versions --location <location> -o table
+
+# Show AKS upgrade available versions
+az aks get-upgrades --resource-group <rg_name> --name <aks_name> -o table
+
+# Add a node pool
+az aks nodepool add --resource-group <rg_name> --cluster-name <aks_name> --name <pool_name> --node-count <count> --node-vm-size <vm_size>
+
+# List node pools
+az aks nodepool list --resource-group <rg_name> --cluster-name <aks_name> -o table
+
+# Scale a node pool
+az aks nodepool scale --resource-group <rg_name> --cluster-name <aks_name> --name <pool_name> --node-count <count>
+
+# Delete a node pool
+az aks nodepool delete --resource-group <rg_name> --cluster-name <aks_name> --name <pool_name>
+
+# Start a stopped AKS cluster
+az aks start --resource-group <rg_name> --name <aks_name>
+
+# Stop AKS cluster (deallocate)
+az aks stop --resource-group <rg_name> --name <aks_name>
+
+# Attach ACR to existing AKS
+az aks update --resource-group <rg_name> --name <aks_name> --attach-acr <acr_name>
+
+# Enable monitoring addon
+az aks enable-addons --resource-group <rg_name> --name <aks_name> --addons monitoring
+
+# Show AKS dashboard (browse)
+az aks browse --resource-group <rg_name> --name <aks_name>
+
+# Run kubectl command via az
+az aks command invoke --resource-group <rg_name> --name <aks_name> --command "kubectl get pods -A"
+
+# Delete AKS cluster
+az aks delete --resource-group <rg_name> --name <aks_name> --yes --no-wait
+
+$ aks_name: az aks list --query "[].name" -o tsv 2>/dev/null --- --header "AKS Cluster"
+
+% az, database, sql
+
+# Create a SQL server
+az sql server create --name <sql_server> --resource-group <rg_name> --location <location> --admin-user <admin_user> --admin-password <admin_pass>
+
+# List SQL servers
+az sql server list -o table
+
+# Create a SQL database
+az sql db create --resource-group <rg_name> --server <sql_server> --name <db_name> --service-objective <sql_sku>
+
+# List databases on a server
+az sql db list --resource-group <rg_name> --server <sql_server> -o table
+
+# Show database details
+az sql db show --resource-group <rg_name> --server <sql_server> --name <db_name>
+
+# Show connection strings
+az sql db show-connection-string --server <sql_server> --name <db_name> --client <sql_client>
+
+# Scale database (change tier)
+az sql db update --resource-group <rg_name> --server <sql_server> --name <db_name> --service-objective <sql_sku>
+
+# Add firewall rule (allow IP)
+az sql server firewall-rule create --resource-group <rg_name> --server <sql_server> --name <rule_name> --start-ip-address <ip> --end-ip-address <ip>
+
+# Allow all Azure services
+az sql server firewall-rule create --resource-group <rg_name> --server <sql_server> --name AllowAzure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
+
+# List firewall rules
+az sql server firewall-rule list --resource-group <rg_name> --server <sql_server> -o table
+
+# Delete firewall rule
+az sql server firewall-rule delete --resource-group <rg_name> --server <sql_server> --name <rule_name>
+
+# Delete database
+az sql db delete --resource-group <rg_name> --server <sql_server> --name <db_name> --yes
+
+# Delete SQL server
+az sql server delete --resource-group <rg_name> --name <sql_server> --yes
+
+$ sql_sku: echo -e "Basic\nS0\nS1\nS2\nS3\nP1\nP2\nP4\nGP_Gen5_2\nGP_Gen5_4\nBC_Gen5_2" --- --header "Service Objective"
+$ sql_client: echo -e "ado.net\njdbc\nodbc\nphp\nphp_pdo\nsqlcmd" --- --header "Client"
+
+% az, database, postgres
+
+# Create a PostgreSQL flexible server
+az postgres flexible-server create --resource-group <rg_name> --name <pg_server> --location <location> --admin-user <admin_user> --admin-password <admin_pass> --sku-name <pg_sku> --tier <pg_tier>
+
+# List PostgreSQL servers
+az postgres flexible-server list -o table
+
+# Show PostgreSQL server details
+az postgres flexible-server show --resource-group <rg_name> --name <pg_server>
+
+# Create a database
+az postgres flexible-server db create --resource-group <rg_name> --server-name <pg_server> --database-name <db_name>
+
+# List databases
+az postgres flexible-server db list --resource-group <rg_name> --server-name <pg_server> -o table
+
+# Show connection string
+az postgres flexible-server show-connection-string --server-name <pg_server>
+
+# Add firewall rule
+az postgres flexible-server firewall-rule create --resource-group <rg_name> --name <pg_server> --rule-name <rule_name> --start-ip-address <ip> --end-ip-address <ip>
+
+# List firewall rules
+az postgres flexible-server firewall-rule list --resource-group <rg_name> --name <pg_server> -o table
+
+# Update server configuration parameter
+az postgres flexible-server parameter set --resource-group <rg_name> --server-name <pg_server> --name <param_name> --value <param_value>
+
+# List server parameters
+az postgres flexible-server parameter list --resource-group <rg_name> --server-name <pg_server> -o table
+
+# Start server
+az postgres flexible-server start --resource-group <rg_name> --name <pg_server>
+
+# Stop server
+az postgres flexible-server stop --resource-group <rg_name> --name <pg_server>
+
+# Restart server
+az postgres flexible-server restart --resource-group <rg_name> --name <pg_server>
+
+# Delete PostgreSQL server
+az postgres flexible-server delete --resource-group <rg_name> --name <pg_server> --yes
+
+$ pg_tier: echo -e "Burstable\nGeneralPurpose\nMemoryOptimized" --- --header "Tier"
+$ pg_sku: echo -e "Standard_B1ms\nStandard_B2s\nStandard_D2s_v3\nStandard_D4s_v3\nStandard_E2s_v3" --- --header "SKU"
+
+% az, keyvault, secrets
+
+# Create a Key Vault
+az keyvault create --name <vault_name> --resource-group <rg_name> --location <location>
+
+# List Key Vaults
+az keyvault list -o table
+
+# Show Key Vault details
+az keyvault show --name <vault_name>
+
+# Set a secret
+az keyvault secret set --vault-name <vault_name> --name <secret_name> --value "<secret_value>"
+
+# Get a secret value
+az keyvault secret show --vault-name <vault_name> --name <secret_name> --query "value" -o tsv
+
+# List all secrets
+az keyvault secret list --vault-name <vault_name> -o table
+
+# Delete a secret
+az keyvault secret delete --vault-name <vault_name> --name <secret_name>
+
+# Purge a deleted secret (permanent)
+az keyvault secret purge --vault-name <vault_name> --name <secret_name>
+
+# Recover a deleted secret
+az keyvault secret recover --vault-name <vault_name> --name <secret_name>
+
+# List deleted secrets
+az keyvault secret list-deleted --vault-name <vault_name> -o table
+
+# Set access policy for a user/service principal
+az keyvault set-policy --name <vault_name> --object-id <object_id> --secret-permissions get list set delete
+
+# Delete Key Vault
+az keyvault delete --name <vault_name> --resource-group <rg_name>
+
+$ vault_name: az keyvault list --query "[].name" -o tsv 2>/dev/null --- --header "Key Vault"
+
+% az, monitor, logs, insights
+
+# List available metrics for a resource
+az monitor metrics list-definitions --resource <resource_id> -o table
+
+# Get metrics for a resource
+az monitor metrics list --resource <resource_id> --metric "<metric_name>" --interval PT1H
+
+# Create a Log Analytics workspace
+az monitor log-analytics workspace create --resource-group <rg_name> --workspace-name <workspace_name>
+
+# List Log Analytics workspaces
+az monitor log-analytics workspace list -o table
+
+# Query logs (KQL)
+az monitor log-analytics query --workspace <workspace_id> --analytics-query "<kql_query>"
+
+# List activity log events
+az monitor activity-log list --resource-group <rg_name> -o table
+
+# List activity log for last N days
+az monitor activity-log list --offset <days>d -o table
+
+# Create an alert rule
+az monitor metrics alert create --name <alert_name> --resource-group <rg_name> --scopes <resource_id> --condition "avg <metric_name> > <threshold>" --action <action_group_id>
+
+# List alert rules
+az monitor metrics alert list --resource-group <rg_name> -o table
+
+# Show Application Insights component
+az monitor app-insights component show --app <app_insights_name> --resource-group <rg_name>
+
+# Query Application Insights
+az monitor app-insights query --app <app_insights_name> --analytics-query "<kql_query>"
+
+# Show Application Insights live metrics URL
+az monitor app-insights component show --app <app_insights_name> --resource-group <rg_name> --query "connectionString" -o tsv
+
+% az, network, vnet
+
+# Create a virtual network
+az network vnet create --resource-group <rg_name> --name <vnet_name> --address-prefix 10.0.0.0/16 --subnet-name default --subnet-prefix 10.0.0.0/24
+
+# List virtual networks
+az network vnet list -o table
+
+# Show virtual network details
+az network vnet show --resource-group <rg_name> --name <vnet_name>
+
+# Add a subnet
+az network vnet subnet create --resource-group <rg_name> --vnet-name <vnet_name> --name <subnet_name> --address-prefix <subnet_prefix>
+
+# List subnets
+az network vnet subnet list --resource-group <rg_name> --vnet-name <vnet_name> -o table
+
+# Create a public IP
+az network public-ip create --resource-group <rg_name> --name <ip_name> --sku Standard --allocation-method Static
+
+# List public IPs
+az network public-ip list --resource-group <rg_name> -o table
+
+# Create NSG (Network Security Group)
+az network nsg create --resource-group <rg_name> --name <nsg_name>
+
+# Add NSG rule (allow inbound)
+az network nsg rule create --resource-group <rg_name> --nsg-name <nsg_name> --name <rule_name> --priority <priority> --destination-port-ranges <port> --access Allow --protocol Tcp --direction Inbound
+
+# List NSG rules
+az network nsg rule list --resource-group <rg_name> --nsg-name <nsg_name> -o table
+
+# Delete virtual network
+az network vnet delete --resource-group <rg_name> --name <vnet_name>
+
+% az, identity, rbac
+
+# List role assignments for a resource group
+az role assignment list --resource-group <rg_name> -o table
+
+# List role assignments for current user
+az role assignment list --assignee "$(az ad signed-in-user show --query id -o tsv)" -o table
+
+# Assign a role to a user/principal
+az role assignment create --assignee <assignee> --role "<role_name>" --scope <scope>
+
+# Assign Contributor role on resource group
+az role assignment create --assignee <assignee> --role "Contributor" --resource-group <rg_name>
+
+# Remove a role assignment
+az role assignment delete --assignee <assignee> --role "<role_name>" --resource-group <rg_name>
+
+# List all available roles
+az role definition list -o table
+
+# Show current signed-in user
+az ad signed-in-user show
+
+# List service principals
+az ad sp list --show-mine -o table
+
+# Create a service principal
+az ad sp create-for-rbac --name <sp_name> --role Contributor --scopes /subscriptions/<subscription_id>/resourceGroups/<rg_name>
+
+# Reset service principal credentials
+az ad sp credential reset --id <app_id>
+
+% az, general, tips
+
+# Show all available resource types
+az provider list -o table
+
+# Show resource providers for a namespace
+az provider show --namespace Microsoft.ContainerRegistry
+
+# Register a resource provider
+az provider register --namespace <provider_namespace>
+
+# Show all resources in current subscription
+az resource list -o table
+
+# Show resource by ID
+az resource show --ids <resource_id>
+
+# Tag a resource
+az resource tag --ids <resource_id> --tags env=<env> project=<project>
+
+# Find resources by tag
+az resource list --tag env=<env> -o table
+
+# Export resource as JSON template
+az resource show --ids <resource_id> --query "{}" -o json
+
+# Set output format globally
+az config set core.output=<output_format>
+
+# Enable CLI auto-upgrade
+az config set auto-upgrade.enable=yes
+
+# Disable telemetry
+az config set core.collect_telemetry=no
+
+# Clear CLI cache
+az cache purge
+
+# Show CLI version and extensions
+az version
+
+# List installed extensions
+az extension list -o table
+
+# Install an extension
+az extension add --name <extension_name>
+
+# Update all extensions
+az extension update --all
+
+# Find an extension
+az extension list-available --query "[?contains(name, '<search>')].name" -o tsv
+
+# Interactive mode (autocomplete)
+az interactive
+
+$ output_format: echo -e "table\njson\nyaml\ntsv\njsonc\nnone" --- --header "Output Format"

@@ -1,0 +1,117 @@
+% lazydocker, docker, tui
+
+; ── LAUNCH ───────────────────────────────────────────────────
+
+# Open lazydocker
+lazydocker
+
+# Open lazydocker with specific docker host
+lazydocker --docker-host <host>
+
+; ── NAVIGATION (inside lazydocker) ───────────────────────────
+
+# Switch between panels (Containers, Services, Images, Volumes, Networks)
+; Press: [ or ] to cycle panels
+
+# Focus containers panel
+; Press: 1
+
+# Focus images panel
+; Press: 2
+
+# Focus volumes panel
+; Press: 3
+
+# Focus networks panel
+; Press: 4
+
+# Open keybindings help
+; Press: x
+
+# Quit lazydocker
+; Press: q
+
+; ── CONTAINERS ───────────────────────────────────────────────
+
+# Start container
+; Press: u
+
+# Stop container
+; Press: s
+
+# Restart container
+; Press: r
+
+# Remove container
+; Press: d
+
+# Open shell inside container (exec)
+; Press: e
+
+# View logs
+; Press: enter
+
+# Pause / unpause container
+; Press: p
+
+# View container stats (CPU, memory)
+; Press: tab to switch sub-panels
+
+# Attach to container
+; Press: a
+
+# Rename container
+; Press: R
+
+; ── IMAGES ───────────────────────────────────────────────────
+
+# Pull image
+; Press: p
+
+# Remove image
+; Press: d
+
+# Run new container from image
+; Press: r
+
+# View image layers (dive integration)
+; Press: enter
+
+; ── VOLUMES ──────────────────────────────────────────────────
+
+# Remove volume
+; Press: d
+
+# Inspect volume
+; Press: enter
+
+; ── LOGS ─────────────────────────────────────────────────────
+
+# Scroll logs up/down
+; Press: arrow keys or j/k
+
+# Toggle log timestamps
+; Press: t
+
+# Search in logs
+; Press: /
+
+# Follow logs (tail -f)
+; Logs auto-follow by default when container selected
+
+; ── COMPOSE SERVICES ─────────────────────────────────────────
+
+# Start all services (docker compose up)
+; Press: u in services panel
+
+# Stop all services
+; Press: s in services panel
+
+# Restart service
+; Press: r on service
+
+# View service logs
+; Press: enter on service
+
+# Rebuild service
+; Press: b on service

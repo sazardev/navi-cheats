@@ -1,0 +1,691 @@
+% gh, github, cli, git
+
+; ──────────────────────────────────────────
+; AUTENTICACIÓN Y CONFIGURACIÓN
+; ──────────────────────────────────────────
+
+# Login en GitHub (browser o token)
+gh auth login
+
+# Login en GitHub Enterprise
+gh auth login --hostname <empresa.github.com>
+
+# Ver estado de autenticación actual
+gh auth status
+
+# Ver token activo (para scripts)
+gh auth token
+
+# Revocar / cerrar sesión
+gh auth logout
+
+# Refrescar token con nuevos scopes
+gh auth refresh --scopes repo,read:org,admin:repo_hook
+
+# Configurar editor por defecto de gh
+gh config set editor <nvim>
+
+# Ver toda la configuración
+gh config list
+
+# Cambiar protocolo git (https/ssh)
+gh config set git_protocol ssh
+
+# Ver configuración de un host específico
+gh config get editor
+
+; ──────────────────────────────────────────
+; REPOSITORIOS
+; ──────────────────────────────────────────
+
+# Clonar repositorio
+gh repo clone <usuario>/<repo>
+
+# Clonar repo propio por nombre
+gh repo clone <repo>
+
+# Crear nuevo repositorio (interactivo)
+gh repo create
+
+# Crear repo público desde directorio actual
+gh repo create <nombre> --public --source=. --push
+
+# Crear repo privado
+gh repo create <nombre> --private
+
+# Ver repositorio en el navegador
+gh repo view --web
+
+# Ver info del repo actual
+gh repo view
+
+# Ver info de otro repo
+gh repo view <usuario>/<repo>
+
+# Listar tus repos
+gh repo list
+
+# Listar repos de una organización
+gh repo list <org>
+
+# Listar repos con filtros
+gh repo list --limit 50 --language python
+
+# Hacer fork de un repositorio
+gh repo fork <usuario>/<repo>
+
+# Fork y clonar al mismo tiempo
+gh repo fork <usuario>/<repo> --clone
+
+# Sincronizar fork con upstream
+gh repo sync
+
+# Archivar repositorio
+gh repo archive <usuario>/<repo>
+
+# Renombrar repositorio
+gh repo rename <nuevo-nombre>
+
+# Eliminar repositorio (¡irreversible!)
+gh repo delete <usuario>/<repo> --yes
+
+# Ver topics del repo
+gh repo view --json repositoryTopics
+
+# Editar descripción / homepage / topics
+gh repo edit --description "nueva desc" --homepage "https://..." --add-topic cli
+
+; ──────────────────────────────────────────
+; PULL REQUESTS
+; ──────────────────────────────────────────
+
+# Listar PRs abiertos
+gh pr list
+
+# Listar todos los PRs (open/closed/merged)
+gh pr list --state all
+
+# Listar PRs asignados a ti
+gh pr list --assignee @me
+
+# Listar PRs que revisas tú
+gh pr list --reviewer @me
+
+# Crear PR (interactivo)
+gh pr create
+
+# Crear PR con título y body
+gh pr create --title "feat: nueva función" --body "descripción"
+
+# Crear PR como borrador
+gh pr create --draft
+
+# Crear PR hacia otra rama base
+gh pr create --base develop
+
+# Ver PR actual (rama actual)
+gh pr view
+
+# Ver PR en el navegador
+gh pr view --web
+
+# Ver PR específico por número
+gh pr view 42
+
+# Checkout de un PR localmente
+gh pr checkout 42
+
+# Revisar y aprobar un PR
+gh pr review 42 --approve
+
+# Solicitar cambios en un PR
+gh pr review 42 --request-changes --body "Corregir X"
+
+# Comentar en un PR
+gh pr review 42 --comment --body "LGTM salvo..."
+
+# Hacer merge de un PR (merge commit)
+gh pr merge 42
+
+# Merge squash
+gh pr merge 42 --squash
+
+# Merge rebase
+gh pr merge 42 --rebase
+
+# Merge automático cuando pasen los checks
+gh pr merge 42 --auto --squash
+
+# Cerrar PR sin merge
+gh pr close 42
+
+# Reabrir PR cerrado
+gh pr reopen 42
+
+# Marcar PR como listo (salir de borrador)
+gh pr ready 42
+
+# Ver checks / CI status de un PR
+gh pr checks 42
+
+# Esperar a que pasen los checks de un PR
+gh pr checks 42 --watch
+
+# Ver diff de un PR
+gh pr diff 42
+
+# Listar comentarios de un PR
+gh pr view 42 --comments
+
+; ──────────────────────────────────────────
+; ISSUES
+; ──────────────────────────────────────────
+
+# Listar issues abiertos
+gh issue list
+
+# Listar todos los issues
+gh issue list --state all
+
+# Listar issues asignados a ti
+gh issue list --assignee @me
+
+# Crear issue (interactivo)
+gh issue create
+
+# Crear issue con título y body
+gh issue create --title "Bug: X falla" --body "Pasos para reproducir..."
+
+# Crear issue con labels y asignado
+gh issue create --title "Bug" --label "bug,high-priority" --assignee @me
+
+# Ver issue
+gh issue view 15
+
+# Ver issue en navegador
+gh issue view 15 --web
+
+# Cerrar issue
+gh issue close 15
+
+# Cerrar con comentario
+gh issue close 15 --comment "Resuelto en PR #42"
+
+# Reabrir issue
+gh issue reopen 15
+
+# Comentar en un issue
+gh issue comment 15 --body "Investigando..."
+
+# Editar issue (título, body, labels, etc.)
+gh issue edit 15 --title "Nuevo título" --add-label "wontfix"
+
+# Transferir issue a otro repo
+gh issue transfer 15 <usuario>/<otro-repo>
+
+# Asignarse un issue
+gh issue edit 15 --add-assignee @me
+
+# Anclar/desanclar issue
+gh issue pin 15
+gh issue unpin 15
+
+; ──────────────────────────────────────────
+; GITHUB ACTIONS — WORKFLOWS
+; ──────────────────────────────────────────
+
+# Listar workflows del repo
+gh workflow list
+
+# Ver detalles de un workflow
+gh workflow view <nombre-o-id>
+
+# Ejecutar workflow manualmente
+gh workflow run <workflow.yml>
+
+# Ejecutar workflow en rama específica
+gh workflow run <workflow.yml> --ref develop
+
+# Ejecutar workflow con inputs
+gh workflow run <workflow.yml> -f environment=prod -f version=1.2
+
+# Habilitar / deshabilitar workflow
+gh workflow enable <nombre>
+gh workflow disable <nombre>
+
+; ──────────────────────────────────────────
+; GITHUB ACTIONS — RUNS
+; ──────────────────────────────────────────
+
+# Listar últimas ejecuciones
+gh run list
+
+# Listar runs de un workflow específico
+gh run list --workflow <workflow.yml>
+
+# Ver detalles de un run
+gh run view <run-id>
+
+# Ver run en navegador
+gh run view <run-id> --web
+
+# Ver logs de un run
+gh run view <run-id> --log
+
+# Ver solo logs de fallos
+gh run view <run-id> --log-failed
+
+# Monitorear run en tiempo real
+gh run watch <run-id>
+
+# Cancelar un run en progreso
+gh run cancel <run-id>
+
+# Re-ejecutar un run fallido
+gh run rerun <run-id>
+
+# Re-ejecutar solo los jobs fallidos
+gh run rerun <run-id> --failed
+
+# Descargar artefactos de un run
+gh run download <run-id>
+
+# Descargar artefacto específico
+gh run download <run-id> --name <artefacto>
+
+; ──────────────────────────────────────────
+; CACHÉ DE ACTIONS
+; ──────────────────────────────────────────
+
+# Listar cachés de Actions
+gh cache list
+
+# Ver tamaño total de caché
+gh cache list --sort size
+
+# Eliminar caché específico por ID
+gh cache delete <cache-id>
+
+# Eliminar todos los cachés del repo
+gh cache delete --all
+
+; ──────────────────────────────────────────
+; RELEASES
+; ──────────────────────────────────────────
+
+# Listar releases
+gh release list
+
+# Ver release más reciente
+gh release view
+
+# Ver release específico
+gh release view v1.2.0
+
+# Crear release interactivo
+gh release create
+
+# Crear release con tag y notas automáticas
+gh release create v1.3.0 --generate-notes
+
+# Crear release con título y notas
+gh release create v1.3.0 --title "v1.3.0 Stable" --notes "Cambios: ..."
+
+# Crear release con archivos adjuntos
+gh release create v1.3.0 ./dist/app.tar.gz ./dist/app.zip
+
+# Crear pre-release (beta/rc)
+gh release create v1.3.0-beta --prerelease
+
+# Crear release borrador
+gh release create v1.3.0 --draft
+
+# Editar release existente
+gh release edit v1.2.0 --title "Nuevo título"
+
+# Subir archivos a release existente
+gh release upload v1.2.0 ./nuevo-archivo.tar.gz
+
+# Descargar assets de un release
+gh release download v1.2.0
+
+# Descargar asset específico
+gh release download v1.2.0 --pattern "*.tar.gz"
+
+# Eliminar release
+gh release delete v1.2.0
+
+; ──────────────────────────────────────────
+; GISTS
+; ──────────────────────────────────────────
+
+# Crear gist público desde archivo
+gh gist create archivo.py
+
+# Crear gist privado con descripción
+gh gist create archivo.sh --private --desc "Script útil"
+
+# Crear gist desde stdin
+echo "contenido" | gh gist create -
+
+# Listar tus gists
+gh gist list
+
+# Ver gist
+gh gist view <gist-id>
+
+# Editar gist en editor
+gh gist edit <gist-id>
+
+# Clonar gist como repo
+gh gist clone <gist-id>
+
+# Eliminar gist
+gh gist delete <gist-id>
+
+; ──────────────────────────────────────────
+; BÚSQUEDA
+; ──────────────────────────────────────────
+
+# Buscar repositorios
+gh search repos "machine learning" --language python --stars ">1000"
+
+# Buscar repos por topic
+gh search repos --topic "neovim,lua" --limit 20
+
+# Buscar issues en todo GitHub
+gh search issues "memory leak" --repo cli/cli
+
+# Buscar PRs
+gh search prs "fix crash" --state open --language go
+
+# Buscar código (requiere token con scope)
+gh search code "función secreta" --repo <usuario>/<repo>
+
+# Buscar commits
+gh search commits "fix: sql injection" --repo <usuario>/<repo>
+
+; ──────────────────────────────────────────
+; AUDITORÍA Y SEGURIDAD
+; ──────────────────────────────────────────
+
+# Ver reglas de protección de ramas
+gh ruleset list
+
+# Ver detalles de un ruleset
+gh ruleset view <ruleset-id>
+
+# Ver rulesets desde la web
+gh ruleset view --web
+
+# Listar secretos del repositorio
+gh secret list
+
+# Agregar secreto al repositorio
+gh secret set <NOMBRE_SECRETO>
+
+# Agregar secreto desde variable de entorno
+gh secret set API_KEY --body "$API_KEY"
+
+# Agregar secreto desde archivo
+gh secret set CERT --body "$(cat cert.pem)"
+
+# Eliminar secreto
+gh secret delete <NOMBRE_SECRETO>
+
+# Listar secretos de entorno específico
+gh secret list --env production
+
+# Listar variables (no secretas) del repo
+gh variable list
+
+# Crear variable
+gh variable set APP_ENV --body "production"
+
+# Eliminar variable
+gh variable delete APP_ENV
+
+# Ver attestations de un artefacto (supply chain)
+gh attestation verify <archivo> --repo <usuario>/<repo>
+
+# Descargar attestation de un artefacto
+gh attestation download <archivo> --repo <usuario>/<repo>
+
+# Ver logs de auditoría de la org (requiere permisos)
+gh api orgs/<org>/audit-log --paginate | jq '.[].action' | sort | uniq -c
+
+# Ver colaboradores del repo
+gh api repos/<usuario>/<repo>/collaborators | jq '.[].login'
+
+# Ver permisos de un colaborador
+gh api repos/<usuario>/<repo>/collaborators/<usuario>/permission
+
+# Listar deploy keys del repo
+gh api repos/<usuario>/<repo>/keys | jq '.[] | {id, title, read_only}'
+
+# Eliminar deploy key por ID
+gh api --method DELETE repos/<usuario>/<repo>/keys/<key-id>
+
+# Ver webhooks del repo
+gh api repos/<usuario>/<repo>/hooks | jq '.[] | {id, name, active, events: .config.url}'
+
+# Ver tokens OAuth autorizados de tu cuenta
+gh api user/authorizations | jq '.[] | {id, app: .app.name, scopes}'
+
+# Listar apps instaladas en repo
+gh api repos/<usuario>/<repo>/installation | jq .
+
+; ──────────────────────────────────────────
+; API DE GITHUB (AVANZADO)
+; ──────────────────────────────────────────
+
+# Hacer petición GET a la API
+gh api user
+
+# Ver límite de rate de la API
+gh api rate_limit
+
+# Petición con parámetros
+gh api repos/<usuario>/<repo>/issues --field state=closed
+
+# Petición POST
+gh api --method POST repos/<usuario>/<repo>/issues --field title="Bug" --field body="Detalle"
+
+# Petición PATCH (editar)
+gh api --method PATCH repos/<usuario>/<repo>/issues/1 --field state=closed
+
+# Petición DELETE
+gh api --method DELETE repos/<usuario>/<repo>/issues/comments/<id>
+
+# Paginar resultados automáticamente
+gh api repos/<usuario>/<repo>/issues --paginate | jq '.[].title'
+
+# Usar GraphQL
+gh api graphql -f query='{ viewer { login } }'
+
+# GraphQL con variables
+gh api graphql --field query=@query.graphql --field owner=<usuario>
+
+# Ver info completa de usuario
+gh api users/<usuario> | jq '{login, public_repos, followers, created_at}'
+
+; ──────────────────────────────────────────
+; ORGANIZACIONES
+; ──────────────────────────────────────────
+
+# Listar organizaciones del usuario
+gh org list
+
+# Ver miembros de una org
+gh api orgs/<org>/members | jq '.[].login'
+
+# Ver equipos de una org
+gh api orgs/<org>/teams | jq '.[].name'
+
+# Ver repositorios de un equipo
+gh api orgs/<org>/teams/<team>/repos | jq '.[].full_name'
+
+# Invitar usuario a una org
+gh api --method POST orgs/<org>/invitations --field email=<email>
+
+; ──────────────────────────────────────────
+; LLAVES GPG Y SSH
+; ──────────────────────────────────────────
+
+# Listar llaves GPG de tu cuenta
+gh gpg-key list
+
+# Agregar llave GPG
+gh gpg-key add <archivo.asc>
+
+# Eliminar llave GPG por ID
+gh gpg-key delete <key-id>
+
+# Listar llaves SSH de tu cuenta
+gh ssh-key list
+
+# Agregar llave SSH
+gh ssh-key add ~/.ssh/id_ed25519.pub --title "laptop-hyprland"
+
+# Eliminar llave SSH por ID
+gh ssh-key delete <key-id>
+
+; ──────────────────────────────────────────
+; LABELS
+; ──────────────────────────────────────────
+
+# Listar labels del repo
+gh label list
+
+# Crear label
+gh label create "security" --color "d73a4a" --description "Vulnerabilidad de seguridad"
+
+# Editar label
+gh label edit "bug" --color "0075ca" --description "Algo no funciona"
+
+# Clonar labels de otro repo
+gh label clone <usuario>/<repo-fuente>
+
+# Eliminar label
+gh label delete "wontfix"
+
+; ──────────────────────────────────────────
+; EXTENSIONS Y HERRAMIENTAS
+; ──────────────────────────────────────────
+
+# Listar extensiones instaladas
+gh extension list
+
+# Buscar extensiones
+gh extension search <término>
+
+# Instalar extensión
+gh extension install <usuario>/<repo-extension>
+
+# Actualizar extensión
+gh extension upgrade <nombre>
+
+# Actualizar todas las extensiones
+gh extension upgrade --all
+
+# Eliminar extensión
+gh extension remove <nombre>
+
+# Crear extensión propia
+gh extension create <mi-extension>
+
+; ──────────────────────────────────────────
+; ALIAS Y PRODUCTIVIDAD
+; ──────────────────────────────────────────
+
+# Listar alias configurados
+gh alias list
+
+# Crear alias simple
+gh alias set prl 'pr list --assignee @me'
+
+# Crear alias con shell (más potente)
+gh alias set mkpr --shell 'gh pr create --title "$1" --body "$2"'
+
+# Eliminar alias
+gh alias delete prl
+
+# Abrir repo actual en navegador
+gh browse
+
+# Abrir issue en navegador
+gh browse --issues
+
+# Abrir PR en navegador
+gh browse --prs
+
+# Abrir settings del repo en navegador
+gh browse --settings
+
+# Abrir archivo específico del repo en navegador
+gh browse src/main.go
+
+# Abrir archivo en línea específica
+gh browse src/main.go:42
+
+; ──────────────────────────────────────────
+; PROJECTS (GitHub Projects v2)
+; ──────────────────────────────────────────
+
+# Listar proyectos del usuario
+gh project list
+
+# Listar proyectos de una org
+gh project list --owner <org>
+
+# Ver proyecto
+gh project view <número>
+
+# Ver items de un proyecto
+gh project item-list <número> --owner <usuario>
+
+# Crear proyecto
+gh project create --title "Mi roadmap" --owner @me
+
+# Agregar issue a proyecto
+gh project item-add <número> --owner <usuario> --url <url-issue>
+
+# Editar campo de un item en proyecto
+gh project item-edit --project-id <id> --id <item-id> --field-id <field-id> --text "valor"
+
+; ──────────────────────────────────────────
+; TRUCOS Y COMBOS ÚTILES
+; ──────────────────────────────────────────
+
+# Ver todos los PRs que esperan tu revisión
+gh pr list --reviewer @me --state open
+
+# Ver PRs de tu rama actual
+gh pr status
+
+# Ver estado general: issues, PRs y revisiones
+gh status
+
+# Buscar PR por rama
+gh pr list --head <nombre-rama>
+
+# Listar issues con cierta label ordenados
+gh issue list --label "bug" --state open
+
+# Ver runs fallidos recientes
+gh run list --status failure --limit 10
+
+# Output en JSON para procesar con jq
+gh pr list --json number,title,state,author | jq '.[] | "\(.number) \(.author.login): \(.title)"'
+
+# Abrir el PR de la rama actual en el navegador
+gh pr view --web
+
+# Crear PR y abrirlo en el navegador de inmediato
+gh pr create --web
+
+# Ver diff de un PR sin checkout
+gh pr diff 42 | delta
+
+# Obtener URL de un PR
+gh pr view 42 --json url --jq '.url'

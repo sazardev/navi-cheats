@@ -1,0 +1,429 @@
+% qutebrowser, browser, navegacion
+
+; ──────────────────────────────────────────
+; NAVEGACIÓN BÁSICA
+; ──────────────────────────────────────────
+
+# Ir al inicio de la página
+gg
+
+# Ir al final de la página
+G
+
+# Bajar media página
+d
+
+# Subir media página
+u
+
+# Bajar una línea
+j
+
+# Subir una línea
+k
+
+# Scroll izquierda / derecha
+h / l
+
+# Ir hacia atrás en el historial
+H
+
+# Ir hacia adelante en el historial
+L
+
+# Recargar página
+r
+
+# Recarga forzada (sin caché)
+R
+
+# Detener carga
+Escape
+
+; ──────────────────────────────────────────
+; ABRIR URLs Y BÚSQUEDA
+; ──────────────────────────────────────────
+
+# Abrir URL o buscar en pestaña actual
+o
+
+# Abrir URL o buscar en nueva pestaña
+O
+
+# Editar URL actual (misma pestaña)
+go
+
+# Editar URL actual (nueva pestaña)
+gO
+
+# Ir a página de inicio
+gh
+
+# Buscar en la página
+/
+
+# Siguiente resultado de búsqueda
+n
+
+# Resultado anterior de búsqueda
+N
+
+# Limpiar resaltado de búsqueda
+:search
+
+; ──────────────────────────────────────────
+; HINTS (SEGUIR ENLACES)
+; ──────────────────────────────────────────
+
+# Activar hints para abrir enlace (pestaña actual)
+f
+
+# Activar hints para abrir enlace (nueva pestaña)
+F
+
+# Hint: copiar URL del enlace
+;y
+
+# Hint: descargar enlace
+;d
+
+# Hint: abrir imagen en pestaña actual
+;i
+
+# Hint: abrir imagen en nueva pestaña
+;I
+
+# Hint: inspeccionar elemento
+;e
+
+# Hint: abrir en pestaña de fondo
+;b
+
+# Hint: abrir con zoom en el elemento
+;h
+
+; ──────────────────────────────────────────
+; PESTAÑAS (TABS)
+; ──────────────────────────────────────────
+
+# Abrir nueva pestaña vacía
+:open -t about:blank
+
+# Ir a siguiente pestaña
+J
+
+# Ir a pestaña anterior
+K
+
+# Ir a pestaña por número (ej: tab 3)
+3gt
+
+# Abrir selector de pestañas
+:tab-select
+
+# Duplicar pestaña actual
+:tab-clone
+
+# Mover pestaña a la derecha
+:tab-move +
+
+# Mover pestaña a la izquierda
+:tab-move -
+
+# Mover pestaña al inicio
+:tab-move 0
+
+# Mover pestaña al final
+:tab-move
+
+# Anclar / desanclar pestaña
+:tab-pin
+
+# Cerrar pestaña actual
+d
+
+# Cerrar otras pestañas (solo esta)
+:tab-only
+
+# Deshacer cierre de pestaña
+u
+
+# Restaurar última pestaña cerrada
+:undo
+
+# Listar todas las pestañas
+:tab-select
+
+; ──────────────────────────────────────────
+; VENTANAS Y SPLITS
+; ──────────────────────────────────────────
+
+# Abrir enlace en nueva ventana
+W
+
+# Mover pestaña a nueva ventana
+:tab-detach
+
+# Unir ventana con otra (traer pestañas)
+:window-only
+
+# Cerrar ventanas excepto la actual
+:window-only
+
+# Ver todas las ventanas abiertas
+:session-save / :session-load
+
+; ──────────────────────────────────────────
+; SPLITS (via Hyprland — qutebrowser no tiene splits nativos)
+; ──────────────────────────────────────────
+
+# Abrir segunda instancia de qutebrowser (para tiling en Hyprland)
+qutebrowser --target window
+
+# Abrir URL en nueva ventana flotante
+:open -w <url>
+
+# Nota: Para splits reales, usar Hyprland con 2 ventanas de qutebrowser en modo tile
+
+; ──────────────────────────────────────────
+; DESCARGAS
+; ──────────────────────────────────────────
+
+# Descargar página actual
+:download
+
+# Abrir lista de descargas
+:download-open
+
+# Ver descargas activas
+:downloads
+
+# Cancelar descarga
+:download-cancel
+
+# Limpiar descargas completadas
+:download-clear
+
+# Descargar enlace bajo cursor con hint
+;d
+
+; ──────────────────────────────────────────
+; MARCADORES Y QUICKMARKS
+; ──────────────────────────────────────────
+
+# Añadir quickmark de página actual
+M
+
+# Abrir quickmark (en pestaña actual)
+b
+
+# Abrir quickmark (en nueva pestaña)
+B
+
+# Poner marca de posición en página (letra a-z)
+m<letra>
+
+# Saltar a marca de posición
+`<letra>
+
+# Ver todos los quickmarks
+:quickmark-list
+
+# Eliminar quickmark
+:quickmark-del <nombre>
+
+; ──────────────────────────────────────────
+; HISTORIAL
+; ──────────────────────────────────────────
+
+# Ver historial completo
+:history
+
+# Buscar en historial
+:open <término>
+
+# Limpiar historial
+:history-clear
+
+; ──────────────────────────────────────────
+; YANK / COPIAR
+; ──────────────────────────────────────────
+
+# Copiar URL actual al portapapeles
+yy
+
+# Copiar título de la página
+yt
+
+# Copiar URL y título en formato Markdown
+ym
+
+# Copiar URL de enlace seleccionado (hint)
+;y
+
+; ──────────────────────────────────────────
+; ZOOM
+; ──────────────────────────────────────────
+
+# Aumentar zoom
++
+
+# Disminuir zoom
+-
+
+# Restaurar zoom al 100%
+=
+
+# Establecer zoom específico
+:zoom 125
+
+; ──────────────────────────────────────────
+; MODOS DE QUTEBROWSER
+; ──────────────────────────────────────────
+
+# Modo normal (volver siempre aquí)
+Escape
+
+# Modo comando
+:
+
+# Modo inserción (para escribir en formularios)
+i
+
+# Modo paso (passthrough — envía todas las teclas al sitio)
+Ctrl+V
+
+# Modo caret (selección de texto con teclado)
+v
+
+# Salir del modo caret
+Escape
+
+# Seleccionar todo en modo caret
+v
+
+; ──────────────────────────────────────────
+; SEGURIDAD Y PRIVACIDAD
+; ──────────────────────────────────────────
+
+# Abrir en modo privado (nueva ventana)
+:open -p <url>
+
+# Activar/desactivar JavaScript en sitio actual
+:set -t content.javascript.enabled false
+:set -t content.javascript.enabled true
+
+# Bloquear todas las cookies
+:set content.cookies.accept never
+
+# Aceptar solo cookies de sitios visitados
+:set content.cookies.accept no-3rdparty
+
+# Aceptar todas las cookies
+:set content.cookies.accept all
+
+# Activar/desactivar WebRTC (previene fuga de IP)
+:set content.webrtc_ip_handling_policy disable-non-proxied-udp
+
+# Actualizar listas de bloqueo (adblock)
+:adblock-update
+
+# Ver certificado SSL del sitio actual
+:certificate-info
+
+# Activar modo estricto de HTTPS
+:set content.tls.certificate_errors ask
+
+# Desactivar autocompletar formularios
+:set content.autoplay false
+
+# Deshabilitar geolocalización
+:set content.geolocation false
+
+# Deshabilitar notificaciones
+:set content.notifications.enabled false
+
+# Ver/gestionar permisos del sitio
+:set -t content.notifications.enabled false
+
+# Limpiar datos de navegación
+:clear-keychain
+
+# Purgar caché
+:debug-clear-ssl-errors
+
+; ──────────────────────────────────────────
+; CONFIGURACIÓN
+; ──────────────────────────────────────────
+
+# Abrir editor de configuración
+:config-edit
+
+# Recargar configuración
+:config-source
+
+# Ver valor de una opción
+:set <opcion>
+
+# Cambiar una opción temporalmente (solo esta sesión)
+:set -t <opcion> <valor>
+
+# Cambiar opción permanentemente
+:set <opcion> <valor>
+
+# Restaurar opción a su valor por defecto
+:set <opcion>!
+
+# Ver todas las opciones disponibles
+:set
+
+; ──────────────────────────────────────────
+; SESIONES
+; ──────────────────────────────────────────
+
+# Guardar sesión actual con nombre
+:session-save <nombre>
+
+# Cargar sesión guardada
+:session-load <nombre>
+
+# Listar sesiones guardadas
+:session-load
+
+# Eliminar sesión
+:session-delete <nombre>
+
+; ──────────────────────────────────────────
+; USERSCRIPTS Y EXTRAS
+; ──────────────────────────────────────────
+
+# Abrir herramientas de desarrollador
+:devtools
+
+# Inspeccionar código fuente de la página
+:view-source
+
+# Ejecutar JavaScript en la página
+:jseval document.title
+
+# Modo lector (si está disponible via userscript)
+:spawn --userscript readability.js
+
+# Ver información de la página
+:debug-dump-page
+
+# Abrir gestor de extensiones/greasemonkey
+:greasemonkey-reload
+
+; ──────────────────────────────────────────
+; TECLAS RÁPIDAS ÚTILES (RESUMEN)
+; ──────────────────────────────────────────
+
+# [f] hints enlace actual  |  [F] nueva pestaña  |  [;y] copiar enlace
+# [o] abrir URL            |  [O] nueva pestaña   |  [go] editar URL
+# [J/K] sig/ant pestaña    |  [d] cerrar tab       |  [u] deshacer cierre
+# [yy] copiar URL          |  [yt] copiar título   |  [ym] markdown
+# [H/L] atrás/adelante     |  [r] recargar         |  [R] recarga dura
+# [gg/G] inicio/fin        |  [d/u] media pág      |  [/] buscar
+# [M] quickmark            |  [b/B] abrir qmark    |  [m/`] posición
+# [:] modo comando         |  [i] inserción        |  [v] caret

@@ -1,0 +1,583 @@
+% astro, project, create, init
+
+# Create a new Astro project
+npm create astro@latest
+
+# Create with specific name
+npm create astro@latest <project_name>
+
+# Create with template
+npm create astro@latest -- --template <template>
+
+# Create with official starter
+npm create astro@latest -- --template basics
+
+# Create with blog template
+npm create astro@latest -- --template blog
+
+# Create with docs template
+npm create astro@latest -- --template starlight
+
+# Create with portfolio template
+npm create astro@latest -- --template portfolio
+
+# Create from GitHub template
+npm create astro@latest -- --template <github_user>/<repo>
+
+# Create with specific package manager
+npm create astro@latest -- --install --no-git
+
+# Create minimal (no template)
+npm create astro@latest -- --template minimal
+
+# Create with TypeScript strict
+npm create astro@latest -- --typescript strict
+
+# Show Astro version
+npx astro --version
+
+# Show Astro help
+npx astro --help
+
+$ template: echo -e "basics\nblog\nstarlight\nportfolio\nminimal\nwith-tailwindcss\nwith-mdx\nwith-react\nwith-vue\nwith-svelte\nwith-preact" --- --header "Template"
+
+% astro, dev, run, serve
+
+# Start dev server
+npm run dev
+
+# Start dev server (astro directly)
+npx astro dev
+
+# Start on specific port
+npx astro dev --port <port>
+
+# Start on specific host (expose to network)
+npx astro dev --host
+
+# Start on specific host and port
+npx astro dev --host 0.0.0.0 --port <port>
+
+# Start with verbose logging
+npx astro dev --verbose
+
+# Start and open in browser
+npx astro dev --open
+
+# Start with custom config
+npx astro dev --config <config_file>
+
+# Start with specific root directory
+npx astro dev --root <directory>
+
+# Start with HTTPS (experimental)
+npx astro dev --experimental-https
+
+% astro, build, deploy, preview
+
+# Build for production
+npm run build
+
+# Build (astro directly)
+npx astro build
+
+# Build with verbose logging
+npx astro build --verbose
+
+# Build with custom config
+npx astro build --config <config_file>
+
+# Build with specific root
+npx astro build --root <directory>
+
+# Preview production build locally
+npm run preview
+
+# Preview (astro directly)
+npx astro preview
+
+# Preview on specific port
+npx astro preview --port <port>
+
+# Preview on specific host
+npx astro preview --host 0.0.0.0
+
+# Show build output location
+echo "dist/"
+
+# Build and deploy to Vercel
+npx astro build && vercel --prod
+
+# Build and deploy to Netlify
+npx astro build && netlify deploy --prod --dir=dist
+
+# Build and deploy to Cloudflare Pages
+npx astro build && wrangler pages deploy dist
+
+# Build and deploy to Firebase
+npx astro build && firebase deploy --only hosting
+
+# Build with SSR adapter
+npx astro build
+
+# Check build output size
+du -sh dist/
+
+# List built pages
+find dist -name "*.html" | sort
+
+% astro, add, integrations
+
+# Add an integration (interactive)
+npx astro add <integration>
+
+# Add Tailwind CSS
+npx astro add tailwind
+
+# Add React
+npx astro add react
+
+# Add Vue
+npx astro add vue
+
+# Add Svelte
+npx astro add svelte
+
+# Add Preact
+npx astro add preact
+
+# Add Solid
+npx astro add solid-js
+
+# Add Alpine.js
+npx astro add alpinejs
+
+# Add Lit
+npx astro add lit
+
+# Add MDX support
+npx astro add mdx
+
+# Add Sitemap
+npx astro add sitemap
+
+# Add Partytown (third-party scripts)
+npx astro add partytown
+
+# Add Node adapter (SSR)
+npx astro add node
+
+# Add Vercel adapter (SSR)
+npx astro add vercel
+
+# Add Netlify adapter (SSR)
+npx astro add netlify
+
+# Add Cloudflare adapter (SSR)
+npx astro add cloudflare
+
+# Add Deno adapter
+npx astro add deno
+
+# Add image optimization (sharp)
+npm install sharp
+
+# Add DB (Astro DB)
+npx astro add db
+
+# Add multiple integrations at once
+npx astro add react tailwind mdx
+
+% astro, check, diagnostics
+
+# Check for errors in Astro files
+npx astro check
+
+# Check with watch mode
+npx astro check --watch
+
+# Check specific root
+npx astro check --root <directory>
+
+# Show Astro info (for bug reports)
+npx astro info
+
+# Check TypeScript
+npx tsc --noEmit
+
+# Telemetry disable
+npx astro telemetry disable
+
+# Telemetry enable
+npx astro telemetry enable
+
+# Telemetry status
+npx astro telemetry status
+
+% astro, content-collections, data
+
+# Generate content collection types
+npx astro sync
+
+# Sync content collections
+npx astro build
+
+# Show content config location
+echo "src/content/config.ts"
+
+# Show content directory
+echo "src/content/"
+
+# List content collections
+ls src/content/
+
+# List entries in a collection
+ls src/content/<collection>/
+
+# Validate content schema
+npx astro check
+
+% astro, pages, routing
+
+# Show pages directory
+echo "src/pages/"
+
+# List all pages
+find src/pages -type f | sort
+
+# List all API routes
+find src/pages -name "*.ts" -not -name "*.astro" | sort
+
+# Show layout directory
+echo "src/layouts/"
+
+# Show components directory
+echo "src/components/"
+
+# Show public assets directory
+echo "public/"
+
+# Show static assets
+ls public/
+
+# List all .astro files
+find src -name "*.astro" | sort
+
+# List all dynamic routes
+find src/pages -name "[*" -o -name "...*" | sort
+
+# List all API endpoints
+find src/pages -path "*/api/*" | sort
+
+% astro, config, settings
+
+# Show astro config file
+cat astro.config.mjs
+
+# Common config: set site URL
+echo 'site: "https://example.com"'
+
+# Common config: set base path
+echo 'base: "/blog"'
+
+# Common config: output mode (static)
+echo 'output: "static"'
+
+# Common config: output mode (server/SSR)
+echo 'output: "server"'
+
+# Common config: output mode (hybrid)
+echo 'output: "hybrid"'
+
+# Common config: set build output directory
+echo 'outDir: "./build"'
+
+# Common config: enable trailingSlash
+echo 'trailingSlash: "always"'
+
+# Common config: disable trailingSlash
+echo 'trailingSlash: "never"'
+
+# Common config: Markdown settings
+echo 'markdown: { shikiConfig: { theme: "github-dark" } }'
+
+# Common config: Vite settings
+echo 'vite: { server: { proxy: { "/api": "http://localhost:3000" } } }'
+
+# Common config: redirect
+echo 'redirects: { "/old": "/new" }'
+
+# Common config: i18n
+echo 'i18n: { defaultLocale: "en", locales: ["en", "es", "fr"] }'
+
+# Common config: prefetch
+echo 'prefetch: true'
+
+# Show TypeScript config
+cat tsconfig.json
+
+# Show package.json scripts
+cat package.json | grep -A 10 '"scripts"'
+
+% astro, cli, utilities
+
+# Sync generated types
+npx astro sync
+
+# Open Astro docs
+npx astro docs
+
+# Show preferences
+npx astro preferences list
+
+# Enable dev toolbar
+npx astro preferences enable devToolbar
+
+# Disable dev toolbar
+npx astro preferences disable devToolbar
+
+# Reset preferences
+npx astro preferences reset devToolbar
+
+# List available commands
+npx astro --help
+
+# Create API endpoint
+echo 'export const GET = () => new Response("OK")' > src/pages/api/health.ts
+
+% astro, mdx, content
+
+# Install MDX integration
+npx astro add mdx
+
+# MDX frontmatter syntax
+echo '---
+title: "Post Title"
+description: "Description"
+pubDate: "2024-01-01"
+tags: ["astro", "mdx"]
+---'
+
+# Import component in MDX
+echo 'import MyComponent from "../../components/MyComponent.astro"'
+
+# Use component in MDX
+echo '<MyComponent prop="value" />'
+
+# Import and use React component in MDX
+echo 'import Counter from "../../components/Counter.jsx"
+<Counter client:load />'
+
+# Export variable from MDX
+echo 'export const title = "My Post"'
+
+# Use expression in MDX
+echo '{2 + 2}'
+
+# Conditional rendering in MDX
+echo '{condition && <Component />}'
+
+# Map over data in MDX
+echo '{items.map(item => <li>{item}</li>)}'
+
+# MDX with code blocks
+echo '```js title="example.js"
+const x = 42;
+```'
+
+# MDX with custom components (remark/rehype plugins)
+echo '// astro.config.mjs
+markdown: { remarkPlugins: [], rehypePlugins: [] }'
+
+# MDX with math (KaTeX)
+echo 'npm install remark-math rehype-katex'
+
+# MDX with auto-linking headings
+echo 'npm install rehype-autolink-headings rehype-slug'
+
+# MDX layout
+echo '---
+layout: ../../layouts/BlogPost.astro
+title: "My Post"
+---'
+
+# MDX with Astro components
+echo '---
+---
+import Card from "../../components/Card.astro"
+
+# My Post
+
+<Card title="Hello">
+  Content here
+</Card>'
+
+# Show MDX files
+find src -name "*.mdx" | sort
+
+# List content collection MDX entries
+find src/content -name "*.mdx" | sort
+
+% astro, islands, client-directives
+
+# Load component on page load (hydrate immediately)
+echo '<Component client:load />'
+
+# Load component when visible (lazy hydration)
+echo '<Component client:visible />'
+
+# Load component when idle (requestIdleCallback)
+echo '<Component client:idle />'
+
+# Load component on media query match
+echo '<Component client:media="(max-width: 768px)" />'
+
+# Load component only on client (no SSR)
+echo '<Component client:only="react" />'
+
+# No client directive (static, no JS)
+echo '<Component />'
+
+# Client directive with React component
+echo '<ReactCounter client:load />'
+
+# Client directive with Vue component
+echo '<VueCounter client:visible />'
+
+# Client directive with Svelte component
+echo '<SvelteCounter client:idle />'
+
+# Client directive with Preact
+echo '<PreactCounter client:only="preact" />'
+
+# Client directive with fallback content (slot)
+echo '<Component client:visible>
+  <p slot="fallback">Loading...</p>
+</Component>'
+
+% astro, deploy, adapters, ssr
+
+# Add Node.js adapter for SSR
+npx astro add node
+
+# Add Vercel adapter
+npx astro add vercel
+
+# Add Netlify adapter
+npx astro add netlify
+
+# Add Cloudflare adapter
+npx astro add cloudflare
+
+# Add Deno adapter
+npx astro add deno
+
+# Build with SSR
+npx astro build
+
+# Run SSR build (Node adapter)
+node dist/server/entry.mjs
+
+# Run SSR with custom host/port (Node)
+HOST=0.0.0.0 PORT=3000 node dist/server/entry.mjs
+
+# Docker build
+echo 'FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+ENV HOST=0.0.0.0 PORT=3000
+EXPOSE 3000
+CMD ["node", "dist/server/entry.mjs"]'
+
+# Deploy to Vercel
+vercel --prod
+
+# Deploy to Netlify
+netlify deploy --prod --dir=dist
+
+# Deploy to Cloudflare Pages
+wrangler pages deploy dist
+
+# Deploy to GitHub Pages (build output)
+npx astro build && npx gh-pages -d dist
+
+# Deploy to Firebase Hosting
+npx astro build && firebase deploy --only hosting
+
+# Deploy to AWS S3
+npx astro build && aws s3 sync dist/ s3://<bucket_name> --delete
+
+# Build static for any hosting
+npx astro build
+
+% astro, starlight, docs
+
+# Create Starlight docs site
+npm create astro@latest -- --template starlight
+
+# Start Starlight dev server
+npm run dev
+
+# Build Starlight docs
+npm run build
+
+# Add a docs page
+echo '---
+title: Page Title
+description: Page description
+---
+
+Content here.' > src/content/docs/<page>.md
+
+# Add sidebar group (in astro.config.mjs)
+echo 'sidebar: [{ label: "Guide", items: [{ label: "Getting Started", slug: "guide/getting-started" }] }]'
+
+# Add i18n to Starlight
+echo 'locales: { en: { label: "English" }, es: { label: "Español", lang: "es" } }'
+
+# Add custom CSS to Starlight
+echo 'customCss: ["./src/styles/custom.css"]'
+
+# List Starlight docs pages
+find src/content/docs -type f | sort
+
+% astro, performance, optimization
+
+# Analyze build output size
+du -sh dist/ && find dist -name "*.html" -exec wc -c {} + | sort -n | tail -20
+
+# Show JS bundle sizes
+find dist -name "*.js" -exec ls -lh {} + | sort -k5 -h
+
+# Show CSS bundle sizes
+find dist -name "*.css" -exec ls -lh {} + | sort -k5 -h
+
+# Analyze with Lighthouse (via Chrome)
+npx lighthouse http://localhost:4321 --view
+
+# Optimize images (sharp)
+npm install sharp
+
+# Enable image optimization in config
+echo 'image: { service: { entrypoint: "astro/assets/services/sharp" } }'
+
+# Prefetch links (add to config)
+echo 'prefetch: { prefetchAll: true }'
+
+# View transitions (add to layout)
+echo '<ViewTransitions />'
+
+# Enable page compression
+echo '// Install compression middleware for SSR'
+
+# Build with verbose to see sizes
+npx astro build --verbose 2>&1 | tail -30
+
+# Check for unused dependencies
+npx depcheck
+
+# List pages and their sizes
+find dist -name "*.html" -exec sh -c 'echo "$(wc -c < "$1") $1"' _ {} \; | sort -rn | head -20

@@ -1,0 +1,353 @@
+% docker, containers, devops
+
+; ── IMAGES ───────────────────────────────────────────────────
+
+# List all images
+docker images
+
+# Pull image from registry
+docker pull <image>
+
+# Pull specific tag
+docker pull <image>:<tag>
+
+# Build image from Dockerfile
+docker build -t <name>:<tag> .
+
+# Build from specific Dockerfile
+docker build -f <dockerfile> -t <name>:<tag> .
+
+# Build with build args
+docker build --build-arg <key>=<value> -t <name>:<tag> .
+
+# Build without cache
+docker build --no-cache -t <name>:<tag> .
+
+# Tag an image
+docker tag <source-image>:<tag> <target-image>:<tag>
+
+# Push image to registry
+docker push <image>:<tag>
+
+# Remove image
+docker rmi <image>
+
+# Remove all dangling images
+docker image prune
+
+# Remove all unused images
+docker image prune -a
+
+# Inspect image layers
+docker history <image>
+
+# Save image to tar
+docker save -o <file.tar> <image>
+
+# Load image from tar
+docker load -i <file.tar>
+
+; ── CONTAINERS ───────────────────────────────────────────────
+
+# List running containers
+docker ps
+
+# List all containers (including stopped)
+docker ps -a
+
+# Run container
+docker run <image>
+
+# Run container with name
+docker run --name <name> <image>
+
+# Run container in background (detached)
+docker run -d <image>
+
+# Run container and remove when stopped
+docker run --rm <image>
+
+# Run container with port mapping
+docker run -p <host-port>:<container-port> <image>
+
+# Run container with multiple port mappings
+docker run -p <port1>:<port1> -p <port2>:<port2> <image>
+
+# Run container with volume mount
+docker run -v <host-path>:<container-path> <image>
+
+# Run container with named volume
+docker run -v <volume-name>:<container-path> <image>
+
+# Run container with environment variable
+docker run -e <KEY>=<value> <image>
+
+# Run container with env file
+docker run --env-file <.env-file> <image>
+
+# Run container with network
+docker run --network <network> <image>
+
+# Run container with resource limits
+docker run --memory <memory> --cpus <cpus> <image>
+
+# Run interactive container with shell
+docker run -it <image> /bin/sh
+
+# Run interactive container with bash
+docker run -it <image> /bin/bash
+
+# Run container with restart policy
+docker run --restart <always|unless-stopped|on-failure> <image>
+
+# Start stopped container
+docker start <container>
+
+# Stop running container
+docker stop <container>
+
+# Stop with timeout
+docker stop -t <seconds> <container>
+
+# Restart container
+docker restart <container>
+
+# Kill container immediately
+docker kill <container>
+
+# Remove stopped container
+docker rm <container>
+
+# Remove running container (force)
+docker rm -f <container>
+
+# Remove all stopped containers
+docker container prune
+
+; ── EXEC & LOGS ──────────────────────────────────────────────
+
+# Execute command in running container
+docker exec <container> <command>
+
+# Open interactive shell in running container
+docker exec -it <container> /bin/sh
+
+# Open bash in running container
+docker exec -it <container> /bin/bash
+
+# Run as specific user
+docker exec -it -u <user> <container> /bin/sh
+
+# View container logs
+docker logs <container>
+
+# Follow logs (tail -f)
+docker logs -f <container>
+
+# Show last N lines of logs
+docker logs --tail <number> <container>
+
+# Show logs with timestamps
+docker logs -t <container>
+
+# Show logs since time
+docker logs --since <time> <container>
+
+; ── INSPECT & STATS ──────────────────────────────────────────
+
+# Inspect container details (JSON)
+docker inspect <container>
+
+# Get container IP address
+docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>
+
+# Get container environment variables
+docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' <container>
+
+# Live resource stats
+docker stats
+
+# Stats for specific container
+docker stats <container>
+
+# Show running processes in container
+docker top <container>
+
+# Show port mappings
+docker port <container>
+
+# Show filesystem changes
+docker diff <container>
+
+; ── VOLUMES ──────────────────────────────────────────────────
+
+# List volumes
+docker volume ls
+
+# Create volume
+docker volume create <volume>
+
+# Inspect volume
+docker volume inspect <volume>
+
+# Remove volume
+docker volume rm <volume>
+
+# Remove all unused volumes
+docker volume prune
+
+# Backup volume to tar
+docker run --rm -v <volume>:/data -v $(pwd):/backup alpine tar czf /backup/<backup.tar.gz> /data
+
+# Restore volume from tar
+docker run --rm -v <volume>:/data -v $(pwd):/backup alpine tar xzf /backup/<backup.tar.gz> -C /
+
+; ── NETWORKS ─────────────────────────────────────────────────
+
+# List networks
+docker network ls
+
+# Create network
+docker network create <network>
+
+# Create network with driver
+docker network create --driver <bridge|overlay|host> <network>
+
+# Inspect network
+docker network inspect <network>
+
+# Connect container to network
+docker network connect <network> <container>
+
+# Disconnect container from network
+docker network disconnect <network> <container>
+
+# Remove network
+docker network rm <network>
+
+# Remove all unused networks
+docker network prune
+
+; ── DOCKER COMPOSE ───────────────────────────────────────────
+
+# Start all services
+docker compose up
+
+# Start all services in background
+docker compose up -d
+
+# Start specific service
+docker compose up -d <service>
+
+# Build and start
+docker compose up -d --build
+
+# Stop all services
+docker compose down
+
+# Stop and remove volumes
+docker compose down -v
+
+# Stop and remove images
+docker compose down --rmi all
+
+# Restart all services
+docker compose restart
+
+# Restart specific service
+docker compose restart <service>
+
+# View logs of all services
+docker compose logs
+
+# Follow logs of all services
+docker compose logs -f
+
+# Follow logs of specific service
+docker compose logs -f <service>
+
+# List compose services
+docker compose ps
+
+# Execute command in compose service
+docker compose exec <service> <command>
+
+# Open shell in compose service
+docker compose exec <service> /bin/sh
+
+# Run one-off command in new container
+docker compose run --rm <service> <command>
+
+# Pull all service images
+docker compose pull
+
+# Build all services
+docker compose build
+
+# Build specific service
+docker compose build <service>
+
+# Build without cache
+docker compose build --no-cache
+
+# Scale service replicas
+docker compose up -d --scale <service>=<number>
+
+# View resource usage
+docker compose top
+
+# Validate compose file
+docker compose config
+
+# Override compose file
+docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
+
+; ── REGISTRY ─────────────────────────────────────────────────
+
+# Login to Docker Hub
+docker login
+
+# Login to private registry
+docker login <registry-url>
+
+# Logout
+docker logout
+
+# Search image on Docker Hub
+docker search <term>
+
+; ── SYSTEM & CLEANUP ─────────────────────────────────────────
+
+# Show disk usage
+docker system df
+
+# Remove all unused resources (safe)
+docker system prune
+
+# Remove everything including volumes (DANGER)
+docker system prune -a --volumes
+
+# Show docker info
+docker info
+
+# Show docker version
+docker version
+
+; ── COPY FILES ───────────────────────────────────────────────
+
+# Copy file from container to host
+docker cp <container>:<container-path> <host-path>
+
+# Copy file from host to container
+docker cp <host-path> <container>:<container-path>
+
+; ── COMMIT & EXPORT ──────────────────────────────────────────
+
+# Commit container state as new image
+docker commit <container> <new-image>:<tag>
+
+# Export container filesystem to tar
+docker export <container> -o <file.tar>
+
+# Import tar as image
+docker import <file.tar> <image>:<tag>

@@ -1,0 +1,273 @@
+% dict, define, local
+
+# Define a word (local WordNet)
+dict <word>
+
+# Define a word using a specific database
+dict -d <database> <word>
+
+# Define a word using all databases on dict.org
+dict --host dict.org <word>
+
+# Full English definition (GCIDE — most complete)
+dict --host dict.org -d gcide <word>
+
+# WordNet definition + synonyms
+dict --host dict.org -d wn <word>
+
+# Thesaurus — synonyms and related words
+dict --host dict.org -d moby-thesaurus <word>
+
+# Computing/tech jargon definition
+dict --host dict.org -d foldoc <word>
+
+# Jargon file (hacker culture terms)
+dict --host dict.org -d jargon <word>
+
+# Legal definition
+dict --host dict.org -d bouvier <word>
+
+# Tech acronym lookup
+dict --host dict.org -d vera <word>
+
+$ database: echo -e "wn\ngcide\nmoby-thesaurus\nfoldoc\njargon\nbouvier\nvera\ndevil\nelements" --- --header "Database"
+
+% dict, match, search
+
+# Find words matching a pattern (fuzzy)
+dict -m <partial_word>
+
+# Find words using soundex (sounds like)
+dict -s soundex -m <word>
+
+# Find words using Levenshtein distance (close spelling)
+dict -s lev -m <word>
+
+# Find words with a prefix
+dict -s prefix -m <prefix>
+
+# Find words containing a substring
+dict -s substring -m <substring>
+
+# Search in specific database with match
+dict --host dict.org -d moby-thesaurus -m <word>
+
+# List all available search strategies
+dict -S
+
+$ partial_word: echo -e "program\nalgor\nconcurr" --- --header "Word/Pattern"
+
+% dict, databases, info
+
+# List locally available databases
+dict -D
+
+# List all databases on dict.org
+dict --host dict.org -D
+
+# Show info about a specific database
+dict -i <database>
+
+# Show server info
+dict -I
+
+# Show server help
+dict -H
+
+% wn, wordnet, synonyms-antonyms
+
+# Overview of all senses of a word
+wn <word> -over
+
+# Synonyms of a noun
+wn <word> -synsn
+
+# Synonyms of a verb
+wn <word> -synsv
+
+# Synonyms of an adjective
+wn <word> -synsa
+
+# Synonyms of an adverb
+wn <word> -synsr
+
+# Antonyms of a noun
+wn <word> -antsn
+
+# Antonyms of a verb
+wn <word> -antsv
+
+# Antonyms of an adjective
+wn <word> -antsa
+
+# Hypernyms — broader category (noun)
+wn <word> -hypen
+
+# Hyponyms — more specific terms (noun)
+wn <word> -hypon
+
+# Hyponym tree — full hierarchy below
+wn <word> -treen
+
+# Derived forms (word family)
+wn <word> -derin
+
+# Familiarity — how common a word is
+wn <word> -famln
+
+# Coordinate terms — siblings in hierarchy
+wn <word> -coorn
+
+# Show with gloss/definition included
+wn <word> -g -over
+
+# Synonyms with gloss
+wn <word> -g -synsn
+
+# Find all compound words containing this word
+wn <word> -grepn
+
+% sdcv, stardict, offline
+
+# Look up a word (all installed dictionaries)
+sdcv <word>
+
+# Look up without colors
+sdcv --utf8-output <word>
+
+# Look up in a specific dictionary
+sdcv -u "<dictionary_name>" <word>
+
+# List all installed dictionaries
+sdcv -l
+
+# Interactive mode (type words continuously)
+sdcv
+
+# Fuzzy/approximate search
+sdcv --fuzzy <word>
+
+# Look up and output as JSON
+sdcv --json <word>
+
+# Add dictionaries — download to:
+echo ~/.stardict/dic/
+
+# Recommended free dictionaries to download
+echo -e "Webster's 1913\nRoget's Thesaurus\nWordNet 3.0\nCollaborative International Dictionary"
+
+% trans, translate, translate-shell
+
+# Translate a word to Spanish
+trans en:es <word>
+
+# Translate a word to English
+trans es:en <word>
+
+# Translate a phrase
+trans en:es "<phrase>"
+
+# Translate from Spanish to English
+trans es:en "<phrase>"
+
+# Auto-detect source language
+trans :es "<text>"
+
+# Translate to multiple languages
+trans en:es+fr+pt "<word>"
+
+# Show brief translation only (no phonetics)
+trans -b en:es <word>
+
+# Show dictionary entry (full)
+trans -d en:es <word>
+
+# Translate a whole file
+trans en:es -i <input_file> -o <output_file>
+
+# Interactive REPL mode
+trans -I
+
+# Interactive mode for a specific language pair
+trans -I en:es
+
+# Translate from clipboard
+trans en:es "$(xclip -o)"
+
+# Use DeepL engine instead of Google
+trans -e deepl en:es "<text>"
+
+# Use Bing engine
+trans -e bing en:es "<text>"
+
+# List all supported languages
+trans -R
+
+# Text to speech (listen to pronunciation)
+trans -p en: <word>
+
+# Text to speech in Spanish
+trans -p es: <word>
+
+$ word: echo -e "ephemeral\nconcurrency\nimperative\nparadigm\nambiguous" --- --header "Word"
+$ phrase: echo -e "how are you\nI need help\nwhat does this mean" --- --header "Phrase"
+
+% dict, translate, bilingual
+
+# English to Spanish (dict.org)
+dict --host dict.org -d fd-eng-spa <word>
+
+# Spanish to English (dict.org)
+dict --host dict.org -d fd-spa-eng <word>
+
+# English to French
+dict --host dict.org -d fd-eng-fra <word>
+
+# English to German
+dict --host dict.org -d fd-eng-deu <word>
+
+# English to Portuguese
+dict --host dict.org -d fd-eng-por <word>
+
+# Italian to English
+dict --host dict.org -d fd-ita-eng <word>
+
+% dict, vocabulary, enrichment
+
+# Find richer synonyms (thesaurus)
+dict --host dict.org -d moby-thesaurus <word>
+
+# Get full definition with etymology (GCIDE)
+dict --host dict.org -d gcide <word>
+
+# Get concise WordNet definition
+dict --host dict.org -d wn <word>
+
+# Get humorous/cynical definition (Devil's Dictionary)
+dict --host dict.org -d devil <word>
+
+# Look up a tech term in multiple sources
+dict --host dict.org -d foldoc <word> && dict --host dict.org -d jargon <word>
+
+# Full research on a word (all dbs)
+dict --host dict.org <word>
+
+% dict, workflow, practical
+
+# Quick definition in terminal
+dict <word>
+
+# Word I just read and don't know
+dict --host dict.org -d gcide <word> | less
+
+# Find synonyms to avoid repetition in writing
+dict --host dict.org -d moby-thesaurus <word> | less
+
+# Check if a word exists / correct spelling
+dict -m <word>
+
+# Understand a tech term from documentation
+dict --host dict.org -d foldoc <word>
+
+# Understand a legal term in a contract
+dict --host dict.org -d bouvier <word>

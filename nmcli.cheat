@@ -1,0 +1,242 @@
+% nmcli, network, wifi, ethernet, connections, networking
+
+; ── STATUS / OVERVIEW ────────────────────────────────────────
+
+# nmcli: show general NetworkManager status
+nmcli general status
+
+# nmcli: show all devices and their state
+nmcli device status
+
+# nmcli: show detailed info for ALL devices
+nmcli device show
+
+# nmcli: show detailed info for a specific device
+nmcli device show <device>
+
+# nmcli: list all saved connection profiles
+nmcli connection show
+
+# nmcli: show active connections only
+nmcli connection show --active
+
+# nmcli: show full details of a connection profile
+nmcli connection show "<connection_name>"
+
+# nmcli: monitor network changes in real time
+nmcli monitor
+
+# nmcli: show NetworkManager version
+nmcli --version
+
+; ── IP ADDRESSES ─────────────────────────────────────────────
+
+# nmcli: show IP addresses of all devices
+nmcli -f IP4.ADDRESS,IP6.ADDRESS device show
+
+# nmcli: show IPv4 of all active connections
+nmcli -f NAME,IP4.ADDRESS connection show --active
+
+# nmcli: show IPv4 and IPv6 of active connections
+nmcli -f NAME,IP4.ADDRESS,IP6.ADDRESS connection show --active
+
+# nmcli: show gateway of all active connections
+nmcli -f NAME,IP4.GATEWAY connection show --active
+
+# nmcli: show DNS of all active connections
+nmcli -f NAME,IP4.DNS connection show --active
+
+# nmcli: show MAC address of all devices
+nmcli -f DEVICE,HWADDR device show
+
+; ── WIFI SCAN ────────────────────────────────────────────────
+
+# nmcli wifi: list all available networks
+nmcli device wifi list
+
+# nmcli wifi: force rescan and list all networks
+nmcli device wifi list --rescan yes
+
+# nmcli wifi: show networks with signal and security info
+nmcli -f SSID,BSSID,CHAN,FREQ,RATE,SIGNAL,SECURITY device wifi list
+
+# nmcli wifi: show saved password of a connection
+nmcli -s -g 802-11-wireless-security.psk connection show "<connection_name>"
+
+; ── WIFI CONNECT ─────────────────────────────────────────────
+
+# nmcli wifi: connect to a network (prompts for password)
+nmcli device wifi connect "<ssid>"
+
+# nmcli wifi: connect to a network with password
+nmcli device wifi connect "<ssid>" password "<password>"
+
+# nmcli wifi: connect to a hidden network
+nmcli device wifi connect "<ssid>" password "<password>" hidden yes
+
+# nmcli wifi: connect using a specific interface
+nmcli device wifi connect "<ssid>" password "<password>" ifname <device>
+
+# nmcli: bring up a saved connection profile
+nmcli connection up "<connection_name>"
+
+# nmcli: connect (bring up) a device
+nmcli device connect <device>
+
+; ── WIFI DISCONNECT ──────────────────────────────────────────
+
+# nmcli: disconnect a device
+nmcli device disconnect <device>
+
+# nmcli: bring down a connection profile
+nmcli connection down "<connection_name>"
+
+# nmcli wifi: disable WiFi radio
+nmcli radio wifi off
+
+# nmcli wifi: enable WiFi radio
+nmcli radio wifi on
+
+# nmcli: show wifi/wwan radio status
+nmcli radio
+
+; ── CONNECTION ADD (CREATE) ──────────────────────────────────
+
+# nmcli add: new WiFi connection with WPA password
+nmcli connection add type wifi ssid "<ssid>" con-name "<name>" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "<password>"
+
+# nmcli add: new Ethernet connection with DHCP
+nmcli connection add type ethernet con-name "<name>" ifname <device>
+
+# nmcli add: new Ethernet connection with static IP
+nmcli connection add type ethernet con-name "<name>" ifname <device> ip4 <ip_prefix> gw4 <gateway>
+
+# nmcli add: Ethernet connection with static IP and custom DNS
+nmcli connection add type ethernet con-name "<name>" ifname <device> ip4 <ip_prefix> gw4 <gateway> ipv4.dns "<dns1> <dns2>"
+
+; ── CONNECTION MODIFY (UPDATE) ───────────────────────────────
+
+# nmcli modify: change WiFi password of a saved connection
+nmcli connection modify "<connection_name>" wifi-sec.psk "<new_password>"
+
+# nmcli modify: switch connection to DHCP (auto)
+nmcli connection modify "<connection_name>" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""
+
+# nmcli modify: set a static IP address on a connection
+nmcli connection modify "<connection_name>" ipv4.method manual ipv4.addresses "<ip_prefix>" ipv4.gateway "<gateway>"
+
+# nmcli modify: set DNS servers on a connection
+nmcli connection modify "<connection_name>" ipv4.dns "<dns1> <dns2>"
+
+# nmcli modify: add an extra DNS server
+nmcli connection modify "<connection_name>" +ipv4.dns "<dns>"
+
+# nmcli modify: remove a DNS server
+nmcli connection modify "<connection_name>" -ipv4.dns "<dns>"
+
+# nmcli modify: add an extra IP address to a connection
+nmcli connection modify "<connection_name>" +ipv4.addresses "<ip_prefix>"
+
+# nmcli modify: remove an IP address from a connection
+nmcli connection modify "<connection_name>" -ipv4.addresses "<ip_prefix>"
+
+# nmcli modify: enable autoconnect on a connection
+nmcli connection modify "<connection_name>" connection.autoconnect yes
+
+# nmcli modify: disable autoconnect on a connection
+nmcli connection modify "<connection_name>" connection.autoconnect no
+
+# nmcli modify: set autoconnect priority (higher = preferred)
+nmcli connection modify "<connection_name>" connection.autoconnect-priority <priority>
+
+# nmcli modify: change SSID of a saved WiFi profile
+nmcli connection modify "<connection_name>" 802-11-wireless.ssid "<new_ssid>"
+
+# nmcli modify: rename a connection profile
+nmcli connection modify "<connection_name>" connection.id "<new_name>"
+
+# nmcli: reload connection files from disk after editing
+nmcli connection reload
+
+; ── CONNECTION DELETE ─────────────────────────────────────────
+
+# nmcli delete: remove a saved connection profile
+nmcli connection delete "<connection_name>"
+
+# nmcli delete: remove a connection by UUID
+nmcli connection delete <uuid>
+
+; ── DEVICE MANAGEMENT ────────────────────────────────────────
+
+# nmcli device: list all network interfaces
+nmcli device
+
+# nmcli device: set device as managed by NetworkManager
+nmcli device set <device> managed yes
+
+# nmcli device: set device as unmanaged
+nmcli device set <device> managed no
+
+# nmcli device: enable autoconnect on a device
+nmcli device set <device> autoconnect yes
+
+# nmcli device: reapply active connection settings to device
+nmcli device reapply <device>
+
+; ── GLOBAL NETWORKING ────────────────────────────────────────
+
+# nmcli: disable all networking
+nmcli networking off
+
+# nmcli: enable all networking
+nmcli networking on
+
+# nmcli: show if networking is enabled or disabled
+nmcli networking
+
+; ── HOTSPOT ──────────────────────────────────────────────────
+
+# nmcli hotspot: create a WiFi access point
+nmcli device wifi hotspot ifname <device> ssid "<hotspot_ssid>" password "<hotspot_password>"
+
+# nmcli hotspot: show hotspot password
+nmcli -s -g 802-11-wireless-security.psk connection show Hotspot
+
+; ── VPN ──────────────────────────────────────────────────────
+
+# nmcli vpn: list VPN connection profiles
+nmcli connection show | grep vpn
+
+# nmcli vpn: connect to a VPN
+nmcli connection up "<vpn_name>"
+
+# nmcli vpn: disconnect from a VPN
+nmcli connection down "<vpn_name>"
+
+; ── OUTPUT FORMATTING ────────────────────────────────────────
+
+# nmcli: show output in pretty/tabular mode
+nmcli -p connection show
+
+# nmcli: show output in terse/parseable mode
+nmcli -t connection show
+
+# nmcli: filter output to a specific field
+nmcli -g <field> connection show "<connection_name>"
+
+; ── TROUBLESHOOTING ──────────────────────────────────────────
+
+# nmcli troubleshoot: check NetworkManager service status
+systemctl status NetworkManager
+
+# nmcli troubleshoot: restart NetworkManager
+sudo systemctl restart NetworkManager
+
+# nmcli troubleshoot: view NetworkManager logs live
+journalctl -u NetworkManager -f
+
+# nmcli troubleshoot: check if WiFi is blocked by rfkill
+rfkill list
+
+# nmcli troubleshoot: unblock WiFi via rfkill
+rfkill unblock wifi

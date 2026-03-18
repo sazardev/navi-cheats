@@ -1,0 +1,679 @@
+% k3s, kubernetes, installation, setup
+
+; ── INSTALLATION ────────────────────────────────────────────
+
+# Install k3s server (single node)
+curl -sfL https://get.k3s.io | sh -
+
+# Install k3s server with specific options
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="<server_flags>" sh -
+
+# Install k3s without Traefik
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -
+
+# Install k3s without servicelb
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable servicelb" sh -
+
+# Install k3s without Traefik and servicelb
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik --disable servicelb" sh -
+
+# Install k3s with specific cluster CIDR
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--cluster-cidr <cluster_cidr> --service-cidr <service_cidr>" sh -
+
+# Install specific k3s version
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="<k3s_version>" sh -
+
+# Install k3s agent (join existing cluster)
+curl -sfL https://get.k3s.io | K3S_URL=https://<server_ip>:6443 K3S_TOKEN=<token> sh -
+
+# Install k3s with embedded etcd (HA)
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--cluster-init" sh -
+
+# Join additional server to HA cluster
+curl -sfL https://get.k3s.io | K3S_TOKEN=<token> INSTALL_K3S_EXEC="--server https://<server_ip>:6443" sh -
+
+# Install k3s with TLS SAN (for external access)
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--tls-san <external_ip>" sh -
+
+# Uninstall k3s server
+/usr/local/bin/k3s-uninstall.sh
+
+# Uninstall k3s agent
+/usr/local/bin/k3s-agent-uninstall.sh
+
+$ server_flags: echo -e "--disable traefik\n--disable servicelb\n--disable traefik --disable servicelb\n--cluster-init\n--write-kubeconfig-mode 644\n--flannel-backend none\n--disable-network-policy" --- --header "Server flags"
+$ cluster_cidr: echo -e "10.42.0.0/16\n10.244.0.0/16\n172.16.0.0/16" --- --header "Cluster CIDR"
+$ service_cidr: echo -e "10.43.0.0/16\n10.96.0.0/16\n172.17.0.0/16" --- --header "Service CIDR"
+
+% k3s, kubernetes, kubeconfig, kubectl
+
+; ── KUBECTL VIA K3S ─────────────────────────────────────────
+
+# Run kubectl via k3s
+k3s kubectl <kubectl_command>
+
+# Set KUBECONFIG environment variable
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+# Copy kubeconfig for external access
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown $(id -u):$(id -g) ~/.kube/config
+
+# Copy kubeconfig and update server address for remote access
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown $(id -u):$(id -g) ~/.kube/config && sed -i 's/127.0.0.1/<server_ip>/g' ~/.kube/config
+
+# Get join token (run on server)
+sudo cat /var/lib/rancher/k3s/server/node-token
+
+# Check k3s system configuration
+k3s check-config
+
+$ kubectl_command: echo -e "get nodes\nget pods -A\nget svc -A\ncluster-info\nget namespaces\nget deployments -A" --- --header "kubectl command"
+
+% k3s, kubernetes, cluster, nodes
+
+; ── CLUSTER MANAGEMENT ──────────────────────────────────────
+
+# Check cluster status
+kubectl cluster-info
+
+# Check node status
+kubectl get nodes
+
+# Show nodes with details
+kubectl get nodes -o wide
+
+# Describe specific node
+kubectl describe node <node>
+
+# Drain node (prepare for maintenance)
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
+
+# Cordon node (mark unschedulable)
+kubectl cordon <node>
+
+# Uncordon node (mark schedulable)
+kubectl uncordon <node>
+
+# Label a node
+kubectl label node <node> <label_key>=<label_value>
+
+# Remove label from node
+kubectl label node <node> <label_key>-
+
+# Taint a node
+kubectl taint node <node> <taint_key>=<taint_value>:<taint_effect>
+
+# Remove taint from node
+kubectl taint node <node> <taint_key>:<taint_effect>-
+
+# Get node resource usage
+kubectl top nodes
+
+# Show node conditions
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.conditions[-1].type}{"\t"}{.status.conditions[-1].status}{"\n"}{end}'
+
+$ node: kubectl get nodes -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Node"
+$ taint_effect: echo -e "NoSchedule\nPreferNoSchedule\nNoExecute" --- --header "Taint effect"
+
+% k3s, kubernetes, pods
+
+; ── PODS ────────────────────────────────────────────────────
+
+# List pods in all namespaces
+kubectl get pods -A
+
+# List pods in specific namespace
+kubectl get pods -n <namespace>
+
+# List pods with details
+kubectl get pods -n <namespace> -o wide
+
+# Describe a pod
+kubectl describe pod <pod> -n <namespace>
+
+# Get pod logs
+kubectl logs <pod> -n <namespace>
+
+# Follow pod logs (tail)
+kubectl logs -f <pod> -n <namespace>
+
+# Get logs from specific container in pod
+kubectl logs <pod> -c <container> -n <namespace>
+
+# Get last N lines of pod logs
+kubectl logs --tail=<lines> <pod> -n <namespace>
+
+# Get pod logs since time duration
+kubectl logs --since=<duration> <pod> -n <namespace>
+
+# Get previous container logs (after crash)
+kubectl logs --previous <pod> -n <namespace>
+
+# Get pod YAML definition
+kubectl get pod <pod> -n <namespace> -o yaml
+
+# Get pod events
+kubectl get events -n <namespace> --field-selector involvedObject.name=<pod>
+
+# Exec into pod (shell)
+kubectl exec -it <pod> -n <namespace> -- <shell>
+
+# Exec into specific container
+kubectl exec -it <pod> -c <container> -n <namespace> -- <shell>
+
+# Port-forward to pod
+kubectl port-forward <pod> <local_port>:<remote_port> -n <namespace>
+
+# Delete pod
+kubectl delete pod <pod> -n <namespace>
+
+# Force delete pod
+kubectl delete pod <pod> -n <namespace> --grace-period=0 --force
+
+# Run a temporary pod
+kubectl run <temp_pod_name> --rm -it --image=<image> -- <shell>
+
+# Copy file from local to pod
+kubectl cp <local_path> <namespace>/<pod>:<remote_path>
+
+# Copy file from pod to local
+kubectl cp <namespace>/<pod>:<remote_path> <local_path>
+
+# Get pod resource usage
+kubectl top pods -n <namespace>
+
+# Get pod resource usage sorted by CPU
+kubectl top pods -n <namespace> --sort-by=cpu
+
+# Get pod resource usage sorted by memory
+kubectl top pods -n <namespace> --sort-by=memory
+
+# Watch pods in real time
+kubectl get pods -n <namespace> -w
+
+$ namespace: kubectl get namespaces -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Namespace"
+$ pod: kubectl get pods -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Pod"
+$ container: kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.containers[*].name}' 2>/dev/null | tr ' ' '\n' --- --header "Container"
+$ shell: echo -e "/bin/sh\n/bin/bash\n/bin/ash" --- --header "Shell"
+$ lines: echo -e "50\n100\n200\n500\n1000" --- --header "Number of lines"
+$ duration: echo -e "1h\n2h\n6h\n12h\n24h\n48h" --- --header "Duration"
+$ image: echo -e "alpine\nbusybox\nnginx\ncurlimages/curl\nbitnami/kubectl\nnicholasjackson/fake-service:v0.26.2" --- --header "Image"
+
+% k3s, kubernetes, deployments, scale
+
+; ── DEPLOYMENTS ─────────────────────────────────────────────
+
+# List deployments in all namespaces
+kubectl get deployments -A
+
+# List deployments in specific namespace
+kubectl get deployments -n <namespace>
+
+# Create deployment
+kubectl create deployment <deployment_name> --image=<image> -n <namespace>
+
+# Create deployment with replicas
+kubectl create deployment <deployment_name> --image=<image> --replicas=<replicas> -n <namespace>
+
+# Describe deployment
+kubectl describe deployment <deployment> -n <namespace>
+
+# Scale deployment
+kubectl scale deployment <deployment> --replicas=<replicas> -n <namespace>
+
+# Autoscale deployment
+kubectl autoscale deployment <deployment> --min=<min_replicas> --max=<max_replicas> --cpu-percent=<cpu_percent> -n <namespace>
+
+# Update deployment image (rolling update)
+kubectl set image deployment/<deployment> <container>=<new_image> -n <namespace>
+
+# Show rollout status
+kubectl rollout status deployment/<deployment> -n <namespace>
+
+# Show rollout history
+kubectl rollout history deployment/<deployment> -n <namespace>
+
+# Rollback to previous version
+kubectl rollout undo deployment/<deployment> -n <namespace>
+
+# Rollback to specific revision
+kubectl rollout undo deployment/<deployment> --to-revision=<revision> -n <namespace>
+
+# Restart deployment (rolling restart)
+kubectl rollout restart deployment/<deployment> -n <namespace>
+
+# Delete deployment
+kubectl delete deployment <deployment> -n <namespace>
+
+# Edit deployment live
+kubectl edit deployment <deployment> -n <namespace>
+
+# Expose deployment as service
+kubectl expose deployment <deployment> --port=<port> --target-port=<target_port> --type=<service_type> -n <namespace>
+
+# Set environment variable on deployment
+kubectl set env deployment/<deployment> <env_key>=<env_value> -n <namespace>
+
+# Remove environment variable
+kubectl set env deployment/<deployment> <env_key>- -n <namespace>
+
+# Get deployment YAML
+kubectl get deployment <deployment> -n <namespace> -o yaml
+
+$ deployment: kubectl get deployments -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Deployment"
+$ replicas: echo -e "1\n2\n3\n5\n10" --- --header "Replicas"
+$ min_replicas: echo -e "1\n2\n3" --- --header "Min replicas"
+$ max_replicas: echo -e "3\n5\n10\n20" --- --header "Max replicas"
+$ cpu_percent: echo -e "50\n70\n80\n90" --- --header "CPU percent threshold"
+$ service_type: echo -e "ClusterIP\nNodePort\nLoadBalancer" --- --header "Service type"
+
+% k3s, kubernetes, services, networking
+
+; ── SERVICES ────────────────────────────────────────────────
+
+# List services in all namespaces
+kubectl get svc -A
+
+# List services in specific namespace
+kubectl get svc -n <namespace>
+
+# Describe service
+kubectl describe svc <service> -n <namespace>
+
+# Create ClusterIP service
+kubectl create service clusterip <service_name> --tcp=<port>:<target_port> -n <namespace>
+
+# Create NodePort service
+kubectl create service nodeport <service_name> --tcp=<port>:<target_port> -n <namespace>
+
+# Create LoadBalancer service (expose)
+kubectl expose deployment <deployment> --type=LoadBalancer --port=<port> --target-port=<target_port> -n <namespace>
+
+# Delete service
+kubectl delete svc <service> -n <namespace>
+
+# Get service endpoints
+kubectl get endpoints <service> -n <namespace>
+
+# Get all endpoints
+kubectl get endpoints -n <namespace>
+
+# Port-forward to service
+kubectl port-forward svc/<service> <local_port>:<remote_port> -n <namespace>
+
+# Get service YAML
+kubectl get svc <service> -n <namespace> -o yaml
+
+$ service: kubectl get svc -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Service"
+$ port: echo -e "80\n443\n8080\n3000\n5432\n6379\n27017" --- --header "Port"
+$ target_port: echo -e "80\n443\n8080\n3000\n5432\n6379\n27017" --- --header "Target port"
+
+% k3s, kubernetes, configmaps, secrets
+
+; ── CONFIGMAPS & SECRETS ────────────────────────────────────
+
+# Create configmap from literal values
+kubectl create configmap <configmap_name> --from-literal=<key>=<value> -n <namespace>
+
+# Create configmap from file
+kubectl create configmap <configmap_name> --from-file=<file_path> -n <namespace>
+
+# Create configmap from env file
+kubectl create configmap <configmap_name> --from-env-file=<env_file> -n <namespace>
+
+# List configmaps
+kubectl get configmaps -n <namespace>
+
+# Describe configmap
+kubectl describe configmap <configmap> -n <namespace>
+
+# Get configmap YAML
+kubectl get configmap <configmap> -n <namespace> -o yaml
+
+# Delete configmap
+kubectl delete configmap <configmap> -n <namespace>
+
+# Create generic secret from literal
+kubectl create secret generic <secret_name> --from-literal=<key>=<value> -n <namespace>
+
+# Create generic secret from file
+kubectl create secret generic <secret_name> --from-file=<file_path> -n <namespace>
+
+# Create TLS secret
+kubectl create secret tls <secret_name> --cert=<cert_path> --key=<key_path> -n <namespace>
+
+# Create docker-registry secret
+kubectl create secret docker-registry <secret_name> --docker-server=<registry_server> --docker-username=<username> --docker-password=<password> -n <namespace>
+
+# List secrets
+kubectl get secrets -n <namespace>
+
+# Describe secret
+kubectl describe secret <secret> -n <namespace>
+
+# Get secret YAML
+kubectl get secret <secret> -n <namespace> -o yaml
+
+# Decode secret value
+kubectl get secret <secret> -n <namespace> -o jsonpath='{.data.<secret_key>}' | base64 -d
+
+# Delete secret
+kubectl delete secret <secret> -n <namespace>
+
+$ configmap: kubectl get configmaps -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "ConfigMap"
+$ secret: kubectl get secrets -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Secret"
+
+% k3s, kubernetes, namespaces
+
+; ── NAMESPACES ──────────────────────────────────────────────
+
+# List all namespaces
+kubectl get namespaces
+
+# Create namespace
+kubectl create namespace <namespace_name>
+
+# Delete namespace
+kubectl delete namespace <namespace_name>
+
+# Set default namespace for context
+kubectl config set-context --current --namespace=<namespace>
+
+# Get all resources in namespace
+kubectl get all -n <namespace>
+
+# Get resource quota for namespace
+kubectl get resourcequota -n <namespace>
+
+% k3s, kubernetes, ingress, traefik
+
+; ── INGRESS ─────────────────────────────────────────────────
+
+# List all ingress resources
+kubectl get ingress -A
+
+# List ingress in specific namespace
+kubectl get ingress -n <namespace>
+
+# Describe ingress
+kubectl describe ingress <ingress> -n <namespace>
+
+# Get ingress YAML
+kubectl get ingress <ingress> -n <namespace> -o yaml
+
+# Delete ingress
+kubectl delete ingress <ingress> -n <namespace>
+
+# Create basic ingress (imperative)
+kubectl create ingress <ingress_name> --rule="<host>/<path>=<service>:<port>" -n <namespace>
+
+# Create ingress with TLS
+kubectl create ingress <ingress_name> --rule="<host>/<path>=<service>:<port>,tls=<secret_name>" -n <namespace>
+
+# List Traefik IngressRoutes (k3s default)
+kubectl get ingressroute -A
+
+# Describe Traefik IngressRoute
+kubectl describe ingressroute <ingressroute> -n <namespace>
+
+# Get Traefik middleware
+kubectl get middleware -A
+
+$ ingress: kubectl get ingress -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "Ingress"
+
+% k3s, kubernetes, volumes, pv, pvc, storage
+
+; ── VOLUMES ─────────────────────────────────────────────────
+
+# List PersistentVolumes
+kubectl get pv
+
+# List PersistentVolumeClaims
+kubectl get pvc -n <namespace>
+
+# List PVCs in all namespaces
+kubectl get pvc -A
+
+# Describe PersistentVolume
+kubectl describe pv <pv>
+
+# Describe PersistentVolumeClaim
+kubectl describe pvc <pvc> -n <namespace>
+
+# Delete PersistentVolumeClaim
+kubectl delete pvc <pvc> -n <namespace>
+
+# Delete PersistentVolume
+kubectl delete pv <pv>
+
+# List StorageClasses
+kubectl get storageclass
+
+# Describe StorageClass
+kubectl describe storageclass <storageclass>
+
+# Get PV YAML
+kubectl get pv <pv> -o yaml
+
+# Get PVC YAML
+kubectl get pvc <pvc> -n <namespace> -o yaml
+
+$ pv: kubectl get pv -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "PersistentVolume"
+$ pvc: kubectl get pvc -n <namespace> -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "PersistentVolumeClaim"
+$ storageclass: kubectl get storageclass -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' --- --header "StorageClass"
+
+% k3s, kubernetes, helm, charts
+
+; ── HELM WITH K3S ───────────────────────────────────────────
+
+# Add Helm chart repository
+helm repo add <repo_name> <repo_url>
+
+# Update Helm repositories
+helm repo update
+
+# List Helm repositories
+helm repo list
+
+# Search charts in repos
+helm search repo <search_term>
+
+# Search charts in Helm Hub
+helm search hub <search_term>
+
+# Show chart default values
+helm show values <chart>
+
+# Show chart info
+helm show chart <chart>
+
+# Template chart (dry-run render)
+helm template <release_name> <chart>
+
+# Template chart with custom values
+helm template <release_name> <chart> -f <values_file>
+
+# Install chart
+helm install <release_name> <chart> -n <namespace>
+
+# Install chart with custom values file
+helm install <release_name> <chart> -f <values_file> -n <namespace>
+
+# Install chart with set values
+helm install <release_name> <chart> --set <set_key>=<set_value> -n <namespace>
+
+# Install chart and create namespace
+helm install <release_name> <chart> -n <namespace> --create-namespace
+
+# Upgrade release
+helm upgrade <release> <chart> -n <namespace>
+
+# Upgrade release with custom values
+helm upgrade <release> <chart> -f <values_file> -n <namespace>
+
+# Upgrade or install (if not exists)
+helm upgrade --install <release_name> <chart> -n <namespace>
+
+# Rollback release to previous version
+helm rollback <release> -n <namespace>
+
+# Rollback release to specific revision
+helm rollback <release> <revision> -n <namespace>
+
+# List installed releases
+helm list -A
+
+# List releases in namespace
+helm list -n <namespace>
+
+# Show release history
+helm history <release> -n <namespace>
+
+# Uninstall release
+helm uninstall <release> -n <namespace>
+
+# Get release values
+helm get values <release> -n <namespace>
+
+# Get release manifest
+helm get manifest <release> -n <namespace>
+
+$ release: helm list -n <namespace> -o json 2>/dev/null | jq -r '.[].name' --- --header "Release"
+$ chart: echo -e "bitnami/nginx\nbitnami/postgresql\nbitnami/redis\nbitnami/mysql\nbitnami/mongodb\nprometheus-community/kube-prometheus-stack\ngrafana/grafana\ningress-nginx/ingress-nginx\ncert-manager/cert-manager\nlonghorn/longhorn" --- --header "Chart"
+$ repo_name: echo -e "bitnami\nstable\ningress-nginx\njetstack\nprometheus-community\ngrafana\nlonghorn" --- --header "Repo name"
+$ repo_url: echo -e "https://charts.bitnami.com/bitnami\nhttps://kubernetes.github.io/ingress-nginx\nhttps://charts.jetstack.io\nhttps://prometheus-community.github.io/helm-charts\nhttps://grafana.github.io/helm-charts\nhttps://charts.longhorn.io" --- --header "Repo URL"
+
+% k3s, kubernetes, monitoring, debugging, events
+
+; ── MONITORING & DEBUGGING ──────────────────────────────────
+
+# Get resource usage for nodes
+kubectl top nodes
+
+# Get resource usage for pods
+kubectl top pods -A
+
+# Get resource usage for pods in namespace
+kubectl top pods -n <namespace>
+
+# Get events sorted by time (all namespaces)
+kubectl get events -A --sort-by='.lastTimestamp'
+
+# Get events in specific namespace
+kubectl get events -n <namespace> --sort-by='.lastTimestamp'
+
+# Get warning events only
+kubectl get events -A --field-selector type=Warning
+
+# Describe resource for debugging
+kubectl describe <resource_type> <resource_name> -n <namespace>
+
+# Check k3s service status
+sudo systemctl status k3s
+
+# Check k3s agent service status
+sudo systemctl status k3s-agent
+
+# View k3s server logs
+sudo journalctl -u k3s -f
+
+# View k3s agent logs
+sudo journalctl -u k3s-agent -f
+
+# View k3s logs since specific time
+sudo journalctl -u k3s --since "<since_time>"
+
+# Restart k3s service
+sudo systemctl restart k3s
+
+# Restart k3s agent
+sudo systemctl restart k3s-agent
+
+# Check k3s configuration
+k3s check-config
+
+# Get component statuses
+kubectl get componentstatuses
+
+# Check API server health
+kubectl get --raw /healthz
+
+# Check scheduler health
+kubectl get --raw /healthz/poststarthook/scheduling/scheduling-metrics-registration
+
+$ resource_type: echo -e "pod\ndeployment\nservice\ningress\nconfigmap\nsecret\npv\npvc\nnode\nstatefulset\ndaemonset\njob\ncronjob" --- --header "Resource type"
+$ resource_name: echo "" --- --header "Resource name"
+$ since_time: echo -e "1 hour ago\n2 hours ago\n6 hours ago\n12 hours ago\n1 day ago\n2 days ago" --- --header "Since"
+
+% k3s, kubernetes, backup, restore, etcd, airgap
+
+; ── K3S SPECIFIC ────────────────────────────────────────────
+
+# Check k3s system config
+k3s check-config
+
+# Show k3s server help (all flags)
+k3s server --help
+
+# Show k3s agent help (all flags)
+k3s agent --help
+
+# Create etcd snapshot (backup)
+k3s etcd-snapshot save --name <snapshot_name>
+
+# List etcd snapshots
+k3s etcd-snapshot list
+
+# Restore from etcd snapshot
+sudo systemctl stop k3s && k3s server --cluster-reset --cluster-reset-restore-path=<snapshot_path> && sudo systemctl start k3s
+
+# Delete etcd snapshot
+k3s etcd-snapshot delete <snapshot_name>
+
+# Show k3s etcd snapshot directory
+ls /var/lib/rancher/k3s/server/db/snapshots/
+
+# Schedule automatic snapshots
+; Add to k3s server flags: --etcd-snapshot-schedule-cron "0 */6 * * *" --etcd-snapshot-retention 5
+
+# Disable Traefik in existing installation
+; Add to /etc/rancher/k3s/config.yaml: disable: [traefik]
+; Then restart: sudo systemctl restart k3s
+
+# Disable servicelb in existing installation
+; Add to /etc/rancher/k3s/config.yaml: disable: [servicelb]
+; Then restart: sudo systemctl restart k3s
+
+# Configure private registry
+; Create/edit: /etc/rancher/k3s/registries.yaml
+; mirrors:
+;   docker.io:
+;     endpoint:
+;       - "https://my-registry:5000"
+
+# Download k3s binary for air-gap install
+curl -Lo k3s https://github.com/k3s-io/k3s/releases/download/<k3s_version>/k3s && chmod +x k3s
+
+# Download k3s air-gap images
+curl -Lo k3s-airgap-images.tar.zst https://github.com/k3s-io/k3s/releases/download/<k3s_version>/k3s-airgap-images-amd64.tar.zst
+
+# Place air-gap images for k3s
+sudo mkdir -p /var/lib/rancher/k3s/agent/images/ && sudo cp k3s-airgap-images.tar.zst /var/lib/rancher/k3s/agent/images/
+
+# View k3s server configuration file
+sudo cat /etc/rancher/k3s/config.yaml
+
+# View k3s registries configuration
+sudo cat /etc/rancher/k3s/registries.yaml
+
+# Get k3s version
+k3s --version
+
+# Show k3s crictl (container runtime CLI)
+k3s crictl ps
+
+# Show k3s ctr (containerd CLI)
+k3s ctr containers list
+
+$ snapshot_name: k3s etcd-snapshot list 2>/dev/null | tail -n +2 | awk '{print $1}' --- --header "Snapshot"
+$ k3s_version: echo -e "v1.31.4+k3s1\nv1.30.8+k3s1\nv1.29.12+k3s1\nv1.28.15+k3s1" --- --header "K3s version"

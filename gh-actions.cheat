@@ -1,0 +1,787 @@
+% github-actions, gh, ci-cd, workflows
+
+# List all workflow runs
+gh run list --repo <repo>
+
+# List workflow runs for a specific workflow
+gh run list --workflow <workflow_name> --repo <repo>
+
+# List workflow runs filtered by branch
+gh run list --branch <branch> --repo <repo>
+
+# List workflow runs filtered by status
+gh run list --status <run_status> --repo <repo>
+
+# View details of a specific run
+gh run view <run_id> --repo <repo>
+
+# View run logs
+gh run view <run_id> --log --repo <repo>
+
+# View failed run logs only
+gh run view <run_id> --log-failed --repo <repo>
+
+# Watch a run in progress
+gh run watch <run_id> --repo <repo>
+
+# Re-run failed jobs in a run
+gh run rerun <run_id> --failed --repo <repo>
+
+# Re-run all jobs in a run
+gh run rerun <run_id> --repo <repo>
+
+# Cancel a run
+gh run cancel <run_id> --repo <repo>
+
+# Download artifacts from a run
+gh run download <run_id> --repo <repo>
+
+# Download specific artifact from a run
+gh run download <run_id> --name <artifact_name> --repo <repo>
+
+# Delete a workflow run
+gh run delete <run_id> --repo <repo>
+
+# List all workflows
+gh workflow list --repo <repo>
+
+# Enable a workflow
+gh workflow enable <workflow_name> --repo <repo>
+
+# Disable a workflow
+gh workflow disable <workflow_name> --repo <repo>
+
+# Trigger a workflow dispatch manually
+gh workflow run <workflow_name> --repo <repo>
+
+# Trigger workflow dispatch with inputs
+gh workflow run <workflow_name> --repo <repo> -f <input_key>=<input_value>
+
+# Trigger workflow dispatch on a specific branch
+gh workflow run <workflow_name> --repo <repo> --ref <branch>
+
+# View a workflow file
+gh workflow view <workflow_name> --repo <repo>
+
+$ repo: gh repo list --json nameWithOwner --jq '.[].nameWithOwner' --- --header "Repository"
+$ run_status: echo -e "completed\nin_progress\nqueued\nfailure\nsuccess\ncancelled\ntimed_out\naction_required\nstale\nskipped\nwaiting\nrequested\npending" --- --header "Run status"
+$ branch: git branch --format='%(refname:short)' --- --header "Branch"
+$ workflow_name: gh workflow list --json name --jq '.[].name' --- --header "Workflow"
+$ run_id: gh run list --json databaseId,displayTitle,status,conclusion --jq '.[] | "\(.databaseId)\t\(.displayTitle)\t\(.status)\t\(.conclusion)"' --- --header "Run ID"
+$ artifact_name: echo -e "" --- --header "Artifact name"
+$ input_key: echo -e "" --- --header "Input key"
+$ input_value: echo -e "" --- --header "Input value"
+
+% github-actions, secrets, variables
+
+# List repository secrets
+gh secret list --repo <repo>
+
+# Set a repository secret
+gh secret set <secret_name> --repo <repo>
+
+# Set a repository secret from a value
+echo "<secret_value>" | gh secret set <secret_name> --repo <repo>
+
+# Set a secret from a file
+gh secret set <secret_name> --repo <repo> < <secret_file>
+
+# Delete a repository secret
+gh secret delete <secret_name> --repo <repo>
+
+# List environment secrets
+gh secret list --repo <repo> --env <environment>
+
+# Set an environment secret
+gh secret set <secret_name> --repo <repo> --env <environment>
+
+# List repository variables
+gh variable list --repo <repo>
+
+# Set a repository variable
+gh variable set <variable_name> --body "<variable_value>" --repo <repo>
+
+# Delete a repository variable
+gh variable delete <variable_name> --repo <repo>
+
+# List environment variables
+gh variable list --repo <repo> --env <environment>
+
+# Set an environment variable
+gh variable set <variable_name> --body "<variable_value>" --repo <repo> --env <environment>
+
+# List environments
+gh api repos/<repo>/environments --jq '.environments[].name'
+
+$ repo: gh repo list --json nameWithOwner --jq '.[].nameWithOwner' --- --header "Repository"
+$ secret_name: echo -e "" --- --header "Secret name"
+$ secret_value: echo -e "" --- --header "Secret value"
+$ secret_file: echo -e "" --- --header "Path to secret file"
+$ variable_name: echo -e "" --- --header "Variable name"
+$ variable_value: echo -e "" --- --header "Variable value"
+$ environment: echo -e "production\nstaging\ndevelopment\ntest" --- --header "Environment"
+
+% github-actions, workflow-syntax, triggers
+
+# Workflow: push trigger
+echo 'on:
+  push:
+    branches: [main, develop]'
+
+# Workflow: push trigger with tags
+echo 'on:
+  push:
+    tags:
+      - "v*"'
+
+# Workflow: push trigger with branch and path filters
+echo 'on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "!src/**/*.test.*"'
+
+# Workflow: pull_request trigger
+echo 'on:
+  pull_request:
+    branches: [main, develop]'
+
+# Workflow: pull_request trigger with types
+echo 'on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
+    branches: [main]'
+
+# Workflow: schedule trigger (cron syntax)
+echo 'on:
+  schedule:
+    - cron: "<cron_expression>"'
+
+# Workflow: workflow_dispatch with inputs
+echo 'on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deploy environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+      debug:
+        description: "Enable debug"
+        required: false
+        type: boolean
+        default: false'
+
+# Workflow: release trigger
+echo 'on:
+  release:
+    types: [published, created, released]'
+
+# Workflow: multiple triggers
+echo 'on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:'
+
+# Workflow: workflow_call (reusable workflow trigger)
+echo 'on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+    secrets:
+      deploy_key:
+        required: true'
+
+$ cron_expression: echo -e "0 0 * * *\t# daily at midnight\n0 */6 * * *\t# every 6 hours\n30 5 * * 1-5\t# weekdays at 5:30\n0 0 * * 0\t# weekly on Sunday\n0 0 1 * *\t# monthly on 1st\n*/15 * * * *\t# every 15 minutes" --- --header "Cron expression"
+
+% github-actions, workflow-syntax, jobs
+
+# Workflow: basic job structure
+echo 'jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run build
+        run: echo "Building..."'
+
+# Workflow: job with needs (dependencies)
+echo 'jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "build"
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "test"
+  deploy:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "deploy"'
+
+# Workflow: job with conditional execution
+echo 'jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == '"'"'refs/heads/main'"'"' && github.event_name == '"'"'push'"'"'
+    steps:
+      - run: echo "deploying"'
+
+# Workflow: matrix strategy
+echo 'jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
+        os: [ubuntu-latest, macos-latest]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}'
+
+# Workflow: matrix with include/exclude
+echo 'jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20]
+        include:
+          - os: ubuntu-latest
+            node: 22
+        exclude:
+          - os: windows-latest
+            node: 18
+    runs-on: ${{ matrix.os }}'
+
+# Workflow: job with environment
+echo 'jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://example.com
+    steps:
+      - run: echo "deploying to production"'
+
+# Workflow: job with concurrency
+echo 'jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - run: echo "deploy"'
+
+# Workflow: top-level concurrency
+echo 'concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true'
+
+# Workflow: job with permissions
+echo 'jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4'
+
+# Workflow: container job
+echo 'jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: node:20-alpine
+      env:
+        NODE_ENV: test
+      ports:
+        - 3000
+      volumes:
+        - /tmp/data:/data
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version'
+
+# Workflow: service containers (postgres + redis)
+echo 'jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: testdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Tests with services"
+        env:
+          DATABASE_URL: postgres://test:test@localhost:5432/testdb
+          REDIS_URL: redis://localhost:6379'
+
+% github-actions, workflow-syntax, steps
+
+# Workflow: step with uses (action)
+echo 'steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0
+      token: ${{ secrets.GITHUB_TOKEN }}'
+
+# Workflow: step with run command
+echo 'steps:
+  - name: Build project
+    run: |
+      npm ci
+      npm run build
+      npm test
+    env:
+      NODE_ENV: production'
+
+# Workflow: step with id and outputs
+echo 'steps:
+  - name: Get version
+    id: version
+    run: echo "version=$(cat VERSION)" >> $GITHUB_OUTPUT
+  - name: Use version
+    run: echo "Version is ${{ steps.version.outputs.version }}"'
+
+# Workflow: step with conditional
+echo 'steps:
+  - name: Deploy on success
+    if: success()
+    run: echo "deploy"
+  - name: Notify on failure
+    if: failure()
+    run: echo "failed"
+  - name: Always cleanup
+    if: always()
+    run: echo "cleanup"
+  - name: Only on main
+    if: github.ref == '"'"'refs/heads/main'"'"'
+    run: echo "on main"'
+
+# Workflow: outputs between jobs
+echo 'jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - id: ver
+        run: echo "version=1.0.0" >> $GITHUB_OUTPUT
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying ${{ needs.build.outputs.version }}"'
+
+# Workflow: common expressions reference
+echo '# Expressions:
+# ${{ github.event_name }}       - Event that triggered
+# ${{ github.ref }}              - Full ref (refs/heads/main)
+# ${{ github.ref_name }}         - Short ref (main)
+# ${{ github.sha }}              - Commit SHA
+# ${{ github.actor }}            - User who triggered
+# ${{ github.repository }}       - owner/repo
+# ${{ github.workspace }}        - Workspace path
+# ${{ github.run_id }}           - Run ID
+# ${{ github.run_number }}       - Run number
+# ${{ github.event.pull_request.number }}
+# ${{ secrets.MY_SECRET }}       - Secret
+# ${{ vars.MY_VARIABLE }}        - Variable
+# ${{ env.MY_ENV }}              - Environment variable
+# ${{ runner.os }}               - Runner OS
+# ${{ runner.arch }}             - Runner architecture
+# ${{ hashFiles("**/package-lock.json") }}'
+
+% github-actions, workflow-syntax, actions-reference
+
+# Workflow: actions/checkout
+echo 'steps:
+  - uses: actions/checkout@v4
+    with:
+      ref: main              # branch, tag, or SHA
+      fetch-depth: 0         # full history (0) or shallow (1)
+      token: ${{ secrets.PAT }}
+      submodules: recursive'
+
+# Workflow: actions/setup-node
+echo 'steps:
+  - uses: actions/setup-node@v4
+    with:
+      node-version: 20
+      cache: npm
+      registry-url: https://npm.pkg.github.com'
+
+# Workflow: actions/setup-go
+echo 'steps:
+  - uses: actions/setup-go@v5
+    with:
+      go-version: "1.22"
+      cache: true'
+
+# Workflow: actions/cache
+echo 'steps:
+  - uses: actions/cache@v4
+    with:
+      path: |
+        ~/.cache/go-build
+        ~/go/pkg/mod
+      key: ${{ runner.os }}-go-${{ hashFiles("**/go.sum") }}
+      restore-keys: |
+        ${{ runner.os }}-go-'
+
+# Workflow: actions/upload-artifact
+echo 'steps:
+  - uses: actions/upload-artifact@v4
+    with:
+      name: my-artifact
+      path: |
+        dist/
+        build/
+      retention-days: 5'
+
+# Workflow: actions/download-artifact
+echo 'steps:
+  - uses: actions/download-artifact@v4
+    with:
+      name: my-artifact
+      path: ./downloads'
+
+# Workflow: docker/login-action + docker/build-push-action
+echo 'steps:
+  - uses: docker/login-action@v3
+    with:
+      registry: ghcr.io
+      username: ${{ github.actor }}
+      password: ${{ secrets.GITHUB_TOKEN }}
+  - uses: docker/build-push-action@v5
+    with:
+      context: .
+      push: true
+      tags: ghcr.io/${{ github.repository }}:latest'
+
+# Workflow: caching npm dependencies
+echo 'steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.npm
+      key: ${{ runner.os }}-npm-${{ hashFiles("**/package-lock.json") }}
+      restore-keys: ${{ runner.os }}-npm-'
+
+# Workflow: caching pip dependencies
+echo 'steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.cache/pip
+      key: ${{ runner.os }}-pip-${{ hashFiles("**/requirements.txt") }}
+      restore-keys: ${{ runner.os }}-pip-'
+
+# Workflow: composite action structure
+echo 'name: My Composite Action
+description: Does something useful
+inputs:
+  name:
+    description: A name
+    required: true
+runs:
+  using: composite
+  steps:
+    - run: echo "Hello ${{ inputs.name }}"
+      shell: bash'
+
+% github-actions, workflow-syntax, reusable-workflows
+
+# Workflow: call a reusable workflow
+echo 'jobs:
+  call-workflow:
+    uses: owner/repo/.github/workflows/reusable.yml@main
+    with:
+      environment: production
+    secrets:
+      deploy_key: ${{ secrets.DEPLOY_KEY }}'
+
+# Workflow: reusable workflow definition
+echo 'on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+    secrets:
+      deploy_key:
+        required: true
+    outputs:
+      deploy_url:
+        description: Deployment URL
+        value: ${{ jobs.deploy.outputs.url }}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - id: deploy
+        run: echo "url=https://example.com" >> $GITHUB_OUTPUT'
+
+% github-actions, templates, go-ci
+
+# Template: Go CI workflow (lint + test + build)
+echo 'name: Go CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: golangci/golangci-lint-action@v4
+        with:
+          version: latest
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+      - run: go test -v -race -coverprofile=coverage.out ./...
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.out
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+      - run: go build -v ./...'
+
+% github-actions, templates, flutter-ci
+
+# Template: Flutter CI workflow (analyze + test + build)
+echo 'name: Flutter CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.x"
+          cache: true
+      - run: flutter pub get
+      - run: dart analyze --fatal-infos
+      - run: dart format --set-exit-if-changed .
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.x"
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+  build-android:
+    needs: [analyze, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.x"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: build/app/outputs/flutter-apk/app-release.apk
+  build-ios:
+    needs: [analyze, test]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.x"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign'
+
+% github-actions, templates, docker-build
+
+# Template: Docker build and push workflow
+echo 'name: Docker Build and Push
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max'
+
+% github-actions, templates, deploy-azure
+
+# Template: Deploy to Azure Web App workflow
+echo 'name: Deploy to Azure
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - uses: azure/webapps-deploy@v3
+        id: deploy
+        with:
+          app-name: my-app
+          package: .
+      - name: Azure logout
+        run: az logout'
+
+% github-actions, templates, release-tags
+
+# Template: Release with tags workflow
+echo 'name: Release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate changelog
+        id: changelog
+        run: |
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          git log $(git describe --tags --abbrev=0 HEAD^)..HEAD --pretty=format:"- %s" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+      - uses: softprops/action-gh-release@v2
+        with:
+          body: ${{ steps.changelog.outputs.changelog }}
+          generate_release_notes: true'
+
+% github-actions, templates, scheduled
+
+# Template: Scheduled job workflow
+echo 'name: Scheduled Tasks
+on:
+  schedule:
+    - cron: "0 0 * * *"  # daily at midnight UTC
+  workflow_dispatch:      # allow manual trigger
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run cleanup
+        run: echo "Running scheduled cleanup"
+      - name: Notify on failure
+        if: failure()
+        run: echo "Cleanup failed!"'

@@ -1,0 +1,607 @@
+% azure, redis, cache
+
+# Create Azure Redis Cache
+az redis create --name <redis_name> --resource-group <resource_group> --location <location> --sku <redis_sku> --vm-size <redis_vm_size>
+
+# List Redis caches in resource group
+az redis list --resource-group <resource_group> --output table
+
+# Show Redis cache info
+az redis show --name <redis_name> --resource-group <resource_group>
+
+# Show Redis access keys
+az redis list-keys --name <redis_name> --resource-group <resource_group>
+
+# Regenerate Redis access key
+az redis regenerate-keys --name <redis_name> --resource-group <resource_group> --key-type <redis_key_type>
+
+# Delete Redis cache
+az redis delete --name <redis_name> --resource-group <resource_group> --yes
+
+# Update Redis cache SKU (scale up/down)
+az redis update --name <redis_name> --resource-group <resource_group> --sku <redis_sku> --vm-size <redis_vm_size>
+
+# Add Redis firewall rule
+az redis firewall-rules create --name <redis_name> --resource-group <resource_group> --rule-name <firewall_rule_name> --start-ip <start_ip> --end-ip <end_ip>
+
+# List Redis firewall rules
+az redis firewall-rules list --name <redis_name> --resource-group <resource_group>
+
+# Remove Redis firewall rule
+az redis firewall-rules delete --name <redis_name> --resource-group <resource_group> --rule-name <firewall_rule_name>
+
+# Enable non-SSL port on Redis
+az redis update --name <redis_name> --resource-group <resource_group> --set enableNonSslPort=true
+
+# Disable non-SSL port on Redis
+az redis update --name <redis_name> --resource-group <resource_group> --set enableNonSslPort=false
+
+# Set Redis maxmemory-policy
+az redis update --name <redis_name> --resource-group <resource_group> --set redisConfiguration.maxmemory-policy=<maxmemory_policy>
+
+# Set Redis patch schedule (maintenance window)
+az redis patch-schedule create --name <redis_name> --resource-group <resource_group> --schedule-entries "[{\"dayOfWeek\":\"<day_of_week>\",\"startHourUtc\":<start_hour>}]"
+
+# Export Redis data to blob storage
+az redis export --name <redis_name> --resource-group <resource_group> --prefix <export_prefix> --container <blob_container_sas_url>
+
+# Import Redis data from blob storage
+az redis import --name <redis_name> --resource-group <resource_group> --files <blob_sas_url>
+
+# Force reboot Redis cache
+az redis force-reboot --name <redis_name> --resource-group <resource_group> --reboot-type <reboot_type>
+
+# List available Redis SKUs in a location
+az redis list-available-skus --location <location>
+
+# Show Redis cache properties (detailed)
+az redis show --name <redis_name> --resource-group <resource_group> --query "{name:name,sku:sku,host:hostName,port:sslPort,provisioningState:provisioningState}"
+
+# Connect to Azure Redis with redis-cli (SSL)
+redis-cli -h <redis_host> -p 6380 --tls -a <redis_access_key>
+
+# Connect to Azure Redis with redis-cli (non-SSL)
+redis-cli -h <redis_host> -p 6379 -a <redis_access_key>
+
+# Monitor Azure Redis with redis-cli
+redis-cli -h <redis_host> -p 6380 --tls -a <redis_access_key> MONITOR
+
+# Test connectivity to Azure Redis
+redis-cli -h <redis_host> -p 6380 --tls -a <redis_access_key> PING
+
+$ redis_name: echo -e "" --- --header "Redis cache name"
+$ redis_sku: echo -e "Basic\nStandard\nPremium" --- --header "Redis SKU"
+$ redis_vm_size: echo -e "c0\nc1\nc2\nc3\nc4\nc5\nc6\np1\np2\np3\np4\np5" --- --header "Redis VM size"
+$ redis_key_type: echo -e "Primary\nSecondary" --- --header "Key type"
+$ maxmemory_policy: echo -e "volatile-lru\nallkeys-lru\nvolatile-lfu\nallkeys-lfu\nvolatile-random\nallkeys-random\nvolatile-ttl\nnoeviction" --- --header "Maxmemory policy"
+$ reboot_type: echo -e "PrimaryNode\nSecondaryNode\nAllNodes" --- --header "Reboot type"
+$ day_of_week: echo -e "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday" --- --header "Day of week"
+$ start_hour: echo -e "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23" --- --header "Start hour (UTC)"
+$ redis_host: echo -e "" --- --header "Redis hostname (e.g., myredis.redis.cache.windows.net)"
+$ redis_access_key: echo -e "" --- --header "Redis access key"
+$ export_prefix: echo -e "" --- --header "Export prefix"
+$ blob_container_sas_url: echo -e "" --- --header "Blob container SAS URL"
+$ blob_sas_url: echo -e "" --- --header "Blob SAS URL"
+$ firewall_rule_name: echo -e "" --- --header "Firewall rule name"
+$ start_ip: echo -e "" --- --header "Start IP address"
+$ end_ip: echo -e "" --- --header "End IP address"
+
+% redis-cli, redis, commands, strings
+
+# redis-cli: Connect to Redis
+redis-cli -h <redis_host> -p <redis_port>
+
+# redis-cli: Connect with password
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password>
+
+# redis-cli: Connect with TLS
+redis-cli -h <redis_host> -p <redis_port> --tls -a <redis_password>
+
+# redis-cli: PING (test connection)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> PING
+
+# redis-cli: INFO (server information)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> INFO <info_section>
+
+# redis-cli: DBSIZE (number of keys)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> DBSIZE
+
+# redis-cli: SELECT database
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SELECT <db_number>
+
+# redis-cli: SET key value
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SET <key> "<value>"
+
+# redis-cli: SET with expiry (seconds)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SET <key> "<value>" EX <ttl_seconds>
+
+# redis-cli: GET key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> GET <key>
+
+# redis-cli: DEL key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> DEL <key>
+
+# redis-cli: EXISTS key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> EXISTS <key>
+
+# redis-cli: EXPIRE key seconds
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> EXPIRE <key> <ttl_seconds>
+
+# redis-cli: TTL key (time to live)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> TTL <key>
+
+# redis-cli: PERSIST key (remove expiry)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> PERSIST <key>
+
+# redis-cli: MSET (multiple set)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> MSET key1 "val1" key2 "val2" key3 "val3"
+
+# redis-cli: MGET (multiple get)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> MGET key1 key2 key3
+
+# redis-cli: INCR key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> INCR <key>
+
+# redis-cli: DECR key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> DECR <key>
+
+# redis-cli: INCRBY key amount
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> INCRBY <key> <amount>
+
+$ redis_port: echo -e "6379\n6380" --- --header "Redis port"
+$ redis_password: echo -e "" --- --header "Redis password"
+$ info_section: echo -e "server\nclients\nmemory\nstats\nreplication\ncpu\ncommandstats\nkeyspace\nall" --- --header "Info section"
+$ db_number: echo -e "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15" --- --header "Database number"
+$ key: echo -e "" --- --header "Key name"
+$ value: echo -e "" --- --header "Value"
+$ ttl_seconds: echo -e "60\n300\n900\n1800\n3600\n7200\n86400\n604800" --- --header "TTL in seconds"
+$ amount: echo -e "1\n5\n10\n50\n100" --- --header "Amount"
+
+% redis-cli, redis, commands, hashes
+
+# redis-cli: HSET hash field value
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HSET <hash_key> <field> "<value>"
+
+# redis-cli: HGET hash field
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HGET <hash_key> <field>
+
+# redis-cli: HGETALL hash
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HGETALL <hash_key>
+
+# redis-cli: HDEL hash field
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HDEL <hash_key> <field>
+
+# redis-cli: HKEYS hash (all field names)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HKEYS <hash_key>
+
+# redis-cli: HVALS hash (all values)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> HVALS <hash_key>
+
+$ hash_key: echo -e "" --- --header "Hash key name"
+$ field: echo -e "" --- --header "Field name"
+
+% redis-cli, redis, commands, lists
+
+# redis-cli: LPUSH (push to head of list)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> LPUSH <list_key> "<value>"
+
+# redis-cli: RPUSH (push to tail of list)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> RPUSH <list_key> "<value>"
+
+# redis-cli: LPOP (pop from head)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> LPOP <list_key>
+
+# redis-cli: RPOP (pop from tail)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> RPOP <list_key>
+
+# redis-cli: LRANGE (get range of list elements)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> LRANGE <list_key> <start_index> <end_index>
+
+# redis-cli: LLEN (list length)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> LLEN <list_key>
+
+$ list_key: echo -e "" --- --header "List key name"
+$ start_index: echo -e "0" --- --header "Start index"
+$ end_index: echo -e "-1\n9\n49\n99" --- --header "End index (-1 for all)"
+
+% redis-cli, redis, commands, sets
+
+# redis-cli: SADD (add member to set)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SADD <set_key> "<member>"
+
+# redis-cli: SMEMBERS (all members of set)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SMEMBERS <set_key>
+
+# redis-cli: SREM (remove member from set)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SREM <set_key> "<member>"
+
+# redis-cli: SISMEMBER (check membership)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SISMEMBER <set_key> "<member>"
+
+# redis-cli: SCARD (set cardinality)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SCARD <set_key>
+
+# redis-cli: SUNION (union of sets)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SUNION <set_key> <set_key_2>
+
+# redis-cli: SINTER (intersection of sets)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SINTER <set_key> <set_key_2>
+
+$ set_key: echo -e "" --- --header "Set key name"
+$ set_key_2: echo -e "" --- --header "Second set key name"
+$ member: echo -e "" --- --header "Member value"
+
+% redis-cli, redis, commands, sorted-sets
+
+# redis-cli: ZADD (add member with score)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZADD <zset_key> <score> "<member>"
+
+# redis-cli: ZRANGE (range by rank, ascending)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZRANGE <zset_key> <start_index> <end_index> WITHSCORES
+
+# redis-cli: ZRANGEBYSCORE (range by score)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZRANGEBYSCORE <zset_key> <min_score> <max_score> WITHSCORES
+
+# redis-cli: ZREM (remove member from sorted set)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZREM <zset_key> "<member>"
+
+# redis-cli: ZCARD (sorted set cardinality)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZCARD <zset_key>
+
+# redis-cli: ZSCORE (get score of member)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZSCORE <zset_key> "<member>"
+
+# redis-cli: ZRANK (get rank of member)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> ZRANK <zset_key> "<member>"
+
+$ zset_key: echo -e "" --- --header "Sorted set key name"
+$ score: echo -e "" --- --header "Score (number)"
+$ min_score: echo -e "-inf\n0\n1" --- --header "Min score (-inf for no limit)"
+$ max_score: echo -e "+inf\n100\n1000" --- --header "Max score (+inf for no limit)"
+
+% redis-cli, redis, commands, pubsub-streams
+
+# redis-cli: SUBSCRIBE to channel
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SUBSCRIBE <channel>
+
+# redis-cli: PUBLISH to channel
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> PUBLISH <channel> "<message>"
+
+# redis-cli: PSUBSCRIBE (pattern subscribe)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> PSUBSCRIBE "<pattern>"
+
+# redis-cli: XADD (add to stream)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> XADD <stream_key> '*' <field> "<value>"
+
+# redis-cli: XREAD (read from stream)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> XREAD COUNT 10 STREAMS <stream_key> 0
+
+# redis-cli: XRANGE (range of stream entries)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> XRANGE <stream_key> - +
+
+$ channel: echo -e "" --- --header "Channel name"
+$ message: echo -e "" --- --header "Message"
+$ pattern: echo -e "news.*\nchat.*\n*" --- --header "Pattern"
+$ stream_key: echo -e "" --- --header "Stream key name"
+
+% redis-cli, redis, commands, admin
+
+# redis-cli: KEYS pattern (find keys - use SCAN in production)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> KEYS "<key_pattern>"
+
+# redis-cli: SCAN (iterate keys safely)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SCAN 0 MATCH "<key_pattern>" COUNT 100
+
+# redis-cli: TYPE key (get type of key)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> TYPE <key>
+
+# redis-cli: MULTI (start transaction)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> MULTI
+
+# redis-cli: EXEC (execute transaction)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> EXEC
+
+# redis-cli: DISCARD (discard transaction)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> DISCARD
+
+# redis-cli: FLUSHDB (flush current database)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> FLUSHDB
+
+# redis-cli: FLUSHALL (flush all databases)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> FLUSHALL
+
+# redis-cli: CONFIG GET parameter
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> CONFIG GET <config_param>
+
+# redis-cli: CONFIG SET parameter value
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> CONFIG SET <config_param> "<config_value>"
+
+# redis-cli: SLOWLOG GET (recent slow queries)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> SLOWLOG GET 10
+
+# redis-cli: CLIENT LIST (connected clients)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> CLIENT LIST
+
+# redis-cli: CLIENT KILL by ID
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> CLIENT KILL ID <client_id>
+
+# redis-cli: MEMORY USAGE key
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> MEMORY USAGE <key>
+
+# redis-cli: DEBUG SLEEP seconds (testing)
+redis-cli -h <redis_host> -p <redis_port> -a <redis_password> DEBUG SLEEP <sleep_seconds>
+
+$ key_pattern: echo -e "*\nuser:*\nsession:*\ncache:*" --- --header "Key pattern"
+$ config_param: echo -e "maxmemory\nmaxmemory-policy\ntimeout\nhz\nlfu-log-factor\nlfu-decay-time\nslowlog-log-slower-than\nslowlog-max-len" --- --header "Config parameter"
+$ config_value: echo -e "" --- --header "Config value"
+$ client_id: echo -e "" --- --header "Client ID"
+$ sleep_seconds: echo -e "1\n5\n10" --- --header "Sleep seconds"
+
+% azure, cosmos-db, mongodb
+
+# Create Cosmos DB account with MongoDB API
+az cosmosdb create --name <cosmos_account> --resource-group <resource_group> --kind MongoDB --server-version <mongo_server_version> --locations regionName=<location> failoverPriority=0 isZoneRedundant=false
+
+# Create MongoDB database in Cosmos DB
+az cosmosdb mongodb database create --account-name <cosmos_account> --resource-group <resource_group> --name <mongo_database>
+
+# Create MongoDB collection in Cosmos DB
+az cosmosdb mongodb collection create --account-name <cosmos_account> --resource-group <resource_group> --database-name <mongo_database> --name <mongo_collection> --throughput <throughput_ru>
+
+# List MongoDB databases in Cosmos DB
+az cosmosdb mongodb database list --account-name <cosmos_account> --resource-group <resource_group> --output table
+
+# List MongoDB collections in a database
+az cosmosdb mongodb collection list --account-name <cosmos_account> --resource-group <resource_group> --database-name <mongo_database> --output table
+
+# Show Cosmos DB connection strings
+az cosmosdb keys list --name <cosmos_account> --resource-group <resource_group> --type connection-strings
+
+# Show Cosmos DB keys
+az cosmosdb keys list --name <cosmos_account> --resource-group <resource_group>
+
+# Regenerate Cosmos DB keys
+az cosmosdb keys regenerate --name <cosmos_account> --resource-group <resource_group> --key-kind <cosmos_key_kind>
+
+# Delete MongoDB database
+az cosmosdb mongodb database delete --account-name <cosmos_account> --resource-group <resource_group> --name <mongo_database> --yes
+
+# Delete MongoDB collection
+az cosmosdb mongodb collection delete --account-name <cosmos_account> --resource-group <resource_group> --database-name <mongo_database> --name <mongo_collection> --yes
+
+# Delete Cosmos DB account
+az cosmosdb delete --name <cosmos_account> --resource-group <resource_group> --yes
+
+# Update MongoDB collection throughput (RU/s)
+az cosmosdb mongodb collection throughput update --account-name <cosmos_account> --resource-group <resource_group> --database-name <mongo_database> --name <mongo_collection> --throughput <throughput_ru>
+
+# Migrate MongoDB collection to autoscale
+az cosmosdb mongodb collection throughput migrate --account-name <cosmos_account> --resource-group <resource_group> --database-name <mongo_database> --name <mongo_collection> --throughput-type autoscale
+
+# Configure Cosmos DB firewall (add IP)
+az cosmosdb update --name <cosmos_account> --resource-group <resource_group> --ip-range-filter "<ip_range>"
+
+# Enable public access for Cosmos DB
+az cosmosdb update --name <cosmos_account> --resource-group <resource_group> --enable-public-network true
+
+# Disable public access for Cosmos DB
+az cosmosdb update --name <cosmos_account> --resource-group <resource_group> --enable-public-network false
+
+# Show Cosmos DB backup info
+az cosmosdb show --name <cosmos_account> --resource-group <resource_group> --query "backupPolicy"
+
+# Set consistency level for Cosmos DB
+az cosmosdb update --name <cosmos_account> --resource-group <resource_group> --default-consistency-level <consistency_level>
+
+$ cosmos_account: echo -e "" --- --header "Cosmos DB account name"
+$ mongo_database: echo -e "" --- --header "MongoDB database name"
+$ mongo_collection: echo -e "" --- --header "MongoDB collection name"
+$ mongo_server_version: echo -e "4.2\n4.0\n3.6" --- --header "MongoDB server version"
+$ throughput_ru: echo -e "400\n1000\n4000\n10000\n20000" --- --header "Throughput (RU/s)"
+$ cosmos_key_kind: echo -e "primary\nsecondary\nprimaryReadonly\nsecondaryReadonly" --- --header "Key kind"
+$ consistency_level: echo -e "Strong\nBoundedStaleness\nSession\nConsistentPrefix\nEventual" --- --header "Consistency level"
+$ ip_range: echo -e "" --- --header "IP range (comma-separated, e.g., 1.2.3.4,5.6.7.8)"
+
+% azure, cosmos-db, mongosh
+
+# Connect to Azure Cosmos DB with mongosh
+mongosh "<cosmos_connection_string>"
+
+# mongosh: Show databases
+mongosh "<cosmos_connection_string>" --eval "show dbs"
+
+# mongosh: Switch to database
+mongosh "<cosmos_connection_string>" --eval "use <mongo_database>"
+
+# mongosh: Show collections
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); show collections"
+
+# mongosh: Insert one document
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.insertOne({name: 'example', created: new Date()})"
+
+# mongosh: Insert many documents
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.insertMany([{name: 'a'}, {name: 'b'}, {name: 'c'}])"
+
+# mongosh: Find all documents
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.find().pretty()"
+
+# mongosh: Find with filter
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.find({<field>: '<value>'}).pretty()"
+
+# mongosh: Find one document
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.findOne({<field>: '<value>'})"
+
+# mongosh: Update one document
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.updateOne({<field>: '<value>'}, {\$set: {updated: new Date()}})"
+
+# mongosh: Update many documents
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.updateMany({}, {\$set: {updated: new Date()}})"
+
+# mongosh: Delete one document
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.deleteOne({<field>: '<value>'})"
+
+# mongosh: Delete many documents
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.deleteMany({<field>: '<value>'})"
+
+# mongosh: Aggregate pipeline
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.aggregate([{\$match: {}}, {\$group: {_id: '\$<field>', count: {\$sum: 1}}}])"
+
+# mongosh: Create index
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.createIndex({<field>: 1})"
+
+# mongosh: Drop index
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.dropIndex('<index_name>')"
+
+# mongosh: Explain query
+mongosh "<cosmos_connection_string>" --eval "db = db.getSiblingDB('<mongo_database>'); db.<mongo_collection>.find({<field>: '<value>'}).explain('executionStats')"
+
+$ cosmos_connection_string: echo -e "" --- --header "Cosmos DB connection string"
+$ index_name: echo -e "" --- --header "Index name"
+
+% azure, postgresql, flexible-server
+
+# Create PostgreSQL flexible server
+az postgres flexible-server create --name <pg_server> --resource-group <resource_group> --location <location> --admin-user <pg_admin_user> --admin-password <pg_admin_password> --sku-name <pg_sku> --tier <pg_tier> --storage-size <pg_storage_gb> --version <pg_version>
+
+# List PostgreSQL flexible servers
+az postgres flexible-server list --resource-group <resource_group> --output table
+
+# Show PostgreSQL server info
+az postgres flexible-server show --name <pg_server> --resource-group <resource_group>
+
+# Delete PostgreSQL flexible server
+az postgres flexible-server delete --name <pg_server> --resource-group <resource_group> --yes
+
+# Start PostgreSQL server
+az postgres flexible-server start --name <pg_server> --resource-group <resource_group>
+
+# Stop PostgreSQL server
+az postgres flexible-server stop --name <pg_server> --resource-group <resource_group>
+
+# Restart PostgreSQL server
+az postgres flexible-server restart --name <pg_server> --resource-group <resource_group>
+
+# Update PostgreSQL server compute
+az postgres flexible-server update --name <pg_server> --resource-group <resource_group> --sku-name <pg_sku> --tier <pg_tier>
+
+# Update PostgreSQL server storage
+az postgres flexible-server update --name <pg_server> --resource-group <resource_group> --storage-size <pg_storage_gb>
+
+# Add PostgreSQL firewall rule
+az postgres flexible-server firewall-rule create --name <pg_server> --resource-group <resource_group> --rule-name <firewall_rule_name> --start-ip-address <start_ip> --end-ip-address <end_ip>
+
+# List PostgreSQL firewall rules
+az postgres flexible-server firewall-rule list --name <pg_server> --resource-group <resource_group> --output table
+
+# Remove PostgreSQL firewall rule
+az postgres flexible-server firewall-rule delete --name <pg_server> --resource-group <resource_group> --rule-name <firewall_rule_name> --yes
+
+# Allow all Azure services access to PostgreSQL
+az postgres flexible-server firewall-rule create --name <pg_server> --resource-group <resource_group> --rule-name AllowAzureServices --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
+
+# Show PostgreSQL connection string
+az postgres flexible-server show-connection-string --server-name <pg_server>
+
+# Connect to PostgreSQL with psql
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require"
+
+# Create PostgreSQL database
+az postgres flexible-server db create --server-name <pg_server> --resource-group <resource_group> --database-name <pg_database>
+
+# List PostgreSQL databases
+az postgres flexible-server db list --server-name <pg_server> --resource-group <resource_group> --output table
+
+# Delete PostgreSQL database
+az postgres flexible-server db delete --server-name <pg_server> --resource-group <resource_group> --database-name <pg_database> --yes
+
+# Create PostgreSQL user/role via psql
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -c "CREATE ROLE <new_role> WITH LOGIN PASSWORD '<new_role_password>';"
+
+# Grant privileges via psql
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -c "GRANT ALL PRIVILEGES ON DATABASE <pg_database> TO <new_role>;"
+
+# Show PostgreSQL server parameters
+az postgres flexible-server parameter list --server-name <pg_server> --resource-group <resource_group> --output table
+
+# Show specific server parameter
+az postgres flexible-server parameter show --server-name <pg_server> --resource-group <resource_group> --name <pg_parameter>
+
+# Update PostgreSQL server parameter
+az postgres flexible-server parameter set --server-name <pg_server> --resource-group <resource_group> --name <pg_parameter> --value "<pg_parameter_value>"
+
+# Configure PostgreSQL high availability
+az postgres flexible-server update --name <pg_server> --resource-group <resource_group> --high-availability <ha_mode>
+
+# Show PostgreSQL replicas
+az postgres flexible-server replica list --name <pg_server> --resource-group <resource_group> --output table
+
+# Create PostgreSQL read replica
+az postgres flexible-server replica create --replica-name <replica_name> --source-server <pg_server> --resource-group <resource_group>
+
+# Show PostgreSQL backup configuration
+az postgres flexible-server show --name <pg_server> --resource-group <resource_group> --query "backup"
+
+# Update backup retention days
+az postgres flexible-server update --name <pg_server> --resource-group <resource_group> --backup-retention <backup_retention_days>
+
+# Point-in-time restore PostgreSQL server
+az postgres flexible-server restore --name <restored_server_name> --resource-group <resource_group> --source-server <pg_server> --restore-time "<restore_timestamp>"
+
+# Configure PostgreSQL maintenance window
+az postgres flexible-server update --name <pg_server> --resource-group <resource_group> --maintenance-window "day=<maintenance_day>,hour=<start_hour>,minute=0"
+
+# Show PostgreSQL server logs
+az postgres flexible-server log list --name <pg_server> --resource-group <resource_group> --output table
+
+# Download PostgreSQL server log
+az postgres flexible-server log download --name <pg_server> --resource-group <resource_group> --file-name <log_file_name>
+
+# Enable PostgreSQL extension
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -c "CREATE EXTENSION IF NOT EXISTS <pg_extension>;"
+
+# List enabled PostgreSQL extensions
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -c "SELECT * FROM pg_extension;"
+
+# Disable PostgreSQL extension
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -c "DROP EXTENSION IF EXISTS <pg_extension>;"
+
+# Export PostgreSQL database with pg_dump
+pg_dump "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" --format=custom --file=<dump_file>
+
+# Import PostgreSQL database with pg_restore
+pg_restore --host=<pg_server>.postgres.database.azure.com --port=5432 --dbname=<pg_database> --username=<pg_admin_user> --no-owner --format=custom <dump_file>
+
+# Export PostgreSQL to SQL file
+pg_dump "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" --format=plain --file=<sql_file>
+
+# Import SQL file to PostgreSQL
+psql "host=<pg_server>.postgres.database.azure.com port=5432 dbname=<pg_database> user=<pg_admin_user> password=<pg_admin_password> sslmode=require" -f <sql_file>
+
+# Configure SSL mode for PostgreSQL
+az postgres flexible-server parameter set --server-name <pg_server> --resource-group <resource_group> --name require_secure_transport --value "<ssl_mode>"
+
+$ pg_server: echo -e "" --- --header "PostgreSQL server name"
+$ pg_admin_user: echo -e "" --- --header "Admin username"
+$ pg_admin_password: echo -e "" --- --header "Admin password"
+$ pg_database: echo -e "postgres" --- --header "Database name"
+$ pg_sku: echo -e "Standard_B1ms\nStandard_B2s\nStandard_D2s_v3\nStandard_D4s_v3\nStandard_D8s_v3\nStandard_D16s_v3\nStandard_E2s_v3\nStandard_E4s_v3" --- --header "PostgreSQL SKU"
+$ pg_tier: echo -e "Burstable\nGeneralPurpose\nMemoryOptimized" --- --header "PostgreSQL tier"
+$ pg_version: echo -e "16\n15\n14\n13" --- --header "PostgreSQL version"
+$ pg_storage_gb: echo -e "32\n64\n128\n256\n512\n1024\n2048" --- --header "Storage size (GB)"
+$ pg_parameter: echo -e "shared_preload_libraries\nmax_connections\nwork_mem\nmaintenance_work_mem\neffective_cache_size\nlog_min_duration_statement\nlog_statement\nshared_buffers\nwal_level\nmax_wal_senders\nrequire_secure_transport" --- --header "Parameter name"
+$ pg_parameter_value: echo -e "" --- --header "Parameter value"
+$ ha_mode: echo -e "ZoneRedundant\nSameZone\nDisabled" --- --header "HA mode"
+$ replica_name: echo -e "" --- --header "Replica server name"
+$ backup_retention_days: echo -e "7\n14\n21\n28\n35" --- --header "Backup retention (days)"
+$ restored_server_name: echo -e "" --- --header "Restored server name"
+$ restore_timestamp: echo -e "" --- --header "Restore timestamp (ISO 8601, e.g., 2024-01-15T10:30:00Z)"
+$ maintenance_day: echo -e "0\n1\n2\n3\n4\n5\n6" --- --header "Maintenance day (0=Sun, 6=Sat)"
+$ log_file_name: echo -e "" --- --header "Log file name"
+$ pg_extension: echo -e "pg_stat_statements\npostgis\nuuid-ossp\nhstore\npg_trgm\npgcrypto\ncitext\nbtree_gin\nbtree_gist\npg_partman\ntimescaledb" --- --header "PostgreSQL extension"
+$ new_role: echo -e "" --- --header "New role/user name"
+$ new_role_password: echo -e "" --- --header "New role password"
+$ dump_file: echo -e "backup.dump" --- --header "Dump file path"
+$ sql_file: echo -e "backup.sql" --- --header "SQL file path"
+$ ssl_mode: echo -e "ON\nOFF" --- --header "SSL mode (ON/OFF)"
+$ resource_group: echo -e "" --- --header "Resource group"
+$ location: echo -e "eastus\neastus2\nwestus\nwestus2\nwestus3\ncentralus\nnortheurope\nwesteurope\nsoutheastasia\neastasia\njapaneast\naustraliaeast\nuksouth\ncanadacentral\nbrazilsouth\nkoreacentral\nfrancecentral\ngermanywestcentral\nnorwayeast\nswedentcentral\nswitzerlandnorth" --- --header "Azure location"

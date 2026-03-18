@@ -1,0 +1,585 @@
+% go, init, modules
+
+# Initialize a new Go module
+go mod init <module_name>
+
+# Download all dependencies
+go mod download
+
+# Add missing and remove unused modules
+go mod tidy
+
+# Verify dependencies have expected checksums
+go mod verify
+
+# Show module dependency graph
+go mod graph
+
+# Copy dependencies to vendor directory
+go mod vendor
+
+# Edit go.mod (e.g. change Go version)
+go mod edit -go=<version>
+
+# Add a specific dependency
+go get <package>
+
+# Add a dependency at specific version
+go get <package>@<version>
+
+# Add a dependency at latest
+go get <package>@latest
+
+# Remove a dependency
+go get <package>@none
+
+# Upgrade all dependencies
+go get -u ./...
+
+# Upgrade only patch versions
+go get -u=patch ./...
+
+# Show why a module is needed
+go mod why <module>
+
+# Show the effective go.mod (with replacements resolved)
+go mod edit -json
+
+% go, build, compile
+
+# Build current package
+go build .
+
+# Build with output binary name
+go build -o <binary_name> .
+
+# Build a specific package
+go build ./<path>
+
+# Build all packages recursively
+go build ./...
+
+# Build for a specific OS and architecture
+GOOS=<os> GOARCH=<arch> go build -o <binary_name> .
+
+# Build with debug info stripped (smaller binary)
+go build -ldflags="-s -w" -o <binary_name> .
+
+# Build with version info injected via ldflags
+go build -ldflags="-X main.version=<version>" -o <binary_name> .
+
+# Build with race condition detector
+go build -race -o <binary_name> .
+
+# Build with compiler optimizations disabled (for debugging)
+go build -gcflags="all=-N -l" -o <binary_name> .
+
+# Build and show linker/compiler commands (verbose)
+go build -x .
+
+# Build without using cache
+go build -a .
+
+# Build with CGO disabled (static binary)
+CGO_ENABLED=0 go build -o <binary_name> .
+
+# Build fully static binary for Linux
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o <binary_name> .
+
+# Show build constraints and tags
+go build -tags "<tag>" .
+
+# Clean build cache
+go clean -cache
+
+# Clean test cache
+go clean -testcache
+
+# Clean everything (cache + binaries)
+go clean -cache -testcache -modcache
+
+$ os: echo -e "linux\ndarwin\nwindows\nfreebsd\nopenbsd" --- --header "Target OS"
+$ arch: echo -e "amd64\narm64\n386\narm\nmips64" --- --header "Target Arch"
+
+% go, run, execute
+
+# Run a Go file directly
+go run <file>.go
+
+# Run main package in current directory
+go run .
+
+# Run with arguments
+go run . <args>
+
+# Run a specific package
+go run ./<path>
+
+# Run a remote package directly
+go run <package>@latest
+
+% go, test, testing
+
+# Run tests in current package
+go test .
+
+# Run all tests recursively
+go test ./...
+
+# Run tests with verbose output
+go test -v ./...
+
+# Run a specific test function by name
+go test -run <test_name> ./...
+
+# Run a specific subtest
+go test -run <test_name>/<subtest_name> ./...
+
+# Run tests matching a regex pattern
+go test -run "<regex>" ./...
+
+# Run benchmarks
+go test -bench=. ./...
+
+# Run a specific benchmark
+go test -bench=<bench_name> ./...
+
+# Run benchmarks with memory allocation stats
+go test -bench=. -benchmem ./...
+
+# Run benchmarks N times
+go test -bench=. -count=<n> ./...
+
+# Run tests with race detector
+go test -race ./...
+
+# Run tests with coverage
+go test -cover ./...
+
+# Run tests and generate coverage profile
+go test -coverprofile=coverage.out ./...
+
+# View coverage in browser
+go tool cover -html=coverage.out
+
+# View coverage by function
+go tool cover -func=coverage.out
+
+# Run tests with short flag (skip long tests)
+go test -short ./...
+
+# Run tests with timeout
+go test -timeout <duration> ./...
+
+# Run tests and show CPU profile
+go test -cpuprofile=cpu.out -bench=. ./...
+
+# Run tests in parallel with N goroutines
+go test -parallel <n> ./...
+
+# Run tests with count (bypass cache)
+go test -count=1 ./...
+
+# List tests without running them
+go test -list ".*" ./...
+
+# Run tests in a single package and show failures only
+go test ./... 2>&1 | grep FAIL
+
+# Run fuzz tests
+go test -fuzz=<fuzz_name> -fuzztime=<duration> ./...
+
+$ duration: echo -e "30s\n1m\n5m\n10m\n30m" --- --header "Timeout"
+
+% go, format, lint
+
+# Format current file
+gofmt -w <file>.go
+
+# Format all Go files in current directory
+gofmt -w .
+
+# Format all Go files recursively
+gofmt -w -l ./...
+
+# Show diff of formatting changes (dry run)
+gofmt -d .
+
+# List files that need formatting
+gofmt -l .
+
+# Simplify code while formatting
+gofmt -s -w .
+
+# Format with goimports (adds/removes imports)
+goimports -w .
+
+# Format with goimports (dry run)
+goimports -d .
+
+# Run official Go formatter (same as gofmt)
+go fmt ./...
+
+% go, vet, analysis
+
+# Run Go vet on current package
+go vet .
+
+# Run Go vet on all packages
+go vet ./...
+
+# Run specific vet analyzer
+go vet -<analyzer> ./...
+
+# List all available vet analyzers
+go vet -help
+
+# Run staticcheck (if installed)
+staticcheck ./...
+
+# Run golangci-lint with all linters
+golangci-lint run ./...
+
+# Run golangci-lint verbose
+golangci-lint run -v ./...
+
+# Run golangci-lint with specific linters
+golangci-lint run --enable=<linter> ./...
+
+# List all available golangci-lint linters
+golangci-lint linters
+
+# Fix auto-fixable issues with golangci-lint
+golangci-lint run --fix ./...
+
+% go, tools, install
+
+# Install a Go tool/binary globally
+go install <package>@latest
+
+# Install a specific version
+go install <package>@<version>
+
+# Show where Go installs binaries
+go env GOPATH
+
+# Show Go binary install path
+go env GOBIN
+
+# Install common tools: goimports
+go install golang.org/x/tools/cmd/goimports@latest
+
+# Install common tools: golangci-lint
+go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
+# Install common tools: staticcheck
+go install honnef.co/go/tools/cmd/staticcheck@latest
+
+# Install common tools: dlv (debugger)
+go install github.com/go-delve/delve/cmd/dlv@latest
+
+# Install common tools: gopls (LSP)
+go install golang.org/x/tools/gopls@latest
+
+# Install common tools: air (hot reload)
+go install github.com/air-verse/air@latest
+
+# Install common tools: templ (HTML templates)
+go install github.com/a-h/templ/cmd/templ@latest
+
+# Install common tools: mockgen
+go install go.uber.org/mock/mockgen@latest
+
+# Install common tools: swag (Swagger docs)
+go install github.com/swaggo/swag/cmd/swag@latest
+
+% go, generate
+
+# Run go generate in current package
+go generate .
+
+# Run go generate in all packages
+go generate ./...
+
+# Run go generate verbose
+go generate -v ./...
+
+# Run a specific generator by comment pattern
+go generate -run "<regex>" ./...
+
+% go, doc, documentation
+
+# Show documentation for a package
+go doc <package>
+
+# Show documentation for a specific symbol
+go doc <package>.<Symbol>
+
+# Show documentation for a method
+go doc <package>.<Type>.<Method>
+
+# Show all documentation (unexported too)
+go doc -all <package>
+
+# Show source code of a symbol
+go doc -src <package>.<Symbol>
+
+# Start local documentation server
+godoc -http=:6060
+
+# Show doc for standard library package
+go doc fmt
+
+# Show doc for a function
+go doc fmt.Println
+
+% go, env, environment
+
+# Show all Go environment variables
+go env
+
+# Show a specific Go env variable
+go env <variable>
+
+# Show Go env as JSON
+go env -json
+
+# Set a Go environment variable
+go env -w <variable>=<value>
+
+# Unset a Go environment variable
+go env -u <variable>
+
+# Show Go version
+go version
+
+# Show Go version of a binary
+go version <binary>
+
+# Show GOROOT (Go installation)
+go env GOROOT
+
+# Show GOPATH (workspace)
+go env GOPATH
+
+# Show GOMODCACHE (module cache)
+go env GOMODCACHE
+
+# Show current module name
+go list -m
+
+# Enable Go modules explicitly
+go env -w GO111MODULE=on
+
+# Set Go proxy
+go env -w GOPROXY=https://proxy.golang.org,direct
+
+# Set private modules (skip proxy)
+go env -w GOPRIVATE=<domain>
+
+$ variable: echo -e "GOROOT\nGOPATH\nGOBIN\nGOMODCACHE\nGOOS\nGOARCH\nGOPROXY\nGOPRIVATE\nCGO_ENABLED\nGO111MODULE" --- --header "Variable"
+
+% go, list, inspect
+
+# List all packages in module
+go list ./...
+
+# List all packages with import paths
+go list -f '{{.ImportPath}}' ./...
+
+# List all dependencies of current module
+go list -m all
+
+# List direct dependencies only
+go list -m -f '{{if not .Indirect}}{{.Path}}{{end}}' all
+
+# List outdated dependencies
+go list -m -u all
+
+# List files in a package
+go list -f '{{.GoFiles}}' .
+
+# List test files in a package
+go list -f '{{.TestGoFiles}}' .
+
+# Show package info as JSON
+go list -json .
+
+# List all standard library packages
+go list std
+
+# Find which package provides a symbol
+go doc -all <package> | grep <symbol>
+
+% go, debug, delve
+
+# Start debugger on main package
+dlv debug .
+
+# Start debugger on a test
+dlv test .
+
+# Start debugger with arguments
+dlv debug . -- <args>
+
+# Attach debugger to running process
+dlv attach <pid>
+
+# Start debug server (for IDE/remote)
+dlv debug --headless --listen=:2345 .
+
+# Set a breakpoint (inside dlv)
+break <file>:<line>
+
+# Set breakpoint on function (inside dlv)
+break <package>.<Function>
+
+# Continue execution (inside dlv)
+continue
+
+# Step over (inside dlv)
+next
+
+# Step into (inside dlv)
+step
+
+# Step out (inside dlv)
+stepout
+
+# Print variable (inside dlv)
+print <variable>
+
+# Show goroutines (inside dlv)
+goroutines
+
+# Switch goroutine (inside dlv)
+goroutine <id>
+
+# Show stack trace (inside dlv)
+stack
+
+% go, profile, performance
+
+# Run CPU profiling
+go test -cpuprofile=cpu.out -bench=. ./...
+
+# Run memory profiling
+go test -memprofile=mem.out -bench=. ./...
+
+# Analyze profile with pprof (interactive)
+go tool pprof cpu.out
+
+# Analyze profile in browser
+go tool pprof -http=:8080 cpu.out
+
+# Show top functions by CPU
+go tool pprof -top cpu.out
+
+# Show call graph as SVG
+go tool pprof -svg cpu.out > profile.svg
+
+# Run trace
+go test -trace=trace.out ./...
+
+# View trace in browser
+go tool trace trace.out
+
+# Show binary size analysis
+go tool nm <binary> | sort -n -k 2
+
+% go, work, workspaces
+
+# Initialize a workspace
+go work init ./<module1> ./<module2>
+
+# Add a module to workspace
+go work use ./<path>
+
+# Remove a module from workspace
+go work edit -dropuse=./<path>
+
+# Sync workspace
+go work sync
+
+# Show workspace modules
+cat go.work
+
+% go, cross-compile, targets
+
+# List all supported OS/ARCH combinations
+go tool dist list
+
+# Build for Linux AMD64
+GOOS=linux GOARCH=amd64 go build -o <binary_name> .
+
+# Build for Linux ARM64
+GOOS=linux GOARCH=arm64 go build -o <binary_name> .
+
+# Build for macOS AMD64
+GOOS=darwin GOARCH=amd64 go build -o <binary_name> .
+
+# Build for macOS ARM64 (Apple Silicon)
+GOOS=darwin GOARCH=arm64 go build -o <binary_name> .
+
+# Build for Windows AMD64
+GOOS=windows GOARCH=amd64 go build -o <binary_name>.exe .
+
+# Build for WebAssembly
+GOOS=js GOARCH=wasm go build -o <binary_name>.wasm .
+
+% go, patterns, idioms
+
+# Create a simple HTTP server
+go run -v net/http
+
+# Check for data races in tests
+go test -race -count=1 ./...
+
+# Find all TODO/FIXME in Go files
+grep -rn "TODO\|FIXME\|HACK\|XXX" --include="*.go" .
+
+# Count lines of Go code
+find . -name "*.go" -not -path "./vendor/*" | xargs wc -l
+
+# Show assembly output for a function
+go build -gcflags="-S" . 2>&1 | grep -A 50 "<function_name>"
+
+# Show compiler escape analysis (heap vs stack)
+go build -gcflags="-m" . 2>&1
+
+# Show detailed escape analysis
+go build -gcflags="-m -m" . 2>&1
+
+# Show inlining decisions
+go build -gcflags="-m" . 2>&1 | grep "inlining"
+
+# Check for vulnerabilities in dependencies
+govulncheck ./...
+
+# Install govulncheck
+go install golang.org/x/vuln/cmd/govulncheck@latest
+
+% go, embed
+
+# Embed a file into binary (in Go source: //go:embed file.txt)
+go build .
+
+# Embed a directory (in Go source: //go:embed static/*)
+go build .
+
+# Show embedded files in a package
+go list -f '{{.EmbedFiles}}' .
+
+% go, air, hot-reload
+
+# Init air config file
+air init
+
+# Run with hot reload
+air
+
+# Run air with custom config
+air -c <config_file>
+
+# Run air with specific build command
+air -build.cmd "go build -o tmp/main ."

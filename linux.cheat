@@ -1,0 +1,1705 @@
+% linux, navigation, directories
+
+# Show current directory
+pwd
+
+# Change directory
+cd <directory>
+
+# Go to home directory
+cd ~
+
+# Go to previous directory
+cd -
+
+# Go up one directory
+cd ..
+
+# Go up two directories
+cd ../..
+
+# Create a directory
+mkdir <directory>
+
+# Create nested directories
+mkdir -p <path>/<nested>/<deep>
+
+# Remove empty directory
+rmdir <directory>
+
+# Remove directory and contents
+rm -rf <directory>
+
+# Show directory tree
+tree
+
+# Show directory tree with depth limit
+tree -L <depth>
+
+# Show directory tree with file sizes
+tree -sh
+
+# Show directory tree (directories only)
+tree -d
+
+# Show directory tree ignoring patterns
+tree -I "node_modules|.git|__pycache__"
+
+# Show directory size
+du -sh <directory>
+
+# Show directory sizes sorted
+du -sh */ | sort -rh
+
+# Show top N largest directories
+du -sh */ | sort -rh | head -<count>
+
+# Show disk usage of all subdirectories
+du -h --max-depth=1 <directory> | sort -rh
+
+% linux, eza, ls, list
+
+# List files (eza)
+eza
+
+# List files with details (long format)
+eza -l
+
+# List all files including hidden
+eza -la
+
+# List with file sizes in human readable
+eza -lh
+
+# List with icons
+eza -la --icons
+
+# List sorted by size
+eza -la --sort=size
+
+# List sorted by modification time (newest first)
+eza -la --sort=modified
+
+# List sorted by creation time
+eza -la --sort=created
+
+# List sorted by extension
+eza -la --sort=extension
+
+# List sorted by name
+eza -la --sort=name
+
+# List reversed order
+eza -la --sort=modified --reverse
+
+# List with git status indicators
+eza -la --git
+
+# List with git status and icons
+eza -la --git --icons
+
+# List as tree
+eza --tree
+
+# List as tree with depth limit
+eza --tree --level=<depth>
+
+# List as tree with icons
+eza --tree --icons --level=<depth>
+
+# List only directories
+eza -lD
+
+# List only files (no directories)
+eza -lf
+
+# List with extended attributes
+eza -la@
+
+# List with inode numbers
+eza -la --inode
+
+# List with header row
+eza -lh --header
+
+# List with color always
+eza -la --color=always
+
+# List with group info
+eza -lag
+
+# List one file per line
+eza -1
+
+# List with hyperlinks (clickable in terminal)
+eza -la --hyperlink
+
+# List filtering by glob pattern
+eza -la --glob="*.go"
+
+# List with no permissions column
+eza -la --no-permissions
+
+# List recursive
+eza -laR
+
+# Classic ls: list files
+ls
+
+# Classic ls: long format
+ls -la
+
+# Classic ls: human readable sizes
+ls -lah
+
+# Classic ls: sorted by time
+ls -lat
+
+# Classic ls: sorted by size
+ls -laS
+
+# Classic ls: recursive
+ls -laR
+
+# Classic ls: classify (append indicator)
+ls -laF
+
+% linux, cat, bat, read
+
+# Read a file (cat)
+cat <file>
+
+# Read file with line numbers (cat)
+cat -n <file>
+
+# Read file showing non-printing characters
+cat -A <file>
+
+# Read file showing tabs as ^I
+cat -T <file>
+
+# Concatenate multiple files
+cat <file1> <file2> > <output_file>
+
+# Read a file (bat - with syntax highlighting)
+bat <file>
+
+# Read file with specific language highlighting
+bat -l <language> <file>
+
+# Read file with line numbers (bat)
+bat -n <file>
+
+# Read file with no decoration (plain)
+bat -p <file>
+
+# Read file plain with no paging
+bat -pp <file>
+
+# Read file showing all non-printable characters
+bat -A <file>
+
+# Read specific line range
+bat --line-range <start>:<end> <file>
+
+# Read from line N to end
+bat --line-range <start>: <file>
+
+# Read with highlighted lines
+bat -H <line> <file>
+
+# Read with specific theme
+bat --theme=<theme> <file>
+
+# List available bat themes
+bat --list-themes
+
+# Read multiple files
+bat <file1> <file2>
+
+# Show file differences with bat
+bat --diff <file1> <file2>
+
+# Read stdin with bat
+echo "hello world" | bat -l json
+
+# Read and show file header only
+bat --style=header <file>
+
+# Read with grid and numbers
+bat --style=grid,numbers <file>
+
+# Read with all decorations
+bat --style=full <file>
+
+# Use bat as man pager
+MANPAGER="sh -c 'col -bx | bat -l man -p'" man <command>
+
+# Head: show first N lines
+head -n <count> <file>
+
+# Tail: show last N lines
+tail -n <count> <file>
+
+# Tail: follow file in real time
+tail -f <file>
+
+# Tail: follow and retry if file recreated
+tail -F <file>
+
+# Tail: follow multiple files
+tail -f <file1> <file2>
+
+# Show first and last lines
+(head -5 <file>; echo "..."; tail -5 <file>)
+
+# Show line count of a file
+wc -l <file>
+
+# Show word count
+wc -w <file>
+
+# Show character count
+wc -c <file>
+
+# Show lines, words, characters
+wc <file>
+
+$ theme: bat --list-themes 2>/dev/null | head -30 --- --header "Theme"
+$ language: echo -e "json\nyaml\ngo\npython\nrust\njavascript\ntypescript\nbash\ntoml\nhtml\ncss\nsql\nmarkdown\ndocker\nluamake\njava\ndart" --- --header "Language"
+
+% linux, grep, ripgrep, search-content
+
+# Search for pattern in a file
+grep "<pattern>" <file>
+
+# Search case insensitive
+grep -i "<pattern>" <file>
+
+# Search recursively in directory
+grep -rn "<pattern>" <directory>
+
+# Search recursively case insensitive
+grep -rni "<pattern>" <directory>
+
+# Search and show N lines of context
+grep -C <count> "<pattern>" <file>
+
+# Search and show N lines before match
+grep -B <count> "<pattern>" <file>
+
+# Search and show N lines after match
+grep -A <count> "<pattern>" <file>
+
+# Search for exact word match
+grep -w "<pattern>" <file>
+
+# Search inverted (non-matching lines)
+grep -v "<pattern>" <file>
+
+# Search and count matches
+grep -c "<pattern>" <file>
+
+# Search and show only matching part
+grep -o "<pattern>" <file>
+
+# Search for multiple patterns
+grep -E "<pattern1>|<pattern2>" <file>
+
+# Search and show only filenames with matches
+grep -rl "<pattern>" <directory>
+
+# Search and show filenames without matches
+grep -rL "<pattern>" <directory>
+
+# Search excluding directories
+grep -rn --exclude-dir={node_modules,.git,vendor} "<pattern>" <directory>
+
+# Search only in specific file types
+grep -rn --include="*.go" "<pattern>" <directory>
+
+# Search with extended regex
+grep -E "<regex>" <file>
+
+# Search with Perl regex
+grep -P "<regex>" <file>
+
+# Ripgrep: search pattern (faster than grep)
+rg "<pattern>"
+
+# Ripgrep: search case insensitive
+rg -i "<pattern>"
+
+# Ripgrep: search in specific file type
+rg -t <type> "<pattern>"
+
+# Ripgrep: search with context
+rg -C <count> "<pattern>"
+
+# Ripgrep: search only filenames
+rg -l "<pattern>"
+
+# Ripgrep: search with line numbers
+rg -n "<pattern>"
+
+# Ripgrep: search exact word
+rg -w "<pattern>"
+
+# Ripgrep: search inverted
+rg -v "<pattern>"
+
+# Ripgrep: search with replacement preview
+rg "<pattern>" -r "<replacement>"
+
+# Ripgrep: search with glob filter
+rg -g "*.go" "<pattern>"
+
+# Ripgrep: search excluding glob
+rg -g "!*.log" "<pattern>"
+
+# Ripgrep: search hidden files too
+rg --hidden "<pattern>"
+
+# Ripgrep: search with regex
+rg -e "<regex>"
+
+# Ripgrep: search multiline
+rg -U "<pattern>"
+
+# Ripgrep: search and count matches per file
+rg -c "<pattern>"
+
+# Ripgrep: search with stats summary
+rg --stats "<pattern>"
+
+# Ripgrep: search with JSON output
+rg --json "<pattern>"
+
+# Ripgrep: search sorted by file
+rg --sort=path "<pattern>"
+
+# Ripgrep: list supported file types
+rg --type-list
+
+$ type: echo -e "go\npy\njs\nts\nrust\njava\ncpp\nlua\nhtml\ncss\nsh\nyaml\njson\ntoml\ndart\nmd" --- --header "File Type"
+
+% linux, find, fd, search-files
+
+# Find files by name
+find <directory> -name "<pattern>"
+
+# Find files by name (case insensitive)
+find <directory> -iname "<pattern>"
+
+# Find only files (not directories)
+find <directory> -type f -name "<pattern>"
+
+# Find only directories
+find <directory> -type d -name "<pattern>"
+
+# Find files by extension
+find <directory> -name "*.<extension>"
+
+# Find files larger than size
+find <directory> -size +<size>
+
+# Find files smaller than size
+find <directory> -size -<size>
+
+# Find empty files
+find <directory> -empty -type f
+
+# Find empty directories
+find <directory> -empty -type d
+
+# Find files modified in last N days
+find <directory> -mtime -<days>
+
+# Find files modified more than N days ago
+find <directory> -mtime +<days>
+
+# Find files modified in last N minutes
+find <directory> -mmin -<minutes>
+
+# Find files by permission
+find <directory> -perm <permissions>
+
+# Find files owned by user
+find <directory> -user <owner>
+
+# Find files owned by group
+find <directory> -group <group>
+
+# Find and delete files
+find <directory> -name "<pattern>" -type f -delete
+
+# Find and execute command on each
+find <directory> -name "<pattern>" -exec <command> {} \;
+
+# Find and execute command (batch mode)
+find <directory> -name "<pattern>" -exec <command> {} +
+
+# Find excluding directory
+find <directory> -path "*/<exclude_dir>" -prune -o -name "<pattern>" -print
+
+# Find with max depth
+find <directory> -maxdepth <depth> -name "<pattern>"
+
+# Find with min depth
+find <directory> -mindepth <depth> -name "<pattern>"
+
+# Find symlinks
+find <directory> -type l
+
+# Find broken symlinks
+find <directory> -xtype l
+
+# fd: find files (faster than find)
+fd "<pattern>"
+
+# fd: find in specific directory
+fd "<pattern>" <directory>
+
+# fd: find by extension
+fd -e <extension>
+
+# fd: find only files
+fd -t f "<pattern>"
+
+# fd: find only directories
+fd -t d "<pattern>"
+
+# fd: find hidden files too
+fd -H "<pattern>"
+
+# fd: find ignored files (.gitignore)
+fd -I "<pattern>"
+
+# fd: find with max depth
+fd -d <depth> "<pattern>"
+
+# fd: find and execute command
+fd "<pattern>" -x <command>
+
+# fd: find by size
+fd -S +<size> -t f
+
+# fd: find changed in last N time
+fd --changed-within <duration>
+
+# fd: find with specific glob
+fd -g "<glob_pattern>"
+
+# fd: find excluding pattern
+fd -E "<exclude_pattern>" "<pattern>"
+
+# fd: find with full path match
+fd -p "<path_pattern>"
+
+# fd: find with absolute paths
+fd -a "<pattern>"
+
+# fd: find with color output
+fd --color=always "<pattern>"
+
+# fd: list all file extensions in directory
+fd -t f | sed 's/.*\.//' | sort | uniq -c | sort -rn
+
+$ size: echo -e "1k\n10k\n100k\n1M\n10M\n100M\n1G" --- --header "Size"
+$ duration: echo -e "10min\n1h\n6h\n1d\n3d\n7d\n30d" --- --header "Duration"
+
+% linux, sed, text-transform
+
+# Replace first occurrence per line
+sed 's/<pattern>/<replacement>/' <file>
+
+# Replace all occurrences
+sed 's/<pattern>/<replacement>/g' <file>
+
+# Replace case insensitive
+sed 's/<pattern>/<replacement>/gi' <file>
+
+# Replace and edit file in place
+sed -i 's/<pattern>/<replacement>/g' <file>
+
+# Replace and create backup
+sed -i.bak 's/<pattern>/<replacement>/g' <file>
+
+# Delete lines matching pattern
+sed '/<pattern>/d' <file>
+
+# Delete empty lines
+sed '/^$/d' <file>
+
+# Delete line N
+sed '<line_number>d' <file>
+
+# Delete range of lines
+sed '<start>,<end>d' <file>
+
+# Print only matching lines
+sed -n '/<pattern>/p' <file>
+
+# Print specific line
+sed -n '<line_number>p' <file>
+
+# Print range of lines
+sed -n '<start>,<end>p' <file>
+
+# Insert text before line N
+sed '<line_number>i\<text>' <file>
+
+# Append text after line N
+sed '<line_number>a\<text>' <file>
+
+# Replace on specific line only
+sed '<line_number>s/<pattern>/<replacement>/' <file>
+
+# Multiple replacements
+sed -e 's/<pattern1>/<replacement1>/g' -e 's/<pattern2>/<replacement2>/g' <file>
+
+# Remove leading whitespace
+sed 's/^[[:space:]]*//' <file>
+
+# Remove trailing whitespace
+sed 's/[[:space:]]*$//' <file>
+
+# Add prefix to every line
+sed 's/^/<prefix>/' <file>
+
+# Add suffix to every line
+sed 's/$/<suffix>/' <file>
+
+# Convert to uppercase
+sed 's/.*/\U&/' <file>
+
+# Convert to lowercase
+sed 's/.*/\L&/' <file>
+
+# Replace newlines with commas
+sed ':a;N;$!ba;s/\n/,/g' <file>
+
+% linux, awk, text-processing
+
+# Print specific column
+awk '{print $<column>}' <file>
+
+# Print multiple columns
+awk '{print $<col1>, $<col2>}' <file>
+
+# Print with custom separator
+awk -F'<delimiter>' '{print $<column>}' <file>
+
+# Print lines matching pattern
+awk '/<pattern>/' <file>
+
+# Print column where condition matches
+awk '$<column> == "<value>"' <file>
+
+# Print column where numeric condition
+awk '$<column> > <number>' <file>
+
+# Sum a numeric column
+awk '{sum += $<column>} END {print sum}' <file>
+
+# Average of a column
+awk '{sum += $<column>; count++} END {print sum/count}' <file>
+
+# Count lines matching pattern
+awk '/<pattern>/ {count++} END {print count}' <file>
+
+# Print unique values of a column
+awk -F'<delimiter>' '{print $<column>}' <file> | sort -u
+
+# Print line numbers with content
+awk '{print NR": "$0}' <file>
+
+# Print lines longer than N characters
+awk 'length > <count>' <file>
+
+# Print between two patterns
+awk '/<start_pattern>/,/<end_pattern>/' <file>
+
+# Replace field value
+awk -F'<delimiter>' -v OFS='<delimiter>' '{$<column>="<value>"; print}' <file>
+
+# Print last column
+awk '{print $NF}' <file>
+
+# Print second to last column
+awk '{print $(NF-1)}' <file>
+
+# Remove duplicate lines (preserving order)
+awk '!seen[$0]++' <file>
+
+# Transpose rows and columns
+awk '{for(i=1;i<=NF;i++) a[NR][i]=$i} END {for(i=1;i<=NF;i++){for(j=1;j<=NR;j++) printf "%s ",a[j][i]; print ""}}' <file>
+
+# CSV to TSV
+awk -F',' -v OFS='\t' '{$1=$1; print}' <file>
+
+# Print with formatted output
+awk '{printf "%-20s %10s\n", $1, $2}' <file>
+
+% linux, sort, uniq, count
+
+# Sort file alphabetically
+sort <file>
+
+# Sort in reverse order
+sort -r <file>
+
+# Sort numerically
+sort -n <file>
+
+# Sort numerically reverse (largest first)
+sort -rn <file>
+
+# Sort by specific column
+sort -k<column> <file>
+
+# Sort by specific column numerically
+sort -k<column> -n <file>
+
+# Sort with specific delimiter
+sort -t'<delimiter>' -k<column> <file>
+
+# Sort human-readable sizes (1K, 2M, 3G)
+sort -h <file>
+
+# Sort and remove duplicates
+sort -u <file>
+
+# Sort in place
+sort -o <file> <file>
+
+# Sort by month name
+sort -M <file>
+
+# Stable sort (preserve order of equal elements)
+sort -s -k<column> <file>
+
+# Check if file is sorted
+sort -c <file>
+
+# Remove duplicate adjacent lines
+uniq <file>
+
+# Count occurrences of each line
+uniq -c <file>
+
+# Show only duplicate lines
+uniq -d <file>
+
+# Show only unique lines (no duplicates)
+uniq -u <file>
+
+# Count and sort by frequency
+sort <file> | uniq -c | sort -rn
+
+# Top N most frequent lines
+sort <file> | uniq -c | sort -rn | head -<count>
+
+# Case insensitive unique
+sort -f <file> | uniq -i
+
+% linux, xargs, parallel
+
+# Pipe to xargs (execute command with stdin)
+<command1> | xargs <command2>
+
+# xargs with placeholder
+<command1> | xargs -I {} <command2> {}
+
+# xargs with max arguments per command
+<command1> | xargs -n <max_args> <command2>
+
+# xargs with parallel execution
+<command1> | xargs -P <jobs> <command2>
+
+# xargs with null delimiter (handle spaces in filenames)
+find . -name "*.log" -print0 | xargs -0 rm
+
+# xargs with confirmation prompt
+<command1> | xargs -p <command2>
+
+# xargs: delete files found by fd
+fd -e log | xargs rm
+
+# xargs: grep in files found by fd
+fd -e go | xargs grep "<pattern>"
+
+# xargs: batch rename files
+ls *.txt | xargs -I {} mv {} {}.bak
+
+# GNU parallel: run command in parallel
+<command1> | parallel <command2>
+
+# GNU parallel: run with N jobs
+<command1> | parallel -j <jobs> <command2>
+
+# GNU parallel: run with progress
+<command1> | parallel --progress <command2>
+
+# GNU parallel: run command for each argument
+parallel <command> ::: <arg1> <arg2> <arg3>
+
+# GNU parallel: run on multiple hosts via SSH
+parallel --sshlogin <user>@<host1>,<user>@<host2> <command> ::: <args>
+
+% linux, tar, zip, compress
+
+# Create tar archive
+tar -cf <archive>.tar <files_or_dirs>
+
+# Create tar.gz archive (compressed)
+tar -czf <archive>.tar.gz <files_or_dirs>
+
+# Create tar.bz2 archive
+tar -cjf <archive>.tar.bz2 <files_or_dirs>
+
+# Create tar.xz archive (best compression)
+tar -cJf <archive>.tar.xz <files_or_dirs>
+
+# Create tar.zst archive (fast + good compression)
+tar -cf <archive>.tar.zst --zstd <files_or_dirs>
+
+# Create archive with verbose output
+tar -czvf <archive>.tar.gz <files_or_dirs>
+
+# Create archive excluding patterns
+tar -czf <archive>.tar.gz --exclude='<pattern>' <files_or_dirs>
+
+# Create archive excluding multiple patterns
+tar -czf <archive>.tar.gz --exclude='node_modules' --exclude='.git' --exclude='*.log' <files_or_dirs>
+
+# List contents of archive
+tar -tf <archive>.tar.gz
+
+# List contents with details
+tar -tvf <archive>.tar.gz
+
+# Extract tar archive
+tar -xf <archive>.tar
+
+# Extract tar.gz archive
+tar -xzf <archive>.tar.gz
+
+# Extract tar.bz2 archive
+tar -xjf <archive>.tar.bz2
+
+# Extract tar.xz archive
+tar -xJf <archive>.tar.xz
+
+# Extract tar.zst archive
+tar -xf <archive>.tar.zst --zstd
+
+# Extract to specific directory
+tar -xzf <archive>.tar.gz -C <directory>
+
+# Extract specific files from archive
+tar -xzf <archive>.tar.gz <specific_file>
+
+# Extract with verbose
+tar -xzvf <archive>.tar.gz
+
+# Create zip archive
+zip -r <archive>.zip <files_or_dirs>
+
+# Create zip excluding patterns
+zip -r <archive>.zip <files_or_dirs> -x "<pattern>"
+
+# List zip contents
+unzip -l <archive>.zip
+
+# Extract zip
+unzip <archive>.zip
+
+# Extract zip to specific directory
+unzip <archive>.zip -d <directory>
+
+# Extract specific file from zip
+unzip <archive>.zip <specific_file>
+
+# Compress a single file with gzip
+gzip <file>
+
+# Decompress gzip
+gunzip <file>.gz
+
+# Compress keeping original
+gzip -k <file>
+
+# Compress with best compression
+gzip -9 <file>
+
+# Compress with zstd (fast)
+zstd <file>
+
+# Decompress zstd
+zstd -d <file>.zst
+
+# Compress with zstd best compression
+zstd -19 <file>
+
+# Show archive size vs original
+gzip -l <file>.gz
+
+% linux, permissions, ownership
+
+# Show file permissions
+ls -la <file>
+
+# Show permissions in octal
+stat -c '%a %n' <file>
+
+# Change permissions (symbolic)
+chmod u+x <file>
+
+# Change permissions (octal)
+chmod <permissions> <file>
+
+# Change permissions recursively
+chmod -R <permissions> <directory>
+
+# Make file executable
+chmod +x <file>
+
+# Remove execute permission
+chmod -x <file>
+
+# Set read-only
+chmod 444 <file>
+
+# Set read-write for owner, read for others
+chmod 644 <file>
+
+# Set full permissions for owner, read-execute for others
+chmod 755 <file>
+
+# Change owner
+sudo chown <owner> <file>
+
+# Change owner and group
+sudo chown <owner>:<group> <file>
+
+# Change owner recursively
+sudo chown -R <owner>:<group> <directory>
+
+# Change group only
+sudo chgrp <group> <file>
+
+# Change group recursively
+sudo chgrp -R <group> <directory>
+
+# Copy permissions from another file
+chmod --reference=<reference_file> <file>
+
+# Set sticky bit on directory
+chmod +t <directory>
+
+# Set SUID bit
+chmod u+s <file>
+
+# Set SGID bit
+chmod g+s <directory>
+
+# Show ACL permissions
+getfacl <file>
+
+# Set ACL permission
+setfacl -m u:<user>:rwx <file>
+
+# Remove ACL permission
+setfacl -x u:<user> <file>
+
+# Remove all ACL permissions
+setfacl -b <file>
+
+% linux, processes, jobs, manage
+
+# Show all processes
+ps aux
+
+# Show all processes tree
+ps auxf
+
+# Show processes for current user
+ps ux
+
+# Show process tree
+pstree
+
+# Show process tree with PIDs
+pstree -p
+
+# Find process by name
+ps aux | grep <process_name>
+
+# Find PID by name
+pgrep <process_name>
+
+# Find PID by exact name
+pgrep -x <process_name>
+
+# Show top processes (interactive)
+top
+
+# Show top processes (htop, better UI)
+htop
+
+# Show top processes (btop, modern)
+btop
+
+# Kill process by PID
+kill <pid>
+
+# Kill process forcefully
+kill -9 <pid>
+
+# Kill process by name
+pkill <process_name>
+
+# Kill all processes by name
+killall <process_name>
+
+# Send signal to process
+kill -<signal> <pid>
+
+# List all available signals
+kill -l
+
+# Run command in background
+<command> &
+
+# List background jobs
+jobs
+
+# Bring job to foreground
+fg %<job_number>
+
+# Send job to background
+bg %<job_number>
+
+# Disown a background job
+disown %<job_number>
+
+# Disown all background jobs
+disown -a
+
+# Run command immune to hangups
+nohup <command> &
+
+# Run command immune to hangups with log
+nohup <command> > output.log 2>&1 &
+
+# Show process using a port
+lsof -i :<port>
+
+# Show process using a file
+lsof <file>
+
+# Show all network connections by process
+lsof -i -P -n
+
+# Show files opened by a process
+lsof -p <pid>
+
+# Show open file count by process
+lsof -p <pid> | wc -l
+
+# Wait for a process to finish
+wait <pid>
+
+# Show process resource limits
+ulimit -a
+
+# Set max open files
+ulimit -n <count>
+
+# Run command with nice priority
+nice -n <priority> <command>
+
+# Change priority of running process
+renice -n <priority> -p <pid>
+
+# Run command with timeout
+timeout <duration> <command>
+
+# Watch command output (refresh every N seconds)
+watch -n <seconds> "<command>"
+
+# Watch with differences highlighted
+watch -d "<command>"
+
+# Watch with color support
+watch --color "<command>"
+
+$ signal: echo -e "SIGTERM\nSIGKILL\nSIGHUP\nSIGINT\nSIGUSR1\nSIGUSR2\nSIGSTOP\nSIGCONT" --- --header "Signal"
+$ priority: echo -e "-20\n-10\n0\n10\n19" --- --header "Priority (-20=highest, 19=lowest)"
+
+% linux, disk, storage, mount
+
+# Show disk usage of all mounted filesystems
+df -h
+
+# Show disk usage of specific path
+df -h <path>
+
+# Show disk usage with filesystem type
+df -hT
+
+# Show inode usage
+df -hi
+
+# Show directory size
+du -sh <directory>
+
+# Show sizes of immediate subdirectories
+du -sh */
+
+# Show all subdirectory sizes sorted
+du -h --max-depth=1 | sort -rh
+
+# Show top N largest files in directory
+find <directory> -type f -exec du -h {} + | sort -rh | head -<count>
+
+# Show top N largest files on entire system
+sudo find / -type f -size +100M -exec du -h {} + 2>/dev/null | sort -rh | head -<count>
+
+# Show block device info
+lsblk
+
+# Show block devices with filesystem
+lsblk -f
+
+# Mount a device
+sudo mount <device> <mount_point>
+
+# Mount with specific filesystem
+sudo mount -t <filesystem> <device> <mount_point>
+
+# Unmount a device
+sudo umount <mount_point>
+
+# Force unmount
+sudo umount -f <mount_point>
+
+# Lazy unmount (unmount when not busy)
+sudo umount -l <mount_point>
+
+# Show all mounts
+mount | column -t
+
+# Show mounted filesystems
+findmnt
+
+# Show mounted filesystems as tree
+findmnt --tree
+
+# Check filesystem
+sudo fsck <device>
+
+# Show UUID of devices
+sudo blkid
+
+# Create ext4 filesystem
+sudo mkfs.ext4 <device>
+
+# Show SMART disk health
+sudo smartctl -a <device>
+
+# Show disk I/O stats
+iostat -xz 1 3
+
+# Monitor I/O in real time
+iotop
+
+# Show storage overview (ncdu - interactive)
+ncdu <directory>
+
+$ filesystem: echo -e "ext4\nbtrfs\nxfs\nntfs\nvfat\nexfat\ntmpfs" --- --header "Filesystem"
+
+% linux, network, connectivity
+
+# Show IP addresses
+ip addr show
+
+# Show IPv4 addresses only
+ip -4 addr show
+
+# Show specific interface
+ip addr show <interface>
+
+# Show routing table
+ip route show
+
+# Show default gateway
+ip route | grep default
+
+# Add static route
+sudo ip route add <network>/<mask> via <gateway>
+
+# Delete static route
+sudo ip route del <network>/<mask>
+
+# Show network interfaces
+ip link show
+
+# Bring interface up
+sudo ip link set <interface> up
+
+# Bring interface down
+sudo ip link set <interface> down
+
+# Show ARP table
+ip neigh show
+
+# Show DNS resolution
+dig <domain>
+
+# Show DNS with short answer
+dig +short <domain>
+
+# Show DNS trace
+dig +trace <domain>
+
+# Show DNS for specific record type
+dig <domain> <record_type>
+
+# Resolve hostname
+nslookup <domain>
+
+# Resolve with specific DNS server
+nslookup <domain> <dns_server>
+
+# Show host info
+host <domain>
+
+# Ping a host
+ping -c <count> <host>
+
+# Ping with specific interval
+ping -c <count> -i <interval> <host>
+
+# Traceroute to host
+traceroute <host>
+
+# Traceroute with ICMP
+traceroute -I <host>
+
+# MTR (combined ping + traceroute, interactive)
+mtr <host>
+
+# MTR report mode
+mtr --report -c <count> <host>
+
+# Show listening ports
+ss -tlnp
+
+# Show all TCP connections
+ss -tunap
+
+# Show connections by state
+ss -t state <state>
+
+# Show socket statistics summary
+ss -s
+
+# Show connections to specific port
+ss -tunap | grep :<port>
+
+# Test TCP connection to port
+nc -zv <host> <port>
+
+# Test TCP with timeout
+nc -zv -w <seconds> <host> <port>
+
+# Scan port range
+nc -zv <host> <start_port>-<end_port>
+
+# Download a file
+curl -O <url>
+
+# Download with custom filename
+curl -o <output_file> <url>
+
+# Download following redirects
+curl -L -O <url>
+
+# Download silently
+curl -sL -o <output_file> <url>
+
+# Download with progress bar
+curl -# -O <url>
+
+# Show HTTP headers
+curl -I <url>
+
+# Send GET request with verbose
+curl -v <url>
+
+# Send POST with JSON
+curl -X POST -H "Content-Type: application/json" -d '<json_data>' <url>
+
+# Download with wget
+wget <url>
+
+# Download with custom filename
+wget -O <output_file> <url>
+
+# Download recursively
+wget -r -l <depth> <url>
+
+# Mirror a website
+wget --mirror --convert-links --adjust-extension --page-requisites --no-parent <url>
+
+# Resume interrupted download
+wget -c <url>
+
+# Show public IP
+curl -s ifconfig.me
+
+# Show public IP (alternative)
+curl -s icanhazip.com
+
+# Show bandwidth usage per interface
+vnstat
+
+# Show bandwidth live
+vnstat -l
+
+# Show Wi-Fi networks
+nmcli device wifi list
+
+# Connect to Wi-Fi
+nmcli device wifi connect <ssid> password <wifi_password>
+
+# Show network connections (NetworkManager)
+nmcli connection show
+
+# Show active connections
+nmcli connection show --active
+
+$ record_type: echo -e "A\nAAAA\nCNAME\nMX\nNS\nTXT\nSOA\nSRV\nPTR" --- --header "Record Type"
+$ state: echo -e "established\nlistening\nclose-wait\ntime-wait\nsyn-sent\nsyn-recv" --- --header "State"
+$ interface: ip link show | awk -F': ' '/^[0-9]/ {print $2}' --- --header "Interface"
+
+% linux, systemd, services
+
+# List all services
+systemctl list-units --type=service
+
+# List running services
+systemctl list-units --type=service --state=running
+
+# List enabled services
+systemctl list-unit-files --type=service --state=enabled
+
+# Show service status
+systemctl status <service>
+
+# Start a service
+sudo systemctl start <service>
+
+# Stop a service
+sudo systemctl stop <service>
+
+# Restart a service
+sudo systemctl restart <service>
+
+# Reload service config (without restart)
+sudo systemctl reload <service>
+
+# Enable service on boot
+sudo systemctl enable <service>
+
+# Disable service on boot
+sudo systemctl disable <service>
+
+# Enable and start service
+sudo systemctl enable --now <service>
+
+# Disable and stop service
+sudo systemctl disable --now <service>
+
+# Show service dependencies
+systemctl list-dependencies <service>
+
+# Show failed services
+systemctl --failed
+
+# Reload systemd daemon
+sudo systemctl daemon-reload
+
+# Mask a service (prevent starting)
+sudo systemctl mask <service>
+
+# Unmask a service
+sudo systemctl unmask <service>
+
+# Show service logs
+journalctl -u <service>
+
+# Show service logs (last N lines)
+journalctl -u <service> -n <count>
+
+# Follow service logs
+journalctl -u <service> -f
+
+# Show logs since time
+journalctl -u <service> --since "<time>"
+
+# Show logs between times
+journalctl -u <service> --since "<start_time>" --until "<end_time>"
+
+# Show boot logs
+journalctl -b
+
+# Show previous boot logs
+journalctl -b -1
+
+# Show logs by priority
+journalctl -p <log_priority>
+
+# Show journal disk usage
+journalctl --disk-usage
+
+# Clean old journal entries (keep last N days)
+sudo journalctl --vacuum-time=<days>d
+
+# Clean old journal entries (keep max size)
+sudo journalctl --vacuum-size=<size>
+
+# Show system timers (scheduled tasks)
+systemctl list-timers
+
+# Show system targets
+systemctl list-units --type=target
+
+$ service: systemctl list-units --type=service --state=running --no-legend | awk '{print $1}' --- --header "Service"
+$ log_priority: echo -e "emerg\nalert\ncrit\nerr\nwarning\nnotice\ninfo\ndebug" --- --header "Priority"
+
+% linux, users, groups
+
+# Show current user
+whoami
+
+# Show current user ID and groups
+id
+
+# Show another user's info
+id <username>
+
+# Show all logged-in users
+who
+
+# Show logged-in users (detailed)
+w
+
+# Show last logins
+last -n <count>
+
+# Show last logins for specific user
+last <username>
+
+# Show failed login attempts
+sudo lastb -n <count>
+
+# List all users
+getent passwd | cut -d: -f1
+
+# List regular users (UID >= 1000)
+awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd
+
+# List all groups
+getent group | cut -d: -f1
+
+# Show groups for current user
+groups
+
+# Show groups for specific user
+groups <username>
+
+# Create a new user
+sudo useradd -m -s /bin/bash <username>
+
+# Create user with full name
+sudo useradd -m -s /bin/bash -c "<full_name>" <username>
+
+# Create user in specific groups
+sudo useradd -m -s /bin/bash -G <groups> <username>
+
+# Set user password
+sudo passwd <username>
+
+# Delete user
+sudo userdel <username>
+
+# Delete user and home directory
+sudo userdel -r <username>
+
+# Lock user account
+sudo usermod -L <username>
+
+# Unlock user account
+sudo usermod -U <username>
+
+# Add user to group
+sudo usermod -aG <group> <username>
+
+# Change user's shell
+sudo usermod -s <shell> <username>
+
+# Change user's home directory
+sudo usermod -d <new_home> -m <username>
+
+# Create a group
+sudo groupadd <group>
+
+# Delete a group
+sudo groupdel <group>
+
+# Switch to another user
+su - <username>
+
+# Run command as another user
+sudo -u <username> <command>
+
+# Edit sudoers file
+sudo visudo
+
+# Show sudo privileges for current user
+sudo -l
+
+% linux, environment, variables, shell
+
+# Show all environment variables
+env
+
+# Show specific variable
+echo $<var_name>
+
+# Set variable for current session
+export <var_name>="<value>"
+
+# Unset variable
+unset <var_name>
+
+# Add to PATH
+export PATH="$PATH:<new_path>"
+
+# Show PATH formatted
+echo $PATH | tr ':' '\n'
+
+# Set variable permanently (bash)
+echo 'export <var_name>="<value>"' >> ~/.bashrc
+
+# Set variable permanently (fish)
+set -Ux <var_name> "<value>"
+
+# Source/reload shell config (bash)
+source ~/.bashrc
+
+# Source/reload shell config (fish)
+source ~/.config/fish/config.fish
+
+# Show shell history
+history
+
+# Search history
+history | grep "<pattern>"
+
+# Clear history
+history -c
+
+# Show command aliases
+alias
+
+# Create an alias
+alias <alias_name>='<command>'
+
+# Remove an alias
+unalias <alias_name>
+
+# Show which binary is used
+which <command>
+
+# Show all locations of a command
+whereis <command>
+
+# Show command type (alias, builtin, file)
+type <command>
+
+# Show shell PID
+echo $$
+
+# Show last command exit code
+echo $?
+
+# Show number of arguments
+echo $#
+
+# Run previous command
+!!
+
+# Run previous command with sudo
+sudo !!
+
+# Run last command starting with pattern
+!<pattern>
+
+# Show current date
+date
+
+# Show date in specific format
+date +"%Y-%m-%d %H:%M:%S"
+
+# Show epoch timestamp
+date +%s
+
+# Convert epoch to date
+date -d @<epoch>
+
+# Show calendar
+cal
+
+# Show calendar for specific month
+cal <month> <year>
+
+# Calculate expression
+echo "<expression>" | bc
+
+# Calculate with floating point
+echo "scale=2; <expression>" | bc
+
+% linux, misc, oneliners, tricks
+
+# Count files in directory
+find <directory> -type f | wc -l
+
+# Count files by extension
+find <directory> -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn
+
+# Show largest files recursively
+find <directory> -type f -exec du -h {} + 2>/dev/null | sort -rh | head -20
+
+# Replace text in multiple files
+find <directory> -name "<pattern>" -exec sed -i 's/<old>/<new>/g' {} +
+
+# Compare two files
+diff <file1> <file2>
+
+# Compare two files side by side
+diff -y <file1> <file2>
+
+# Compare two files with color (delta)
+delta <file1> <file2>
+
+# Compare two directories
+diff -rq <dir1> <dir2>
+
+# Generate random string
+openssl rand -hex <length>
+
+# Generate random password
+openssl rand -base64 <length>
+
+# Generate UUID
+uuidgen
+
+# Calculate file checksum (SHA256)
+sha256sum <file>
+
+# Calculate file checksum (MD5)
+md5sum <file>
+
+# Verify checksum
+sha256sum -c <checksum_file>
+
+# Show system info (neofetch)
+neofetch
+
+# Show system info (fastfetch)
+fastfetch
+
+# Clear terminal
+clear
+
+# Reset terminal (fix broken display)
+reset
+
+# Show command cheat sheet
+tldr <command>
+
+# Show command manual
+man <command>
+
+# Show quick command help
+<command> --help
+
+# Create a symbolic link
+ln -s <target> <link>
+
+# Show real path of a symlink
+readlink -f <link>
+
+# Repeat a command N times
+for i in $(seq 1 <count>); do <command>; done
+
+# Run command every N seconds
+while true; do <command>; sleep <seconds>; done
+
+# Redirect stdout and stderr to file
+<command> > <output_file> 2>&1
+
+# Redirect stdout to file and stderr to another
+<command> > <stdout_file> 2> <stderr_file>
+
+# Append stdout to file
+<command> >> <output_file>
+
+# Discard all output
+<command> > /dev/null 2>&1
+
+# Tee: output to terminal and file
+<command> | tee <output_file>
+
+# Tee: append to file
+<command> | tee -a <output_file>
+
+# Show ASCII table
+man ascii
+
+# Convert between bases
+printf "Decimal: %d\nHex: 0x%x\nOctal: 0%o\nBinary: " <number> <number> <number> && echo "obase=2; <number>" | bc
+
+# URL encode a string
+python3 -c "import urllib.parse; print(urllib.parse.quote('<string>'))"
+
+# URL decode a string
+python3 -c "import urllib.parse; print(urllib.parse.unquote('<string>'))"
+
+# Base64 encode
+echo -n "<string>" | base64
+
+# Base64 decode
+echo "<encoded>" | base64 -d
+
+# JSON pretty print
+cat <file> | python3 -m json.tool
+
+# JSON pretty print with jq
+cat <file> | jq .
+
+# JSON query with jq
+cat <file> | jq '<jq_query>'
+
+# Show system temperature (if sensors installed)
+sensors
+
+# Show system uptime
+uptime
+
+# Show who rebooted last
+last reboot | head -5

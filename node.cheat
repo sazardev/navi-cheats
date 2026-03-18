@@ -1,0 +1,550 @@
+% node, nodejs, javascript, runtime
+
+; ── NODE CLI ────────────────────────────────────────────────
+
+# Run a script
+node <file>
+
+# Run script with watch mode (auto-restart on changes)
+node --watch <file>
+
+# Run script with watch mode, only watching specific path
+node --watch-path=<path> <file>
+
+# Run TypeScript with tsx
+npx tsx <file>
+
+# Run TypeScript with ts-node
+npx ts-node <file>
+
+# Start REPL
+node
+
+# Evaluate expression
+node -e "<expression>"
+
+# Evaluate and print result
+node -p "<expression>"
+
+# Check syntax without executing
+node --check <file>
+
+# Debug with inspector (connect via chrome://inspect)
+node --inspect <file>
+
+# Debug and break on first line
+node --inspect-brk <file>
+
+# Debug on custom port
+node --inspect=<host>:<port> <file>
+
+# Show Node.js version
+node -v
+
+# Show V8 options
+node --v8-options
+
+# Set max heap size (MB)
+node --max-old-space-size=<heap_mb> <file>
+
+# Enable source maps
+node --enable-source-maps <file>
+
+# Run with custom NODE_ENV
+NODE_ENV=<node_env> node <file>
+
+# Run with NODE_OPTIONS
+NODE_OPTIONS="<node_options>" node <file>
+
+# Set custom NODE_PATH
+NODE_PATH=<node_path> node <file>
+
+# Run with experimental features
+node --experimental-vm-modules <file>
+
+# Print process warnings with stack traces
+node --trace-warnings <file>
+
+# Disable warnings
+node --no-warnings <file>
+
+# Run with harmony flags (V8 staging features)
+node --harmony <file>
+
+$ heap_mb: echo -e "512\n1024\n2048\n4096\n8192" --- --header "Heap size in MB"
+$ node_env: echo -e "development\nproduction\ntest\nstaging" --- --header "NODE_ENV"
+
+; ── NPM ─────────────────────────────────────────────────────
+
+% npm, node, package-manager
+
+; ── NPM: INIT & INSTALL ────────────────────────────────────
+
+# Initialize new project (interactive)
+npm init
+
+# Initialize with defaults
+npm init -y
+
+# Install all dependencies
+npm install
+
+# Clean install (from lock file, CI-friendly)
+npm ci
+
+# Install package as dependency
+npm install <package>
+
+# Install package as devDependency
+npm install -D <package>
+
+# Install specific version
+npm install <package>@<version>
+
+# Install from git repository
+npm install <git_url>
+
+# Install globally
+npm install -g <package>
+
+# Uninstall package
+npm uninstall <package>
+
+# Uninstall global package
+npm uninstall -g <package>
+
+; ── NPM: UPDATE & INFO ─────────────────────────────────────
+
+# Update all packages
+npm update
+
+# Update specific package
+npm update <package>
+
+# List installed packages
+npm ls
+
+# List installed (depth 0)
+npm ls --depth=0
+
+# List outdated packages
+npm outdated
+
+# List globally installed packages
+npm ls -g --depth=0
+
+# Show package info
+npm info <package>
+
+# Search packages
+npm search <query>
+
+# View package versions
+npm view <package> versions
+
+; ── NPM: SCRIPTS & RUN ─────────────────────────────────────
+
+# Run script from package.json
+npm run <script>
+
+# Run script with extra args
+npm run <script> -- <args>
+
+# Run start script
+npm start
+
+# Run test script
+npm test
+
+# Run build script
+npm run build
+
+# List available scripts
+npm run
+
+# Execute package binary (npx)
+npx <package>
+
+# Execute specific version of package
+npx <package>@<version>
+
+# Execute package binary without installing
+npx --yes <package>
+
+; ── NPM: AUDIT & SECURITY ──────────────────────────────────
+
+# Check for vulnerabilities
+npm audit
+
+# Fix vulnerabilities automatically
+npm audit fix
+
+# Force fix (may include breaking changes)
+npm audit fix --force
+
+# Audit report as JSON
+npm audit --json
+
+; ── NPM: CACHE ─────────────────────────────────────────────
+
+# Clean cache
+npm cache clean --force
+
+# Verify cache
+npm cache verify
+
+; ── NPM: CONFIG ─────────────────────────────────────────────
+
+# List all config
+npm config list
+
+# List all (verbose)
+npm config list -l
+
+# Get config value
+npm config get <config_key>
+
+# Set config value
+npm config set <config_key>=<config_value>
+
+# Delete config entry
+npm config delete <config_key>
+
+# Set npm registry
+npm config set registry <registry_url>
+
+$ config_key: echo -e "registry\nproxy\nhttps-proxy\ninit-author-name\ninit-license\nsave-exact\nengine-strict\nfund" --- --header "Config key"
+
+; ── NPM: PUBLISH & VERSION ─────────────────────────────────
+
+# Pack project (create tarball)
+npm pack
+
+# Publish package
+npm publish
+
+# Publish with public access (scoped packages)
+npm publish --access public
+
+# Unpublish package
+npm unpublish <package>@<version>
+
+# Bump major version
+npm version major
+
+# Bump minor version
+npm version minor
+
+# Bump patch version
+npm version patch
+
+# Set specific version
+npm version <version>
+
+# Bump version without git tag
+npm version <bump_type> --no-git-tag-version
+
+$ bump_type: echo -e "major\nminor\npatch\npremajor\npreminor\nprepatch\nprerelease" --- --header "Version bump type"
+
+; ── NPM: LINK & WORKSPACES ─────────────────────────────────
+
+# Link local package globally
+npm link
+
+# Link global package into project
+npm link <package>
+
+# Unlink package
+npm unlink <package>
+
+# Deduplicate packages
+npm dedupe
+
+# Remove extraneous packages
+npm prune
+
+# Run command in all workspaces
+npm run <script> --workspaces
+
+# Run command in specific workspace
+npm run <script> -w <workspace>
+
+# Install dependency in specific workspace
+npm install <package> -w <workspace>
+
+# List workspaces
+npm ls --workspaces
+
+; ── PNPM ────────────────────────────────────────────────────
+
+% pnpm, node, package-manager
+
+; ── PNPM: INSTALL & MANAGE ─────────────────────────────────
+
+# Install all dependencies
+pnpm install
+
+# Add package
+pnpm add <package>
+
+# Add as devDependency
+pnpm add -D <package>
+
+# Add as global
+pnpm add -g <package>
+
+# Add specific version
+pnpm add <package>@<version>
+
+# Remove package
+pnpm remove <package>
+
+# Update all packages
+pnpm update
+
+# Update specific package
+pnpm update <package>
+
+# Update interactively
+pnpm update --interactive
+
+# List outdated
+pnpm outdated
+
+# List installed
+pnpm list
+
+# List installed (depth 0)
+pnpm list --depth=0
+
+; ── PNPM: SCRIPTS & RUN ────────────────────────────────────
+
+# Run script
+pnpm run <script>
+
+# Run script (shorthand)
+pnpm <script>
+
+# Execute package without install (like npx)
+pnpm dlx <package>
+
+# Execute with specific version
+pnpm dlx <package>@<version>
+
+; ── PNPM: STORE & CACHE ────────────────────────────────────
+
+# Show store status
+pnpm store status
+
+# Prune unreferenced packages from store
+pnpm store prune
+
+# Show store path
+pnpm store path
+
+; ── PNPM: WORKSPACES & MONOREPO ────────────────────────────
+
+# Run command in all workspace packages
+pnpm -r run <script>
+
+# Run command in specific package
+pnpm --filter <package> run <script>
+
+# Add dependency to specific package
+pnpm --filter <package> add <dependency>
+
+# Install in all workspaces
+pnpm -r install
+
+# List workspace packages
+pnpm -r ls --depth -1
+
+# Execute command recursively
+pnpm -r exec <command>
+
+; ── PNPM: MISC ──────────────────────────────────────────────
+
+# Import from npm lock file
+pnpm import
+
+# Fetch packages (download only, no link)
+pnpm fetch
+
+# Dedupe dependencies
+pnpm dedupe
+
+# Rebuild native modules
+pnpm rebuild
+
+# Rebuild specific package
+pnpm rebuild <package>
+
+# Why is a package installed
+pnpm why <package>
+
+; ── BUN ─────────────────────────────────────────────────────
+
+% bun, node, runtime, package-manager
+
+; ── BUN: RUN ────────────────────────────────────────────────
+
+# Run JavaScript file
+bun run <file>
+
+# Run TypeScript directly
+bun run <ts_file>
+
+# Run script from package.json
+bun run <script>
+
+# Run with watch mode
+bun --watch run <file>
+
+# Run with hot reload
+bun --hot run <file>
+
+# Evaluate expression
+bun -e "<expression>"
+
+; ── BUN: PACKAGE MANAGEMENT ─────────────────────────────────
+
+# Install all dependencies
+bun install
+
+# Add package
+bun add <package>
+
+# Add as devDependency
+bun add -D <package>
+
+# Add as global
+bun add -g <package>
+
+# Add specific version
+bun add <package>@<version>
+
+# Remove package
+bun remove <package>
+
+# Update all packages
+bun update
+
+# List outdated
+bun outdated
+
+; ── BUN: CREATE & BUILD ─────────────────────────────────────
+
+# Scaffold new project from template
+bun create <template> <project_name>
+
+# Bundle entry point
+bun build <entry_file> --outdir <output_dir>
+
+# Bundle with minification
+bun build <entry_file> --outdir <output_dir> --minify
+
+# Bundle as single file
+bun build <entry_file> --outfile <output_file>
+
+# Bundle for node target
+bun build <entry_file> --outdir <output_dir> --target node
+
+# Bundle with sourcemap
+bun build <entry_file> --outdir <output_dir> --sourcemap
+
+$ template: echo -e "react\nnext\nvite\nelysia\nhono\nastro\nsvelte\nblank" --- --header "Bun create template"
+
+; ── BUN: TEST & TOOLS ──────────────────────────────────────
+
+# Run tests
+bun test
+
+# Run specific test file
+bun test <test_file>
+
+# Run tests matching pattern
+bun test --grep "<pattern>"
+
+# Run tests with watch
+bun test --watch
+
+# Execute package without install (like npx)
+bunx <package>
+
+# Execute specific version
+bunx <package>@<version>
+
+# Show bun version
+bun --version
+
+# Upgrade bun itself
+bun upgrade
+
+; ── NVM (NODE VERSION MANAGER) ──────────────────────────────
+
+% nvm, node, version-manager
+
+# List installed versions
+nvm ls
+
+# List available remote versions
+nvm ls-remote
+
+# List available LTS versions
+nvm ls-remote --lts
+
+# Install specific version
+nvm install <node_version>
+
+# Install latest LTS
+nvm install --lts
+
+# Install latest version
+nvm install node
+
+# Use specific version (current shell)
+nvm use <node_version>
+
+# Use LTS version
+nvm use --lts
+
+# Use system-installed Node
+nvm use system
+
+# Set default version
+nvm alias default <node_version>
+
+# Set default to LTS
+nvm alias default lts/*
+
+# Uninstall a version
+nvm uninstall <node_version>
+
+# Show current version
+nvm current
+
+# Show path to installed node version
+nvm which <node_version>
+
+# Create .nvmrc file with current version
+node -v > .nvmrc
+
+# Use version from .nvmrc
+nvm use
+
+# Run command with specific version
+nvm exec <node_version> node <file>
+
+# Run command with specific version inline
+nvm run <node_version> <file>
+
+# Create alias
+nvm alias <alias_name> <node_version>
+
+# Remove alias
+nvm unalias <alias_name>
+
+# Reinstall global packages from another version
+nvm reinstall-packages <node_version>
+
+$ node_version: echo -e "22\n20\n18\n16\n14\nlts/jod\nlts/iron\nlts/hydrogen" --- --header "Node.js version"

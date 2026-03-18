@@ -1,0 +1,497 @@
+% dns, dig, query
+
+# dig — Query A record (IPv4 address)
+dig A <domain>
+
+# dig — Query AAAA record (IPv6 address)
+dig AAAA <domain>
+
+# dig — Query CNAME record (canonical name / alias)
+dig CNAME <domain>
+
+# dig — Query MX record (mail servers)
+dig MX <domain>
+
+# dig — Query NS record (nameservers)
+dig NS <domain>
+
+# dig — Query TXT record (SPF, DKIM, verification, etc.)
+dig TXT <domain>
+
+# dig — Query SOA record (start of authority)
+dig SOA <domain>
+
+# dig — Query SRV record (service location)
+dig SRV <srv_record>
+
+# dig — Query PTR record (reverse DNS)
+dig -x <ip_address>
+
+# dig — Query CAA record (certificate authority authorization)
+dig CAA <domain>
+
+# dig — Query ANY record (all available records)
+dig ANY <domain>
+
+# dig — Short output only (just the answer)
+dig +short <record_type> <domain>
+
+# dig — Trace full resolution path from root servers
+dig +trace <domain>
+
+# dig — Non-recursive query (ask server directly, no forwarding)
+dig +norecurse <domain>
+
+# dig — Query specific DNS server
+dig @<dns_server> <domain>
+
+# dig — Query specific server for specific record type
+dig @<dns_server> <record_type> <domain>
+
+# dig — Show all sections (question, answer, authority, additional)
+dig +noall +answer +authority +additional <domain>
+
+# dig — Query with TCP instead of UDP
+dig +tcp <domain>
+
+# dig — Set custom timeout (seconds)
+dig +time=<seconds> <domain>
+
+# dig — Batch query multiple domains from file
+dig -f <domains_file>
+
+# dig — Query with DNSSEC validation
+dig +dnssec <domain>
+
+# dig — Show only answer section in detail
+dig +noall +answer <domain>
+
+# dig — Reverse lookup for IP address
+dig -x <ip_address> +short
+
+# dig — Check zone transfer (AXFR)
+dig @<dns_server> <domain> AXFR
+
+# dig — Query with specific port
+dig -p <port> @<dns_server> <domain>
+
+# dig — Show query time and server info
+dig +stats <domain>
+
+% dns, nslookup
+
+# nslookup — Basic lookup
+nslookup <domain>
+
+# nslookup — Query specific DNS server
+nslookup <domain> <dns_server>
+
+# nslookup — Query specific record type
+nslookup -type=<record_type> <domain>
+
+# nslookup — Query MX records
+nslookup -type=MX <domain>
+
+# nslookup — Query NS records
+nslookup -type=NS <domain>
+
+# nslookup — Query TXT records
+nslookup -type=TXT <domain>
+
+# nslookup — Query SOA record
+nslookup -type=SOA <domain>
+
+# nslookup — Reverse lookup
+nslookup <ip_address>
+
+# nslookup — Debug mode (verbose output)
+nslookup -debug <domain>
+
+# nslookup — Query specific server with record type
+nslookup -type=<record_type> <domain> <dns_server>
+
+# nslookup — Set timeout
+nslookup -timeout=<seconds> <domain>
+
+% dns, host
+
+# host — Basic lookup (A record)
+host <domain>
+
+# host — Reverse lookup
+host <ip_address>
+
+# host — Query MX records
+host -t MX <domain>
+
+# host — Query NS records
+host -t NS <domain>
+
+# host — Query TXT records
+host -t TXT <domain>
+
+# host — Query specific record type
+host -t <record_type> <domain>
+
+# host — Verbose output (like dig)
+host -v <domain>
+
+# host — Query using specific DNS server
+host <domain> <dns_server>
+
+# host — Query all record types
+host -a <domain>
+
+# host — Use TCP instead of UDP
+host -T <domain>
+
+% dns, resolvectl, systemd-resolved
+
+# resolvectl — Show DNS resolver status and configuration
+resolvectl status
+
+# resolvectl — Show status for specific interface
+resolvectl status <interface>
+
+# resolvectl — Query a domain name
+resolvectl query <domain>
+
+# resolvectl — Flush DNS cache
+resolvectl flush-caches
+
+# resolvectl — Show DNS cache statistics
+resolvectl statistics
+
+# resolvectl — Show configured DNS servers
+resolvectl dns
+
+# resolvectl — Set DNS servers for an interface
+sudo resolvectl dns <interface> <dns_server> <dns_server_2>
+
+# resolvectl — Show current DNS-over-TLS setting
+resolvectl dnsovertls
+
+# resolvectl — Set DNS-over-TLS mode for interface
+sudo resolvectl dnsovertls <interface> <dot_mode>
+
+# resolvectl — Show DNSSEC mode
+resolvectl dnssec
+
+# resolvectl — Set DNSSEC mode for interface
+sudo resolvectl dnssec <interface> <dnssec_mode>
+
+# resolvectl — Show search domains
+resolvectl domain
+
+# resolvectl — Set search domains for interface
+sudo resolvectl domain <interface> <domain>
+
+# resolvectl — Reset server features (re-probe capabilities)
+resolvectl reset-server-features
+
+# systemd-resolved — Check service status
+systemctl status systemd-resolved
+
+# systemd-resolved — Restart the resolver
+sudo systemctl restart systemd-resolved
+
+# systemd-resolved — View resolved.conf configuration
+cat /etc/systemd/resolved.conf
+
+# systemd-resolved — Edit resolver configuration
+sudo $EDITOR /etc/systemd/resolved.conf
+
+$ interface: ip -o link show | awk -F': ' '{print $2}' | grep -v lo --- --header "Network interface"
+$ dot_mode: echo -e "yes\nno\nopportunistic" --- --header "DNS-over-TLS mode"
+$ dnssec_mode: echo -e "yes\nno\nallow-downgrade" --- --header "DNSSEC mode"
+
+% dns, resolv.conf, hosts, configuration
+
+# View current DNS resolver configuration
+cat /etc/resolv.conf
+
+# Edit /etc/resolv.conf (may be managed by systemd-resolved)
+sudo $EDITOR /etc/resolv.conf
+
+# Check if resolv.conf is a symlink (managed by systemd-resolved)
+ls -la /etc/resolv.conf
+
+# View /etc/hosts file
+cat /etc/hosts
+
+# Edit /etc/hosts file (add custom DNS entries)
+sudo $EDITOR /etc/hosts
+
+# Add entry to /etc/hosts
+echo "<ip_address> <domain>" | sudo tee -a /etc/hosts
+
+# Check nsswitch.conf for name resolution order
+cat /etc/nsswitch.conf
+
+# View NetworkManager DNS configuration
+cat /etc/NetworkManager/conf.d/*.conf 2>/dev/null; nmcli dev show | grep DNS
+
+% dns, whois
+
+# whois — Domain registration info
+whois <domain>
+
+# whois — IP address ownership info
+whois <ip_address>
+
+# whois — Query specific whois server
+whois -h <whois_server> <domain>
+
+# whois — Show only registrar info (filtered)
+whois <domain> | grep -iE "(registrar|creation|expir|name server|status)"
+
+% dns, drill
+
+# drill — Basic lookup (alternative to dig)
+drill <domain>
+
+# drill — Query specific record type
+drill <record_type> <domain>
+
+# drill — Trace delegation path
+drill -T <domain>
+
+# drill — Chase DNSSEC signatures
+drill -S <domain>
+
+# drill — Reverse lookup
+drill -x <ip_address>
+
+# drill — Query specific DNS server
+drill @<dns_server> <domain>
+
+# drill — Query with TCP
+drill -t <domain>
+
+% dns, doh, dns-over-https
+
+# DNS over HTTPS — Query via Cloudflare (JSON)
+curl -s -H "Accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=<domain>&type=<record_type>"
+
+# DNS over HTTPS — Query via Google (JSON)
+curl -s "https://dns.google/resolve?name=<domain>&type=<record_type>"
+
+# DNS over HTTPS — Query via Quad9 (JSON)
+curl -s "https://dns.quad9.net:5053/dns-query?name=<domain>&type=<record_type>"
+
+# DNS over HTTPS — Query via Cloudflare using wire format (RFC 8484)
+echo -n "<domain>" | curl -s -H "Content-Type: application/dns-message" --data-binary @- "https://cloudflare-dns.com/dns-query" | hexdump -C
+
+# DNS over HTTPS — Test DoH endpoint with dig (if supported)
+dig +https @cloudflare-dns.com <domain>
+
+% dns, dot, dns-over-tls
+
+# DNS over TLS — Test with kdig (knot-dns)
+kdig +tls @<dns_server> <domain>
+
+# DNS over TLS — Test Cloudflare DoT with kdig
+kdig +tls @1.1.1.1 <domain>
+
+# DNS over TLS — Test with openssl s_client
+echo -e "\x00\x1e\x00\x00\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x06google\x03com\x00\x00\x01\x00\x01" | openssl s_client -connect <dns_server>:853 -quiet 2>/dev/null | hexdump -C
+
+# Configure systemd-resolved for DNS-over-TLS
+echo "Set DNSOverTLS=yes in /etc/systemd/resolved.conf, then: sudo systemctl restart systemd-resolved"
+
+% dns, public-servers, reference
+
+# Common public DNS servers reference
+echo "--- Public DNS Servers ---
+Cloudflare:
+  1.1.1.1 / 1.0.0.1                        — Standard DNS
+  1.1.1.2 / 1.0.0.2                        — Malware blocking
+  1.1.1.3 / 1.0.0.3                        — Malware + adult content blocking
+  2606:4700:4700::1111 / ::1001             — IPv6
+  DoH: https://cloudflare-dns.com/dns-query
+  DoT: 1dot1dot1dot1.cloudflare-dns.com
+
+Google:
+  8.8.8.8 / 8.8.4.4                        — Standard DNS
+  2001:4860:4860::8888 / ::8844            — IPv6
+  DoH: https://dns.google/dns-query
+  DoT: dns.google
+
+Quad9:
+  9.9.9.9 / 149.112.112.112                — Malware blocking (DNSSEC)
+  9.9.9.10 / 149.112.112.10                — No malware blocking
+  9.9.9.11 / 149.112.112.11                — Malware blocking + ECS
+  2620:fe::fe / 2620:fe::9                  — IPv6
+  DoH: https://dns.quad9.net/dns-query
+  DoT: dns.quad9.net
+
+OpenDNS (Cisco):
+  208.67.222.222 / 208.67.220.220          — Standard DNS
+  208.67.222.123 / 208.67.220.123          — FamilyShield (adult blocking)
+  DoH: https://doh.opendns.com/dns-query
+
+Mullvad:
+  194.242.2.2                               — No blocking
+  194.242.2.3                               — Ad blocking
+  194.242.2.4                               — Ad + tracker blocking
+  194.242.2.9                               — Ad + tracker + malware + adult
+  DoH: https://dns.mullvad.net/dns-query
+
+AdGuard:
+  94.140.14.14 / 94.140.15.15              — Ad blocking
+  94.140.14.15 / 94.140.15.16              — Family protection
+  DoH: https://dns.adguard-dns.com/dns-query
+
+Control D:
+  76.76.2.0 / 76.76.10.0                   — No blocking
+  76.76.2.1 / 76.76.10.1                   — Malware blocking
+  76.76.2.2 / 76.76.10.2                   — Malware + ads blocking
+  76.76.2.3 / 76.76.10.3                   — Malware + ads + social blocking"
+
+% dns, record-types, reference
+
+# DNS record types reference
+echo "--- DNS Record Types ---
+A        — IPv4 address mapping (e.g., example.com → 93.184.216.34)
+AAAA     — IPv6 address mapping (e.g., example.com → 2606:2800:220:1:...)
+CNAME    — Canonical name / alias (e.g., www.example.com → example.com)
+MX       — Mail exchange server (priority + mail server hostname)
+NS       — Authoritative nameservers for the zone
+TXT      — Text records (SPF, DKIM, domain verification, etc.)
+SOA      — Start of authority (primary NS, admin email, serial, timers)
+SRV      — Service location (priority, weight, port, target)
+PTR      — Pointer / reverse DNS (IP → hostname)
+CAA      — Certificate Authority Authorization (which CAs can issue certs)
+NAPTR    — Naming Authority Pointer (regex-based rewriting, SIP/ENUM)
+DNAME    — Delegation name (alias for entire subtree)
+HINFO    — Host information (CPU, OS — rarely used)
+LOC      — Geographic location
+SSHFP    — SSH public key fingerprint
+TLSA     — TLS certificate association (DANE)
+DNSKEY   — DNSSEC public key
+DS       — Delegation signer (DNSSEC chain of trust)
+RRSIG    — DNSSEC signature
+NSEC     — DNSSEC authenticated denial of existence
+NSEC3    — DNSSEC authenticated denial (hashed)
+HTTPS    — HTTPS service binding (SVCB for HTTPS, port, ECH, etc.)
+SVCB     — Service binding (general service parameters)"
+
+% dns, debugging, propagation
+
+# Check DNS propagation — query multiple public DNS servers
+for ns in 1.1.1.1 8.8.8.8 9.9.9.9 208.67.222.222; do echo "=== $ns ===" && dig +short @$ns <domain>; done
+
+# Check TTL remaining for a record
+dig +noall +answer +ttlid <domain>
+
+# Find authoritative nameservers for a domain
+dig +short NS <domain>
+
+# Query authoritative nameserver directly
+dig +short NS <domain> | head -1 | xargs -I{} dig @{} <domain>
+
+# Compare authoritative vs recursive resolver answers
+echo "--- Authoritative ---" && dig +short NS <domain> | head -1 | xargs -I{} dig +short @{} <domain> && echo "--- Recursive (1.1.1.1) ---" && dig +short @1.1.1.1 <domain>
+
+# Check if DNSSEC is enabled for a domain
+dig +dnssec +short <domain>
+
+# Verify DNSSEC chain of trust
+dig +sigchase +trusted-key=/etc/trusted-key.key <domain> 2>/dev/null || drill -S <domain>
+
+# Check DS record at parent zone (DNSSEC delegation)
+dig DS <domain>
+
+# Show full DNSSEC validation chain
+dig +trace +dnssec <domain>
+
+# Find all DNS records for a domain (comprehensive scan)
+for type in A AAAA CNAME MX NS TXT SOA SRV CAA; do echo "=== $type ===" && dig +short $type <domain>; done
+
+# Check SPF record
+dig +short TXT <domain> | grep "v=spf1"
+
+# Check DKIM record
+dig +short TXT <dkim_selector>._domainkey.<domain>
+
+# Check DMARC record
+dig +short TXT _dmarc.<domain>
+
+# Check MTA-STS record
+dig +short TXT _mta-sts.<domain>
+
+# Check BIMI record
+dig +short TXT default._bimi.<domain>
+
+# Measure DNS resolution time
+dig <domain> | grep "Query time"
+
+# Benchmark DNS response time across multiple servers
+for ns in 1.1.1.1 8.8.8.8 9.9.9.9; do echo -n "$ns: " && dig @$ns <domain> | grep "Query time"; done
+
+% dns, cache, management
+
+# Flush systemd-resolved DNS cache
+sudo resolvectl flush-caches
+
+# Flush nscd cache (if running)
+sudo nscd -i hosts 2>/dev/null || echo "nscd not running"
+
+# Flush dnsmasq cache (if running)
+sudo systemctl restart dnsmasq 2>/dev/null || echo "dnsmasq not running"
+
+# Show systemd-resolved cache statistics
+resolvectl statistics
+
+# Flush NetworkManager DNS cache
+sudo systemctl restart NetworkManager
+
+# Check current DNS cache size (systemd-resolved)
+resolvectl statistics | grep -i "current cache"
+
+# Clear everything — full DNS cache flush
+sudo resolvectl flush-caches 2>/dev/null; sudo nscd -i hosts 2>/dev/null; echo "DNS caches flushed"
+
+% dns, dnssec, verification
+
+# Check if domain has DNSSEC enabled
+dig +dnssec <domain> | grep -E "RRSIG|ad"
+
+# Verify DNSSEC with drill
+drill -S <domain>
+
+# Show DNSKEY records
+dig DNSKEY <domain>
+
+# Show DS record (delegation signer)
+dig DS <domain>
+
+# Show RRSIG (signatures)
+dig +dnssec +noall +answer <domain>
+
+# Show NSEC/NSEC3 records (authenticated denial)
+dig NSEC <domain>
+
+# Full DNSSEC trace from root
+dig +trace +dnssec <domain>
+
+# Check if resolver validates DNSSEC (should fail for bad DNSSEC)
+dig @1.1.1.1 dnssec-failed.org
+
+# Verify DNSSEC using specific trust anchor
+dig +sigchase <domain>
+
+# Check DNSSEC for specific record type
+dig +dnssec <record_type> <domain>
+
+$ domain: echo "example.com"
+$ ip_address: echo "1.1.1.1"
+$ dns_server: echo -e "1.1.1.1\n8.8.8.8\n9.9.9.9\n208.67.222.222" --- --header "DNS Server"
+$ record_type: echo -e "A\nAAAA\nCNAME\nMX\nNS\nTXT\nSOA\nSRV\nPTR\nCAA\nDNSKEY\nDS\nHTTPS" --- --header "DNS Record Type"
+$ srv_record: echo "_sip._tcp.example.com"
+$ dkim_selector: echo "google"
+$ whois_server: echo "whois.verisign-grs.com"
+$ dns_server_2: echo "1.0.0.1"
+$ seconds: echo "5"
+$ port: echo "53"
+$ domains_file: echo "domains.txt"

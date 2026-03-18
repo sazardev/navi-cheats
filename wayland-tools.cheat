@@ -1,0 +1,732 @@
+% wl-clipboard, wayland, clipboard
+
+# Copy text to clipboard
+echo "<text>" | wl-copy
+
+# Copy file contents to clipboard
+wl-copy < <file>
+
+# Copy image file to clipboard
+wl-copy --type image/png < <image_file>
+
+# Copy command output to clipboard via pipe
+<command> | wl-copy
+
+# Copy with explicit MIME type
+wl-copy --type <mime_type> < <file>
+
+# Clear the clipboard
+wl-copy --clear
+
+# Copy text to primary selection (middle-click paste)
+echo "<text>" | wl-copy --primary
+
+# Paste clipboard to primary selection
+wl-paste | wl-copy --primary
+
+# Copy trimming trailing newline
+echo -n "<text>" | wl-copy
+
+# Paste clipboard contents to stdout
+wl-paste
+
+# Paste clipboard contents to a file
+wl-paste > <output_file>
+
+# List available MIME types in clipboard
+wl-paste --list-types
+
+# Watch clipboard for changes and run command on each change
+wl-paste --watch <command>
+
+# Paste from primary selection (middle-click buffer)
+wl-paste --primary
+
+# Paste a specific MIME type from clipboard
+wl-paste --type <mime_type>
+
+# Paste clipboard as plain text (no rich formatting)
+wl-paste --no-newline
+
+$ mime_type: echo -e "text/plain\ntext/html\nimage/png\nimage/jpeg\napplication/json\ntext/uri-list" --- --header "MIME Type"
+$ command: echo -e "cat\nwl-copy\ntee /tmp/clipboard.log" --- --header "Command to run"
+
+% wlr-randr, wayland, display, monitor
+
+# List all outputs and their modes
+wlr-randr
+
+# Set resolution for an output
+wlr-randr --output <output> --mode <resolution>
+
+# Set resolution with specific refresh rate
+wlr-randr --output <output> --mode <resolution>@<refresh_rate>Hz
+
+# Set scale factor for an output
+wlr-randr --output <output> --scale <scale>
+
+# Set position for an output
+wlr-randr --output <output> --pos <x>,<y>
+
+# Rotate an output
+wlr-randr --output <output> --transform <transform>
+
+# Disable an output
+wlr-randr --output <output> --off
+
+# Enable an output with preferred mode
+wlr-randr --output <output> --on
+
+# Set custom mode (resolution + refresh rate)
+wlr-randr --output <output> --custom-mode <width>x<height>@<refresh_rate>Hz
+
+$ output: wlr-randr | grep -oP '^\S+' --- --header "Output"
+$ resolution: echo -e "1920x1080\n2560x1440\n3840x2160\n1920x1200\n2560x1080\n3440x1440" --- --header "Resolution"
+$ refresh_rate: echo -e "60\n75\n120\n144\n165\n240" --- --header "Refresh Rate (Hz)"
+$ scale: echo -e "1\n1.25\n1.5\n1.75\n2\n2.5\n3" --- --header "Scale Factor"
+$ transform: echo -e "normal\n90\n180\n270\nflipped\nflipped-90\nflipped-180\nflipped-270" --- --header "Transform"
+
+% wlopm, wayland, display, power
+
+# List monitor power states
+wlopm
+
+# Turn off a monitor
+wlopm --off <output>
+
+# Turn on a monitor
+wlopm --on <output>
+
+# Toggle a monitor on/off
+wlopm --toggle <output>
+
+$ output: wlopm | awk '{print $1}' --- --header "Output"
+
+% wtype, wayland, input, keyboard
+
+# Type text string
+wtype "<text>"
+
+# Type text with delay between keystrokes (ms)
+wtype -d <delay_ms> "<text>"
+
+# Press a single key
+wtype -k <key>
+
+# Press a key combo (e.g. ctrl+c)
+wtype -M <modifier> -k <key>
+
+# Press and release modifier key
+wtype -M <modifier> -m <modifier>
+
+# Type text with modifier held
+wtype -M <modifier> "<text>"
+
+# Press Return/Enter key
+wtype -k Return
+
+# Press Tab key
+wtype -k Tab
+
+# Press Escape key
+wtype -k Escape
+
+$ key: echo -e "Return\nTab\nEscape\nBackSpace\nDelete\nUp\nDown\nLeft\nRight\nHome\nEnd\nPage_Up\nPage_Down\nspace\nF1\nF2\nF3\nF4\nF5\nF11\nF12" --- --header "Key"
+$ modifier: echo -e "ctrl\nalt\nshift\nlogo" --- --header "Modifier"
+$ delay_ms: echo -e "50\n100\n200\n500\n1000" --- --header "Delay (ms)"
+
+% ydotool, wayland, input, mouse, keyboard
+
+# Move mouse to absolute position
+ydotool mousemove --absolute -x <x> -y <y>
+
+# Move mouse relative to current position
+ydotool mousemove -x <dx> -y <dy>
+
+# Left click
+ydotool click 0xC0
+
+# Right click
+ydotool click 0xC1
+
+# Middle click
+ydotool click 0xC2
+
+# Double left click
+ydotool click --repeat 2 --next-delay 50 0xC0
+
+# Type text using ydotool
+ydotool type "<text>"
+
+# Type text with delay between keystrokes (ms)
+ydotool type --key-delay <delay_ms> "<text>"
+
+# Press a key by keycode
+ydotool key <keycode>
+
+# Press key combo (e.g. ctrl+c = 29:1 46:1 46:0 29:0)
+ydotool key <keycode_sequence>
+
+# Mouse scroll up
+ydotool mousemove -w 5
+
+# Mouse scroll down
+ydotool mousemove -w -5
+
+$ keycode_sequence: echo -e "29:1 46:1 46:0 29:0\n29:1 47:1 47:0 29:0\n29:1 44:1 44:0 29:0\n56:1 62:1 62:0 56:0\n29:1 42:1 46:1 46:0 42:0 29:0" --- --header "Key combo (ctrl+c / ctrl+v / ctrl+z / alt+F4 / ctrl+shift+c)"
+$ delay_ms: echo -e "12\n25\n50\n100\n200" --- --header "Key delay (ms)"
+
+% grim, wayland, screenshot
+
+# Take fullscreen screenshot
+grim <output_file>
+
+# Take screenshot of a region (interactive with slurp)
+grim -g "$(slurp)" <output_file>
+
+# Take screenshot of a specific output/monitor
+grim -o <output> <output_file>
+
+# Take fullscreen screenshot to clipboard
+grim - | wl-copy
+
+# Take region screenshot to clipboard
+grim -g "$(slurp)" - | wl-copy
+
+# Take screenshot of specific output to clipboard
+grim -o <output> - | wl-copy
+
+# Take screenshot with specific scale factor
+grim -s <scale> <output_file>
+
+# Take screenshot of a specific Hyprland window (by address)
+grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" <output_file>
+
+# Take screenshot with custom image type
+grim -t <image_type> <output_file>
+
+# Take screenshot with quality level (jpeg/webp)
+grim -t jpeg -q <quality> <output_file>
+
+$ output: wlr-randr | grep -oP '^\S+' --- --header "Output"
+$ output_file: echo -e "~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png\n/tmp/screenshot.png\n~/Pictures/screenshot.png" --- --header "Output file"
+$ scale: echo -e "1\n2\n0.5" --- --header "Scale"
+$ image_type: echo -e "png\njpeg\nppm" --- --header "Image type"
+$ quality: echo -e "80\n90\n100\n50" --- --header "Quality (0-100)"
+
+% slurp, wayland, screenshot, region
+
+# Select a region interactively
+slurp
+
+# Select a region with crosshair display format
+slurp -f "%x,%y %wx%h"
+
+# Select a single point
+slurp -p
+
+# Select a window (Hyprland)
+hyprctl clients -j | jq -r '.[] | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp
+
+# Select an output/monitor
+slurp -o
+
+# Select with custom border color
+slurp -b '#00000080' -c '#ff0000ff'
+
+# Select with restricted aspect ratio
+slurp -a <ratio>
+
+$ ratio: echo -e "16:9\n4:3\n1:1\n21:9" --- --header "Aspect ratio"
+
+% wf-recorder, wayland, recording, screencast
+
+# Record entire screen
+wf-recorder -f <output_file>
+
+# Record a selected region
+wf-recorder -g "$(slurp)" -f <output_file>
+
+# Record a specific output/monitor
+wf-recorder -o <output> -f <output_file>
+
+# Record with audio (PulseAudio/PipeWire)
+wf-recorder -a -f <output_file>
+
+# Record with specific audio device
+wf-recorder -a --audio-device="<audio_device>" -f <output_file>
+
+# Record with custom codec
+wf-recorder -c <video_codec> -f <output_file>
+
+# Record with custom pixel format
+wf-recorder -p <pixel_format> -f <output_file>
+
+# Record as GIF (via codec)
+wf-recorder -c gif -f <gif_output>
+
+# Record with custom framerate
+wf-recorder -r <fps> -f <output_file>
+
+# Record region with audio
+wf-recorder -g "$(slurp)" -a -f <output_file>
+
+# Stop recording (send SIGINT to running wf-recorder)
+pkill -INT wf-recorder
+
+# Record with hardware encoding (VAAPI)
+wf-recorder -c h264_vaapi -d /dev/dri/renderD128 -f <output_file>
+
+$ output: wlr-randr | grep -oP '^\S+' --- --header "Output"
+$ output_file: echo -e "~/Videos/recording-$(date +%Y%m%d-%H%M%S).mp4\n/tmp/recording.mp4\n~/Videos/recording.mkv\n~/Videos/recording.webm" --- --header "Output file"
+$ gif_output: echo -e "~/Videos/recording-$(date +%Y%m%d-%H%M%S).gif\n/tmp/recording.gif" --- --header "GIF output"
+$ video_codec: echo -e "h264\nh264_vaapi\nhevc\nvp8\nvp9\ngif\nrawvideo" --- --header "Video codec"
+$ pixel_format: echo -e "yuv420p\nnv12\nyuv444p\nrgb24" --- --header "Pixel format"
+$ fps: echo -e "30\n60\n24\n15" --- --header "Framerate"
+$ audio_device: pactl list short sources | awk '{print $2}' --- --header "Audio device"
+
+% makoctl, mako, wayland, notifications
+
+# Dismiss the latest notification
+makoctl dismiss
+
+# Dismiss all notifications
+makoctl dismiss --all
+
+# Dismiss notifications in a specific group
+makoctl dismiss --group-id <group_id>
+
+# List all notifications (JSON)
+makoctl list
+
+# Invoke the default action on latest notification
+makoctl invoke
+
+# Toggle do-not-disturb mode
+makoctl mode -t do-not-disturb
+
+# Add a mode
+makoctl mode -a <mode>
+
+# Remove a mode
+makoctl mode -r <mode>
+
+# List active modes
+makoctl mode
+
+# Restore last dismissed notification
+makoctl restore
+
+# Reload mako configuration
+makoctl reload
+
+$ mode: echo -e "do-not-disturb\naway\nsilent" --- --header "Mode"
+
+% dunstctl, dunst, wayland, notifications
+
+# Close the latest notification
+dunstctl close
+
+# Close all notifications
+dunstctl close-all
+
+# Show last notification from history
+dunstctl history-pop
+
+# Pause notifications (do not disturb)
+dunstctl set-paused true
+
+# Unpause notifications
+dunstctl set-paused false
+
+# Toggle pause state
+dunstctl set-paused toggle
+
+# Check if notifications are paused
+dunstctl is-paused
+
+# Show count of displayed/history/waiting notifications
+dunstctl count
+
+# Show count of displayed notifications only
+dunstctl count displayed
+
+# Show count of history notifications
+dunstctl count history
+
+# Show count of waiting notifications
+dunstctl count waiting
+
+# Open context menu for latest notification
+dunstctl context
+
+# Force a rule to apply
+dunstctl rule <rule_name> enable
+
+# Disable a rule
+dunstctl rule <rule_name> disable
+
+% swaync, wayland, notifications
+
+# Toggle notification center panel
+swaync-client -t
+
+# Toggle do not disturb
+swaync-client -d
+
+# Get notification count
+swaync-client -c
+
+# Close all notifications
+swaync-client -C
+
+# Reload config and CSS
+swaync-client -R
+
+# Reload CSS only
+swaync-client -rs
+
+# Show/hide control center
+swaync-client -t -sw
+
+# Subscribe to notification events
+swaync-client -s
+
+% swayidle, wayland, idle, lock
+
+# Start swayidle with lock on timeout and before sleep
+swayidle -w timeout <timeout_sec> '<lock_command>' before-sleep '<lock_command>'
+
+# Lock screen after timeout and dim screen before lock
+swayidle -w timeout <dim_timeout> 'brightnessctl set 10%' resume 'brightnessctl set 100%' timeout <timeout_sec> '<lock_command>'
+
+# Lock before sleep and on lid close
+swayidle -w before-sleep '<lock_command>' lock '<lock_command>'
+
+# Turn off displays after timeout
+swayidle -w timeout <dpms_timeout> 'wlopm --off \*' resume 'wlopm --on \*'
+
+# Full idle setup: dim, lock, dpms off
+swayidle -w timeout 300 'brightnessctl set 10%' resume 'brightnessctl set 100%' timeout 600 '<lock_command>' timeout 900 'wlopm --off \*' resume 'wlopm --on \*' before-sleep '<lock_command>'
+
+$ timeout_sec: echo -e "300\n600\n900\n1800\n3600" --- --header "Timeout (seconds)"
+$ dim_timeout: echo -e "240\n300\n540\n600" --- --header "Dim timeout (seconds)"
+$ dpms_timeout: echo -e "600\n900\n1200\n1800" --- --header "DPMS timeout (seconds)"
+$ lock_command: echo -e "hyprlock\nswaylock -f\nswaylock -f -c 000000" --- --header "Lock command"
+
+% hyprlock, wayland, lock, hyprland
+
+# Lock the screen with hyprlock
+hyprlock
+
+# Lock screen (forking to background)
+hyprlock &
+
+# Check if hyprlock is already running
+pgrep -x hyprlock && echo "locked" || echo "not locked"
+
+% hypridle, wayland, idle, hyprland
+
+# Start hypridle daemon
+hypridle &
+
+# Reload hypridle (restart)
+pkill hypridle && hypridle &
+
+# Check if hypridle is running
+pgrep -x hypridle && echo "running" || echo "not running"
+
+# Edit hypridle config
+${EDITOR:-nvim} ~/.config/hypr/hypridle.conf
+
+% wayland, environment, xdg
+
+# Check current session type
+echo $XDG_SESSION_TYPE
+
+# Check Wayland display socket
+echo $WAYLAND_DISPLAY
+
+# Check XDG runtime directory
+echo $XDG_RUNTIME_DIR
+
+# Open a file with default application
+xdg-open <file_or_url>
+
+# Query default application for a MIME type
+xdg-mime query default <mime_type>
+
+# Set default application for a MIME type
+xdg-mime default <desktop_file> <mime_type>
+
+# Query MIME type of a file
+xdg-mime query filetype <file>
+
+# List all Wayland-related environment variables
+env | grep -iE '(wayland|xdg|display|session)'
+
+$ mime_type: echo -e "text/html\napplication/pdf\nimage/png\nimage/jpeg\nvideo/mp4\naudio/mpeg\ntext/plain\ninode/directory\napplication/x-shellscript" --- --header "MIME Type"
+$ desktop_file: ls /usr/share/applications/ | grep .desktop --- --header "Desktop file"
+
+% wev, wayland, debug, input
+
+# Launch wev to inspect all input events
+wev
+
+# Launch wev for keyboard events only
+wev -f wl_keyboard
+
+# Launch wev for pointer/mouse events only
+wev -f wl_pointer
+
+# Launch wev for touch events only
+wev -f wl_touch
+
+% gsettings, wayland, theme, gtk, appearance
+
+# Get current GTK theme
+gsettings get org.gnome.desktop.interface gtk-theme
+
+# Set GTK theme
+gsettings set org.gnome.desktop.interface gtk-theme '<gtk_theme>'
+
+# Get current icon theme
+gsettings get org.gnome.desktop.interface icon-theme
+
+# Set icon theme
+gsettings set org.gnome.desktop.interface icon-theme '<icon_theme>'
+
+# Get current cursor theme
+gsettings get org.gnome.desktop.interface cursor-theme
+
+# Set cursor theme
+gsettings set org.gnome.desktop.interface cursor-theme '<cursor_theme>'
+
+# Set cursor size
+gsettings set org.gnome.desktop.interface cursor-size <cursor_size>
+
+# Get current font
+gsettings get org.gnome.desktop.interface font-name
+
+# Set font
+gsettings set org.gnome.desktop.interface font-name '<font>'
+
+# Set color scheme (dark/light)
+gsettings set org.gnome.desktop.interface color-scheme '<color_scheme>'
+
+# Get color scheme
+gsettings get org.gnome.desktop.interface color-scheme
+
+# Set font antialiasing
+gsettings set org.gnome.desktop.interface font-antialiasing '<antialiasing>'
+
+# Set font hinting
+gsettings set org.gnome.desktop.interface font-hinting '<hinting>'
+
+# List all interface settings
+gsettings list-recursively org.gnome.desktop.interface
+
+$ gtk_theme: gsettings get org.gnome.desktop.interface gtk-theme | tr -d "'" ; ls /usr/share/themes/ 2>/dev/null ; ls ~/.themes/ 2>/dev/null --- --header "GTK Theme"
+$ icon_theme: ls /usr/share/icons/ 2>/dev/null ; ls ~/.local/share/icons/ 2>/dev/null --- --header "Icon Theme"
+$ cursor_theme: ls /usr/share/icons/ 2>/dev/null | grep -i cursor ; ls ~/.local/share/icons/ 2>/dev/null --- --header "Cursor Theme"
+$ cursor_size: echo -e "24\n32\n36\n48\n64" --- --header "Cursor size"
+$ color_scheme: echo -e "prefer-dark\nprefer-light\ndefault" --- --header "Color scheme"
+$ antialiasing: echo -e "grayscale\nsubpixel\nnone\nrgba" --- --header "Antialiasing"
+$ hinting: echo -e "full\nmedium\nslight\nnone" --- --header "Hinting"
+
+% dconf, wayland, settings, gnome
+
+# Dump all GNOME/dconf settings
+dconf dump /
+
+# Dump interface settings
+dconf dump /org/gnome/desktop/interface/
+
+# Watch for setting changes in real time
+dconf watch /
+
+# Reset a specific key to default
+dconf reset <dconf_key>
+
+# Read a specific dconf key
+dconf read <dconf_key>
+
+# Write a dconf key
+dconf write <dconf_key> "<value>"
+
+# List keys under a path
+dconf list <dconf_path>
+
+$ dconf_key: echo -e "/org/gnome/desktop/interface/gtk-theme\n/org/gnome/desktop/interface/icon-theme\n/org/gnome/desktop/interface/cursor-theme\n/org/gnome/desktop/interface/color-scheme\n/org/gnome/desktop/interface/font-name" --- --header "dconf key"
+$ dconf_path: echo -e "/\n/org/\n/org/gnome/\n/org/gnome/desktop/\n/org/gnome/desktop/interface/" --- --header "dconf path"
+
+% wl-mirror, wayland, mirror
+
+# Mirror an output
+wl-mirror <output>
+
+# Mirror an output and freeze on lost focus
+wl-mirror -F <output>
+
+# Mirror a region of an output
+wl-mirror -r <region> <output>
+
+# Mirror with scaling
+wl-mirror -s <scale> <output>
+
+$ output: wlr-randr | grep -oP '^\S+' --- --header "Output"
+
+% wlsunset, wayland, night-light, blue-filter
+
+# Start wlsunset with default settings (auto location)
+wlsunset
+
+# Start wlsunset with custom color temperatures
+wlsunset -t <night_temp> -T <day_temp>
+
+# Start wlsunset with manual location
+wlsunset -l <latitude> -L <longitude>
+
+# Start wlsunset with specific sunrise/sunset times
+wlsunset -S <sunrise> -s <sunset>
+
+# Stop wlsunset
+pkill wlsunset
+
+# Restart wlsunset with new settings
+pkill wlsunset; wlsunset -t <night_temp> -T <day_temp> &
+
+$ night_temp: echo -e "2500\n3000\n3500\n4000\n4500" --- --header "Night temperature (K)"
+$ day_temp: echo -e "5500\n6000\n6500\n7000" --- --header "Day temperature (K)"
+$ sunrise: echo -e "06:00\n06:30\n07:00\n07:30" --- --header "Sunrise time"
+$ sunset: echo -e "18:00\n18:30\n19:00\n19:30\n20:00" --- --header "Sunset time"
+
+% gammastep, wayland, night-light, blue-filter
+
+# Start gammastep with manual temperature
+gammastep -O <temp>
+
+# Start gammastep with auto location (via geoclue)
+gammastep -l geoclue2
+
+# Start gammastep with manual location
+gammastep -l <latitude>:<longitude>
+
+# Start gammastep with custom day/night temperatures
+gammastep -t <day_temp>:<night_temp>
+
+# Reset screen to default temperature
+gammastep -x
+
+# Stop gammastep
+pkill gammastep
+
+# Start gammastep in one-shot mode (set and exit)
+gammastep -O <temp> -P
+
+$ temp: echo -e "2500\n3000\n3500\n4000\n4500\n5000\n5500\n6000\n6500" --- --header "Color temperature (K)"
+$ day_temp: echo -e "5500\n6000\n6500" --- --header "Day temperature (K)"
+$ night_temp: echo -e "2500\n3000\n3500\n4000" --- --header "Night temperature (K)"
+
+% kanshi, wayland, display, profiles
+
+# Start kanshi (reads ~/.config/kanshi/config)
+kanshi
+
+# Reload kanshi configuration
+pkill -HUP kanshi
+
+# Restart kanshi
+pkill kanshi && kanshi &
+
+# Edit kanshi config
+${EDITOR:-nvim} ~/.config/kanshi/config
+
+# Check if kanshi is running
+pgrep -x kanshi && echo "running" || echo "not running"
+
+% waybar, wayland, bar, panel
+
+# Reload waybar (send SIGUSR2 to reload config and style)
+pkill -SIGUSR2 waybar
+
+# Restart waybar
+pkill waybar && waybar &
+
+# Send signal to a custom waybar module (e.g. signal 8)
+pkill -SIGRTMIN+<signal_number> waybar
+
+# Launch waybar with a specific config
+waybar -c <config_file> -s <style_file>
+
+# Edit waybar config
+${EDITOR:-nvim} ~/.config/waybar/config.jsonc
+
+# Edit waybar style
+${EDITOR:-nvim} ~/.config/waybar/style.css
+
+# Check waybar log output
+waybar -l trace 2>&1 | head -50
+
+$ signal_number: echo -e "1\n2\n3\n4\n5\n6\n7\n8\n9\n10" --- --header "Signal number (SIGRTMIN+N)"
+$ config_file: echo -e "~/.config/waybar/config.jsonc\n~/.config/waybar/config" --- --header "Config file"
+$ style_file: echo -e "~/.config/waybar/style.css" --- --header "Style file"
+
+% wlogout, wayland, logout, session
+
+# Launch wlogout menu
+wlogout
+
+# Launch wlogout with custom layout
+wlogout -l <layout_file>
+
+# Launch wlogout with custom CSS
+wlogout -C <css_file>
+
+# Launch wlogout with no protocol (for compatibility)
+wlogout -p layer-shell
+
+# Launch wlogout with custom margin
+wlogout -m <margin>
+
+$ layout_file: echo -e "~/.config/wlogout/layout\n/etc/wlogout/layout" --- --header "Layout file"
+$ css_file: echo -e "~/.config/wlogout/style.css\n/etc/wlogout/style.css" --- --header "CSS file"
+$ margin: echo -e "0\n100\n200\n300" --- --header "Margin (px)"
+
+% cliphist, wayland, clipboard, history
+
+# Store clipboard changes (run as daemon, pipe from wl-paste --watch)
+wl-paste --watch cliphist store
+
+# Store primary selection changes
+wl-paste --primary --watch cliphist store
+
+# List clipboard history
+cliphist list
+
+# Select from clipboard history and copy (with fuzzy finder)
+cliphist list | fzf | cliphist decode | wl-copy
+
+# Select from clipboard history with rofi/wofi
+cliphist list | wofi --dmenu | cliphist decode | wl-copy
+
+# Select from clipboard history with rofi
+cliphist list | rofi -dmenu | cliphist decode | wl-copy
+
+# Delete a specific entry from history
+cliphist list | fzf | cliphist delete
+
+# Delete a specific entry via wofi
+cliphist list | wofi --dmenu | cliphist delete
+
+# Wipe entire clipboard history
+cliphist wipe
+
+# Set max history entries
+cliphist store --max-items <max_items>
+
+# Set max dedupe search distance
+cliphist store --max-dedupe-search <search_count>
+
+$ max_items: echo -e "100\n500\n750\n1000\n2000\n5000" --- --header "Max items"
+$ search_count: echo -e "10\n20\n50\n100" --- --header "Dedupe search count"

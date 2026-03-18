@@ -1,0 +1,447 @@
+% protoc, basics, version
+
+# Show protoc version
+protoc --version
+
+# Show all supported output flags (help)
+protoc --help
+
+# Check proto file syntax (no output = valid)
+protoc --proto_path=<proto_dir> <proto_file>
+
+# Compile all .proto files in a directory
+protoc --proto_path=<proto_dir> <proto_dir>/*.proto
+
+$ proto_dir: echo -e "proto\napi\nproto/v1\n." --- --header "Proto Directory"
+$ proto_file: find . -name "*.proto" -not -path "*/vendor/*" 2>/dev/null --- --header "Proto File"
+
+% protoc, import, paths
+
+# Specify single import path
+protoc -I=<import_path> --go_out=. <proto_file>
+
+# Specify multiple import paths
+protoc -I=<import_path1> -I=<import_path2> --go_out=. <proto_file>
+
+# Include well-known types from protobuf installation
+protoc -I=<proto_dir> -I=/usr/include --go_out=. <proto_file>
+
+# Use --proto_path (long form of -I)
+protoc --proto_path=<proto_dir> --proto_path=<import_path1> --go_out=. <proto_file>
+
+$ import_path: echo -e "proto\nthird_party\nthird_party/google\n/usr/include" --- --header "Import Path"
+$ import_path1: echo -e "proto\napi\nthird_party" --- --header "Import Path 1"
+$ import_path2: echo -e "third_party\nthird_party/google\n/usr/include\nvendor" --- --header "Import Path 2"
+
+% protoc, go, codegen
+
+# Compile proto to Go (messages only, paths=source_relative)
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative <proto_file>
+
+# Compile proto to Go with module path mapping
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=module=<go_module> <proto_file>
+
+# Compile proto to Go with gRPC plugin
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative <proto_file>
+
+# Compile proto to Go with gRPC and module path
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=module=<go_module> --go-grpc_out=<out_dir> --go-grpc_opt=module=<go_module> <proto_file>
+
+# Compile all protos in directory to Go + gRPC
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative <proto_dir>/*.proto
+
+# Generate Go with require_unimplemented_servers=false
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative,require_unimplemented_servers=false <proto_file>
+
+$ out_dir: echo -e ".\ngen\ngen/go\npb\ninternal/pb" --- --header "Output Directory"
+$ go_module: head -1 go.mod 2>/dev/null | awk '{print $2}' --- --header "Go Module Path"
+
+% protoc, dart, flutter, codegen
+
+# Compile proto to Dart
+protoc --proto_path=<proto_dir> --dart_out=<dart_out_dir> <proto_file>
+
+# Compile proto to Dart with gRPC
+protoc --proto_path=<proto_dir> --dart_out=grpc:<dart_out_dir> <proto_file>
+
+# Compile all protos to Dart with gRPC
+protoc --proto_path=<proto_dir> --dart_out=grpc:<dart_out_dir> <proto_dir>/*.proto
+
+# Compile proto to Dart with gRPC and import paths
+protoc -I=<proto_dir> -I=<import_path1> --dart_out=grpc:<dart_out_dir> <proto_file>
+
+$ dart_out_dir: echo -e "lib/src/generated\nlib/generated\nlib/proto\nlib/grpc" --- --header "Dart Output Directory"
+
+% protoc, python, codegen
+
+# Compile proto to Python
+protoc --proto_path=<proto_dir> --python_out=<py_out_dir> <proto_file>
+
+# Compile proto to Python with gRPC
+protoc --proto_path=<proto_dir> --python_out=<py_out_dir> --grpc_python_out=<py_out_dir> <proto_file>
+
+# Compile proto to Python with pyi stubs
+protoc --proto_path=<proto_dir> --python_out=<py_out_dir> --pyi_out=<py_out_dir> <proto_file>
+
+# Compile all protos to Python with gRPC + stubs
+protoc --proto_path=<proto_dir> --python_out=<py_out_dir> --pyi_out=<py_out_dir> --grpc_python_out=<py_out_dir> <proto_dir>/*.proto
+
+$ py_out_dir: echo -e ".\ngen\ngenerated\nsrc/proto\nproto_gen" --- --header "Python Output Directory"
+
+% protoc, javascript, typescript, codegen
+
+# Compile proto to JavaScript (CommonJS)
+protoc --proto_path=<proto_dir> --js_out=import_style=commonjs,binary:<js_out_dir> <proto_file>
+
+# Compile proto to JavaScript with gRPC-Web
+protoc --proto_path=<proto_dir> --js_out=import_style=commonjs,binary:<js_out_dir> --grpc-web_out=import_style=commonjs,mode=grpcwebtext:<js_out_dir> <proto_file>
+
+# Compile proto to TypeScript with gRPC-Web
+protoc --proto_path=<proto_dir> --js_out=import_style=commonjs,binary:<js_out_dir> --grpc-web_out=import_style=typescript,mode=grpcwebtext:<js_out_dir> <proto_file>
+
+# Compile proto with ts-proto (protoc-gen-ts_proto)
+protoc --proto_path=<proto_dir> --ts_proto_out=<js_out_dir> --ts_proto_opt=outputServices=grpc-js <proto_file>
+
+# Compile proto with ts-proto NestJS style
+protoc --proto_path=<proto_dir> --ts_proto_out=<js_out_dir> --ts_proto_opt=nestJs=true <proto_file>
+
+# Compile proto with protoc-gen-grpc-js (Node.js gRPC)
+protoc --proto_path=<proto_dir> --js_out=import_style=commonjs,binary:<js_out_dir> --grpc_out=grpc_js:<js_out_dir> <proto_file>
+
+$ js_out_dir: echo -e ".\ngen\nsrc/proto\nsrc/generated\nlib/proto" --- --header "JS/TS Output Directory"
+
+% protoc, java, codegen
+
+# Compile proto to Java
+protoc --proto_path=<proto_dir> --java_out=<java_out_dir> <proto_file>
+
+# Compile proto to Java with gRPC
+protoc --proto_path=<proto_dir> --java_out=<java_out_dir> --grpc-java_out=<java_out_dir> <proto_file>
+
+# Compile proto to Java lite (Android)
+protoc --proto_path=<proto_dir> --java_out=lite:<java_out_dir> <proto_file>
+
+# Compile all protos to Java with gRPC
+protoc --proto_path=<proto_dir> --java_out=<java_out_dir> --grpc-java_out=<java_out_dir> <proto_dir>/*.proto
+
+$ java_out_dir: echo -e "src/main/java\ngen/java\nbuild/generated/source/proto" --- --header "Java Output Directory"
+
+% protoc, cpp, codegen
+
+# Compile proto to C++
+protoc --proto_path=<proto_dir> --cpp_out=<cpp_out_dir> <proto_file>
+
+# Compile proto to C++ with gRPC
+protoc --proto_path=<proto_dir> --cpp_out=<cpp_out_dir> --grpc_out=<cpp_out_dir> --plugin=protoc-gen-grpc=`which grpc_cpp_plugin` <proto_file>
+
+# Compile all protos to C++ with gRPC
+protoc --proto_path=<proto_dir> --cpp_out=<cpp_out_dir> --grpc_out=<cpp_out_dir> --plugin=protoc-gen-grpc=`which grpc_cpp_plugin` <proto_dir>/*.proto
+
+$ cpp_out_dir: echo -e ".\ngen\ngen/cpp\nsrc/generated" --- --header "C++ Output Directory"
+
+% protoc, multi-language, codegen
+
+# Compile proto to Go + Dart simultaneously
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative --dart_out=grpc:<dart_out_dir> <proto_file>
+
+# Compile proto to Go + Python simultaneously
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative --python_out=<py_out_dir> --grpc_python_out=<py_out_dir> <proto_file>
+
+# Compile proto to Go + JS/TS simultaneously
+protoc --proto_path=<proto_dir> --go_out=<out_dir> --go_opt=paths=source_relative --go-grpc_out=<out_dir> --go-grpc_opt=paths=source_relative --js_out=import_style=commonjs,binary:<js_out_dir> --grpc-web_out=import_style=typescript,mode=grpcwebtext:<js_out_dir> <proto_file>
+
+% protoc, descriptor, encode, decode
+
+# Output a FileDescriptorSet (binary descriptor)
+protoc --proto_path=<proto_dir> --descriptor_set_out=<descriptor_file> --include_imports <proto_file>
+
+# Output descriptor with source info (for docs generation)
+protoc --proto_path=<proto_dir> --descriptor_set_out=<descriptor_file> --include_imports --include_source_info <proto_file>
+
+# Decode binary protobuf message to text (with schema)
+protoc --proto_path=<proto_dir> --decode=<full_message_type> <proto_file> < <binary_file>
+
+# Decode raw binary protobuf (without schema)
+protoc --decode_raw < <binary_file>
+
+# Encode text format to binary protobuf
+protoc --proto_path=<proto_dir> --encode=<full_message_type> <proto_file> < <text_file>
+
+$ descriptor_file: echo -e "descriptor.pb\nproto_descriptor.binpb\nfile_descriptor_set.pb" --- --header "Descriptor Output File"
+$ full_message_type: echo -e "mypackage.MyMessage\ngoogle.protobuf.Timestamp\napi.v1.CreateRequest" --- --header "Full Message Type (package.Message)"
+$ binary_file: echo -e "message.bin\nrequest.pb\nresponse.bin" --- --header "Binary Protobuf File"
+$ text_file: echo -e "message.textproto\nrequest.txtpb" --- --header "Text Format File"
+
+% protoc-gen-go, install, setup
+
+# Install protoc-gen-go (message/enum codegen)
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+
+# Install protoc-gen-go-grpc (service/RPC codegen)
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+# Install both Go protobuf plugins
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+# Verify protoc-gen-go is installed and in PATH
+which protoc-gen-go && protoc-gen-go --version
+
+# Verify protoc-gen-go-grpc is installed
+which protoc-gen-go-grpc && protoc-gen-go-grpc --version
+
+# Install protoc-gen-grpc-gateway
+go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+
+# Install protoc-gen-openapiv2 (Swagger from proto)
+go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
+
+# Install protoc-gen-validate (field validation)
+go install github.com/envoyproxy/protoc-gen-validate@latest
+
+# Install protoc-gen-connect-go (ConnectRPC)
+go install connectrpc.com/connect/cmd/protoc-gen-connect-go@latest
+
+% protoc-gen-dart, install, setup
+
+# Install protoc-gen-dart (Dart protobuf plugin)
+dart pub global activate protoc_plugin
+
+# Verify protoc-gen-dart is in PATH
+which protoc-gen-dart
+
+# Install Dart gRPC package in project
+dart pub add grpc
+
+# Install Dart protobuf runtime in project
+dart pub add protobuf
+
+# Install both grpc and protobuf for a Flutter project
+flutter pub add grpc protobuf
+
+% grpc_cli, testing
+
+# List services on a gRPC server
+grpc_cli ls <host>:<port>
+
+# List methods of a specific service
+grpc_cli ls <host>:<port> <full_service_name> -l
+
+# Get details of a specific method
+grpc_cli type <host>:<port> <full_message_type>
+
+# Call a unary RPC method
+grpc_cli call <host>:<port> <full_service_name>.<method> '<json_body>'
+
+# Call with plaintext (no TLS)
+grpc_cli call --channel_creds_type=insecure <host>:<port> <full_service_name>.<method> '<json_body>'
+
+# Parse a service definition from server reflection
+grpc_cli ls <host>:<port> <full_service_name> --l --outfile=<output_file>
+
+$ host: echo -e "localhost" --- --header "Host"
+$ port: echo -e "50051\n8080\n9090\n443" --- --header "Port"
+$ full_service_name: echo -e "mypackage.MyService\ngrpc.health.v1.Health" --- --header "Full Service Name (package.Service)"
+$ method: echo -e "Create\nGet\nList\nUpdate\nDelete" --- --header "Method Name"
+$ json_body: echo -e '{}\n{"name": "test"}\n{"id": "1"}' --- --header "JSON Request Body"
+$ output_file: echo -e "service.proto\nschema.txt" --- --header "Output File"
+
+% protoc, buf, quick-reference
+
+# buf generate (see buf.cheat for full details)
+buf generate
+
+# buf lint proto files
+buf lint
+
+# buf check breaking changes
+buf breaking --against .git#branch=main
+
+# buf build and validate
+buf build
+
+# buf format proto files in place
+buf format -w
+
+% proto, syntax, reference, field-types
+
+# Common scalar field types
+echo -e "double    - 64-bit float\nfloat     - 32-bit float\nint32     - variable-length signed (inefficient for negatives)\nint64     - variable-length signed (inefficient for negatives)\nuint32    - variable-length unsigned\nuint64    - variable-length unsigned\nsint32    - variable-length signed (efficient for negatives, uses zigzag)\nsint64    - variable-length signed (efficient for negatives, uses zigzag)\nfixed32   - always 4 bytes (efficient if values often > 2^28)\nfixed64   - always 8 bytes (efficient if values often > 2^56)\nsfixed32  - always 4 bytes, signed\nsfixed64  - always 8 bytes, signed\nbool      - true/false\nstring    - UTF-8 or 7-bit ASCII text\nbytes     - arbitrary byte sequence"
+
+% proto, syntax, reference, message
+
+# Message definition template
+echo 'syntax = "proto3";
+
+package mypackage.v1;
+
+option go_package = "github.com/myorg/myproject/gen/mypackage/v1;mypackagev1";
+
+message MyMessage {
+  string id = 1;
+  string name = 2;
+  int32 age = 3;
+  bool active = 4;
+  repeated string tags = 5;          // list/array
+  map<string, string> metadata = 6;  // key-value map
+  optional string nickname = 7;      // explicit optional
+  bytes data = 8;
+}'
+
+% proto, syntax, reference, enum
+
+# Enum definition template
+echo 'enum Status {
+  STATUS_UNSPECIFIED = 0;  // must have a zero value
+  STATUS_ACTIVE = 1;
+  STATUS_INACTIVE = 2;
+  STATUS_DELETED = 3;
+}
+
+// Enum with aliases
+enum Priority {
+  option allow_alias = true;
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_LOW = 1;
+  PRIORITY_NORMAL = 2;
+  PRIORITY_DEFAULT = 2;   // alias for NORMAL
+  PRIORITY_HIGH = 3;
+}'
+
+% proto, syntax, reference, oneof
+
+# Oneof definition template
+echo 'message SearchRequest {
+  string query = 1;
+  oneof filter {
+    string category = 2;
+    int32 user_id = 3;
+    DateRange date_range = 4;
+  }
+}
+
+message DateRange {
+  google.protobuf.Timestamp start = 1;
+  google.protobuf.Timestamp end = 2;
+}'
+
+% proto, syntax, reference, service
+
+# Service definition template
+echo 'service MyService {
+  // Unary RPC
+  rpc GetItem (GetItemRequest) returns (GetItemResponse);
+
+  // Server streaming RPC
+  rpc ListItems (ListItemsRequest) returns (stream ListItemsResponse);
+
+  // Client streaming RPC
+  rpc UploadItems (stream UploadItemRequest) returns (UploadItemResponse);
+
+  // Bidirectional streaming RPC
+  rpc Chat (stream ChatMessage) returns (stream ChatMessage);
+}'
+
+% proto, syntax, reference, imports
+
+# Import statements reference
+echo '// Standard import
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/field_mask.proto";
+
+// Public import (re-exports for dependents)
+import public "other/message.proto";
+
+// Weak import (will not error if missing)
+import weak "optional/extension.proto";
+
+// Custom project imports
+import "api/v1/common.proto";
+import "api/v1/types.proto";'
+
+% proto, syntax, reference, well-known-types
+
+# Well-known types reference
+echo 'import "google/protobuf/timestamp.proto";   // google.protobuf.Timestamp  - point in time (seconds + nanos)
+import "google/protobuf/duration.proto";    // google.protobuf.Duration   - signed span of time
+import "google/protobuf/empty.proto";       // google.protobuf.Empty      - empty message (void)
+import "google/protobuf/any.proto";         // google.protobuf.Any        - arbitrary serialized message + type URL
+import "google/protobuf/struct.proto";      // google.protobuf.Struct     - JSON-like dynamic structure
+                                            // google.protobuf.Value      - dynamic JSON value
+                                            // google.protobuf.ListValue  - list of Values
+import "google/protobuf/wrappers.proto";    // google.protobuf.StringValue, Int32Value, BoolValue, etc.
+                                            // (nullable scalar wrappers for distinguishing unset vs zero)
+import "google/protobuf/field_mask.proto";  // google.protobuf.FieldMask  - set of field paths (for partial updates)
+import "google/protobuf/descriptor.proto";  // google.protobuf.FileDescriptorProto etc. (reflection metadata)'
+
+% proto, syntax, reference, package-options
+
+# Package and option go_package reference
+echo 'syntax = "proto3";
+
+// Package namespaces the types to prevent collisions
+package mycompany.myservice.v1;
+
+// Go-specific: controls the Go import path and package name
+// Format: "import/path;package_name" or just "import/path"
+option go_package = "github.com/myorg/myproject/gen/myservice/v1;myservicev1";
+
+// Java-specific options
+option java_package = "com.mycompany.myservice.v1";
+option java_multiple_files = true;
+option java_outer_classname = "MyServiceProto";
+
+// C#-specific
+option csharp_namespace = "MyCompany.MyService.V1";
+
+// Optimization hint
+option optimize_for = SPEED;  // SPEED (default), CODE_SIZE, LITE_RUNTIME'
+
+% proto, syntax, reference, reserved-fields
+
+# Reserved fields and field options reference
+echo 'message MyMessage {
+  // Reserve field numbers (prevents reuse after deletion)
+  reserved 2, 15, 9 to 11;
+  reserved "old_field", "deprecated_field";
+
+  // Field with JSON name override
+  string user_name = 1 [json_name = "userName"];
+
+  // Deprecated field
+  string old_name = 3 [deprecated = true];
+
+  // Field numbers:
+  //   1-15:       1 byte tag (use for frequent fields)
+  //   16-2047:    2 byte tag
+  //   19000-19999: reserved by protobuf implementation
+}'
+
+% proto, syntax, reference, nested-map
+
+# Nested messages, map fields, and repeated
+echo 'message Order {
+  string id = 1;
+  repeated OrderItem items = 2;          // list of OrderItem
+  map<string, string> metadata = 3;      // string -> string map
+  map<string, int32> quantities = 4;     // string -> int map
+  Status status = 5;
+
+  // Nested message (scoped to parent)
+  message OrderItem {
+    string product_id = 1;
+    int32 quantity = 2;
+    double price = 3;
+  }
+
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_PENDING = 1;
+    STATUS_COMPLETED = 2;
+    STATUS_CANCELLED = 3;
+  }
+}'

@@ -1,0 +1,152 @@
+% lazygit, git, tui
+
+; ── LAUNCH ───────────────────────────────────────────────────
+
+# Open lazygit in current repo
+lazygit
+
+# Open lazygit in specific path
+lazygit -p <path>
+
+# Open lazygit with specific config
+lazygit --use-config-file <config-file>
+
+; ── NAVIGATION (inside lazygit) ──────────────────────────────
+
+# Switch between panels (Files, Branches, Commits, Stash, Log)
+; Press: [ or ] to cycle panels
+
+# Focus files panel
+; Press: 1
+
+# Focus branches panel
+; Press: 3
+
+# Focus commits panel
+; Press: 4
+
+# Focus stash panel
+; Press: 5
+
+# Open keybindings help
+; Press: ?
+
+# Quit lazygit
+; Press: q
+
+; ── FILES & STAGING ──────────────────────────────────────────
+
+# Stage / unstage file
+; Press: space on file
+
+# Stage all files
+; Press: a
+
+# Discard changes on file
+; Press: d
+
+# View file diff
+; Press: enter on file
+
+# Open file in editor
+; Press: e
+
+# Resolve merge conflict
+; Press: enter on conflicted file, then space to pick side
+
+; ── COMMITS ──────────────────────────────────────────────────
+
+# Commit staged changes
+; Press: c → type message → enter
+
+# Commit with verbose diff
+; Press: C
+
+# Amend last commit
+; Press: A on last commit
+
+# Reword commit message
+; Press: r on commit
+
+# Squash commit into previous
+; Press: s on commit
+
+# Drop/delete commit
+; Press: d on commit
+
+# Cherry-pick commit
+; Press: c on commit (in commits panel)
+
+# Revert commit
+; Press: t on commit
+
+# Reset to commit (soft)
+; Press: g → select soft
+
+# Reset to commit (hard)
+; Press: g → select hard
+
+; ── BRANCHES ─────────────────────────────────────────────────
+
+# Create new branch
+; Press: n in branches panel
+
+# Checkout branch
+; Press: space on branch
+
+# Delete branch
+; Press: d on branch
+
+# Rebase current branch onto selected
+; Press: r on branch
+
+# Merge selected branch into current
+; Press: M on branch
+
+# Rename branch
+; Press: R on branch
+
+# Track remote branch
+; Press: u on branch
+
+; ── REMOTE & SYNC ────────────────────────────────────────────
+
+# Push current branch
+; Press: P
+
+# Pull (fetch + merge)
+; Press: p
+
+# Fetch all remotes
+; Press: f
+
+# Force push
+; Press: shift+P
+
+; ── STASH ────────────────────────────────────────────────────
+
+# Stash changes
+; Press: s in files panel
+
+# Pop stash
+; Press: space on stash entry
+
+# Drop stash
+; Press: d on stash entry
+
+# Apply stash without dropping
+; Press: g on stash entry
+
+; ── DIFF & LOG ───────────────────────────────────────────────
+
+# View commit diff
+; Press: enter on commit
+
+# View file history
+; Press: shift+L on file
+
+# Filter commits by file
+; Press: / in commits panel
+
+# Search in current panel
+; Press: /

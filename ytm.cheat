@@ -1,0 +1,38 @@
+% ytm, youtube music, audio player, music player, streaming
+
+# ytm: Search and play music interactively
+ytm
+
+# ytm: Search for specific artist or song
+ytm <query>
+
+# ytm: Play your YouTube Music liked songs
+ytm -l
+
+# ytm: Open library menu (liked songs, playlists, add playlist)
+ytm -L
+
+# ytm: Browse a specific playlist by URL
+ytm -p <playlist_url>
+
+# ytm: Search for Arctic Monkeys
+ytm arctic monkeys
+
+# ytm: Search for a specific song
+ytm bohemian rhapsody
+
+# ytm: Search for an artist
+ytm <artist_name>
+
+# ytm: Add a new playlist to your library (interactive)
+ytm -L
+# Then select: ➕ Add Playlist
+# Enter name and URL
+
+# ytm: Browse your saved playlists
+ytm -L
+# Then select: 📋 My Playlists
+
+$ query: echo "" --- --fzf-overrides '--prompt="�� Search: "'
+$ playlist_url: echo "https://music.youtube.com/playlist?list=" --- --fzf-overrides '--prompt="📋 Playlist URL: "'
+$ artist_name: echo "" --- --fzf-overrides '--prompt="🎤 Artist: "'

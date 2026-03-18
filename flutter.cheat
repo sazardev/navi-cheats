@@ -1,0 +1,1185 @@
+% flutter, setup, doctor, config
+
+# Check Flutter installation and environment
+flutter doctor
+
+# Check with verbose details
+flutter doctor -v
+
+# Show Flutter SDK version
+flutter --version
+
+# Show Flutter SDK path
+flutter sdk-path
+
+# Upgrade Flutter SDK
+flutter upgrade
+
+# Upgrade Flutter to specific channel
+flutter channel <channel> && flutter upgrade
+
+# Switch Flutter channel
+flutter channel <channel>
+
+# Show current channel
+flutter channel
+
+# Downgrade Flutter to previous version
+flutter downgrade
+
+# Enable a platform
+flutter config --enable-<platform>
+
+# Disable a platform
+flutter config --disable-<platform>
+
+# Enable web support
+flutter config --enable-web
+
+# Enable macOS desktop
+flutter config --enable-macos-desktop
+
+# Enable Linux desktop
+flutter config --enable-linux-desktop
+
+# Enable Windows desktop
+flutter config --enable-windows-desktop
+
+# Show all config
+flutter config --list
+
+# Set Android SDK path
+flutter config --android-sdk <path>
+
+# Set Android Studio path
+flutter config --android-studio-dir <path>
+
+# Clear all Flutter config
+flutter config --clear-features
+
+# Precache Flutter artifacts
+flutter precache
+
+# Precache for specific platforms
+flutter precache --android --ios --web
+
+# Show Flutter settings
+flutter config
+
+$ channel: echo -e "stable\nbeta\nmaster" --- --header "Channel"
+$ platform: echo -e "web\nmacos-desktop\nlinux-desktop\nwindows-desktop" --- --header "Platform"
+
+% flutter, create, project, init
+
+# Create a new Flutter app
+flutter create <project_name>
+
+# Create with specific organization (reverse domain)
+flutter create --org <org_domain> <project_name>
+
+# Create with specific platforms
+flutter create --platforms=<platforms> <project_name>
+
+# Create for all platforms
+flutter create --platforms=android,ios,web,macos,linux,windows <project_name>
+
+# Create with specific description
+flutter create --description "<description>" <project_name>
+
+# Create a Flutter package (library)
+flutter create --template=package <project_name>
+
+# Create a Flutter plugin
+flutter create --template=plugin <project_name>
+
+# Create a Flutter plugin with specific platforms
+flutter create --template=plugin --platforms=android,ios <project_name>
+
+# Create a Flutter FFI plugin
+flutter create --template=plugin_ffi <project_name>
+
+# Create a Flutter module (add-to-app)
+flutter create --template=module <project_name>
+
+# Create a Flutter skeleton (production-ready template)
+flutter create --template=skeleton <project_name>
+
+# Create with specific language (Android)
+flutter create --android-language=<android_lang> <project_name>
+
+# Create with specific language (iOS)
+flutter create --ios-language=<ios_lang> <project_name>
+
+# Create with empty project
+flutter create --empty <project_name>
+
+# Add a platform to existing project
+flutter create --platforms=<platforms> .
+
+# Show available templates
+flutter create --list-templates
+
+# Create sample project
+flutter create --sample=<sample_id> <project_name>
+
+# List available samples
+flutter create --list-samples=<output_file>.json
+
+$ platforms: echo -e "android,ios\nandroid,ios,web\nandroid,ios,web,macos,linux,windows\nweb\nandroid\nios" --- --header "Platforms"
+$ android_lang: echo -e "kotlin\njava" --- --header "Android Language"
+$ ios_lang: echo -e "swift\nobjc" --- --header "iOS Language"
+
+% flutter, run, execute, launch
+
+# Run on connected device (debug)
+flutter run
+
+# Run on specific device
+flutter run -d <device_id>
+
+# Run in release mode
+flutter run --release
+
+# Run in profile mode
+flutter run --profile
+
+# Run in debug mode (default)
+flutter run --debug
+
+# Run on Chrome (web)
+flutter run -d chrome
+
+# Run on Chrome headless
+flutter run -d web-server
+
+# Run on specific web port
+flutter run -d chrome --web-port=<port>
+
+# Run on web with specific renderer
+flutter run -d chrome --web-renderer=<renderer>
+
+# Run on all connected devices
+flutter run -d all
+
+# Run with specific target file
+flutter run -t <target_file>.dart
+
+# Run with hot reload enabled (default in debug)
+flutter run
+
+# Run with specific flavor (Android productFlavor / iOS scheme)
+flutter run --flavor <flavor>
+
+# Run with dart defines (environment variables)
+flutter run --dart-define=<key>=<value>
+
+# Run with multiple dart defines
+flutter run --dart-define=API_URL=<url> --dart-define=ENV=<env>
+
+# Run with dart defines from file
+flutter run --dart-define-from-file=<env_file>
+
+# Run with verbose output
+flutter run -v
+
+# Run with specific route
+flutter run --route="<route>"
+
+# Run on Android emulator
+flutter run -d emulator-5554
+
+# Run on iOS simulator
+flutter run -d <ios_simulator_id>
+
+# Run with observatory on specific port
+flutter run --observatory-port=<port>
+
+# Run with DDS disabled
+flutter run --no-dds
+
+# Run without sound null safety (legacy)
+flutter run --no-sound-null-safety
+
+# Run with extra frontend options
+flutter run --extra-front-end-options=--<option>
+
+# Run with performance overlay
+flutter run --enable-software-rendering
+
+# Run with skia deterministic rendering
+flutter run --trace-skia
+
+# Run and start paused (for debugging)
+flutter run --start-paused
+
+# Run with endless trace buffer
+flutter run --endless-trace-buffer
+
+# Run without pub get
+flutter run --no-pub
+
+# Hot reload (while running)
+# Press 'r' in terminal
+
+# Hot restart (while running)
+# Press 'R' in terminal
+
+# Toggle debug paint (while running)
+# Press 'p' in terminal
+
+# Toggle performance overlay (while running)
+# Press 'P' in terminal
+
+# Toggle widget inspector (while running)
+# Press 'i' in terminal
+
+# Screenshot (while running)
+# Press 's' in terminal
+
+# Quit (while running)
+# Press 'q' in terminal
+
+# Detach (leave app running)
+# Press 'd' in terminal
+
+$ device_id: flutter devices --machine 2>/dev/null | grep -o '"id":"[^"]*"' | sed 's/"id":"//;s/"//' --- --header "Device"
+$ renderer: echo -e "canvaskit\nhtml\nauto" --- --header "Web Renderer"
+
+% flutter, build, compile, release
+
+# Build APK (Android release)
+flutter build apk
+
+# Build APK debug
+flutter build apk --debug
+
+# Build APK profile
+flutter build apk --profile
+
+# Build APK with specific flavor
+flutter build apk --flavor <flavor>
+
+# Build APK with dart defines
+flutter build apk --dart-define=<key>=<value>
+
+# Build APK with dart defines from file
+flutter build apk --dart-define-from-file=<env_file>
+
+# Build APK split per ABI (smaller APKs)
+flutter build apk --split-per-abi
+
+# Build APK with specific target
+flutter build apk -t <target_file>.dart
+
+# Build APK with obfuscation
+flutter build apk --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build APK with tree shaking icons
+flutter build apk --tree-shake-icons
+
+# Build APK with no tree shaking icons
+flutter build apk --no-tree-shake-icons
+
+# Build APK with verbose output
+flutter build apk -v
+
+# Build APK with extra gen-snapshot options
+flutter build apk --extra-gen-snapshot-options=--dwarf-stack-traces
+
+# Build APK without pub get
+flutter build apk --no-pub
+
+# Build APK with source maps
+flutter build apk --source-maps
+
+# Build App Bundle (Android recommended for Play Store)
+flutter build appbundle
+
+# Build App Bundle release
+flutter build appbundle --release
+
+# Build App Bundle with flavor
+flutter build appbundle --flavor <flavor>
+
+# Build App Bundle with obfuscation
+flutter build appbundle --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build App Bundle with dart defines
+flutter build appbundle --dart-define-from-file=<env_file>
+
+# Build App Bundle with target
+flutter build appbundle -t <target_file>.dart
+
+# Build iOS (requires macOS)
+flutter build ios
+
+# Build iOS release
+flutter build ios --release
+
+# Build iOS with flavor
+flutter build ios --flavor <flavor>
+
+# Build iOS with obfuscation
+flutter build ios --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build iOS with dart defines
+flutter build ios --dart-define-from-file=<env_file>
+
+# Build iOS no codesign (for CI)
+flutter build ios --no-codesign
+
+# Build iOS with specific target
+flutter build ios -t <target_file>.dart
+
+# Build iOS archive (for App Store)
+flutter build ipa
+
+# Build IPA with export method
+flutter build ipa --export-method=<export_method>
+
+# Build IPA with obfuscation
+flutter build ipa --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build web
+flutter build web
+
+# Build web release
+flutter build web --release
+
+# Build web with specific renderer
+flutter build web --web-renderer=<renderer>
+
+# Build web with PWA strategy
+flutter build web --pwa-strategy=<pwa_strategy>
+
+# Build web with custom base href
+flutter build web --base-href="<base_href>"
+
+# Build web with dart defines
+flutter build web --dart-define-from-file=<env_file>
+
+# Build web minified (default in release)
+flutter build web --release
+
+# Build web with source maps
+flutter build web --source-maps
+
+# Build web with tree shake icons
+flutter build web --tree-shake-icons
+
+# Build web with specific output directory
+flutter build web --output=<output_dir>
+
+# Build macOS
+flutter build macos
+
+# Build macOS release
+flutter build macos --release
+
+# Build Linux
+flutter build linux
+
+# Build Linux release
+flutter build linux --release
+
+# Build Windows
+flutter build windows
+
+# Build Windows release
+flutter build windows --release
+
+# Show built APK location
+echo "build/app/outputs/flutter-apk/"
+
+# Show built App Bundle location
+echo "build/app/outputs/bundle/release/"
+
+# Show built IPA location
+echo "build/ios/ipa/"
+
+# Show built web location
+echo "build/web/"
+
+# Analyze APK size
+flutter build apk --analyze-size
+
+# Analyze App Bundle size
+flutter build appbundle --analyze-size
+
+# Analyze iOS size
+flutter build ios --analyze-size
+
+$ export_method: echo -e "app-store\nad-hoc\ndevelopment\nenterprise" --- --header "Export Method"
+$ pwa_strategy: echo -e "offline-first\nnone" --- --header "PWA Strategy"
+
+% flutter, flavors, environments
+
+# Run with flavor (dev)
+flutter run --flavor dev -t lib/main_dev.dart
+
+# Run with flavor (staging)
+flutter run --flavor staging -t lib/main_staging.dart
+
+# Run with flavor (production)
+flutter run --flavor prod -t lib/main_prod.dart
+
+# Build APK with flavor
+flutter build apk --flavor <flavor> -t lib/main_<flavor>.dart
+
+# Build App Bundle with flavor
+flutter build appbundle --flavor <flavor> -t lib/main_<flavor>.dart
+
+# Build iOS with flavor
+flutter build ios --flavor <flavor> -t lib/main_<flavor>.dart
+
+# Build IPA with flavor
+flutter build ipa --flavor <flavor> -t lib/main_<flavor>.dart
+
+# Run with environment variables via dart-define
+flutter run --dart-define=APP_NAME="<app_name>" --dart-define=API_URL="<url>" --dart-define=ENV="<env>"
+
+# Run with .env file (dart-define-from-file)
+flutter run --dart-define-from-file=.env.dev
+
+# Build with .env file
+flutter build apk --dart-define-from-file=.env.prod
+
+# Build with flavor + env file
+flutter build apk --flavor <flavor> --dart-define-from-file=.env.<flavor> -t lib/main_<flavor>.dart
+
+# Build web with flavor
+flutter build web --dart-define-from-file=.env.<flavor> -t lib/main_<flavor>.dart
+
+% flutter, devices, emulators
+
+# List connected devices
+flutter devices
+
+# List devices as JSON
+flutter devices --machine
+
+# List available emulators
+flutter emulators
+
+# Launch an emulator
+flutter emulators --launch <emulator_id>
+
+# Create a new emulator
+flutter emulators --create --name <emulator_name>
+
+# Run on specific device
+flutter run -d <device_id>
+
+# Run on first available device
+flutter run
+
+# Run on Chrome
+flutter run -d chrome
+
+# Run on web server (headless)
+flutter run -d web-server
+
+# Run on macOS
+flutter run -d macos
+
+# Run on Linux
+flutter run -d linux
+
+# Run on Windows
+flutter run -d windows
+
+# Run on all devices simultaneously
+flutter run -d all
+
+# Install app on device (without running)
+flutter install
+
+# Install on specific device
+flutter install -d <device_id>
+
+# Show connected Android devices (adb)
+adb devices -l
+
+# Show iOS simulators
+xcrun simctl list devices 2>/dev/null || echo "Requires macOS"
+
+# Boot iOS simulator
+open -a Simulator 2>/dev/null || echo "Requires macOS"
+
+% flutter, test, testing
+
+# Run all tests
+flutter test
+
+# Run specific test file
+flutter test test/<test_file>.dart
+
+# Run tests in specific directory
+flutter test test/<directory>/
+
+# Run test by name
+flutter test --name "<test_name>"
+
+# Run tests matching regex
+flutter test --name "<regex>"
+
+# Run tests with tags
+flutter test --tags <tag>
+
+# Exclude tests with tag
+flutter test --exclude-tags <tag>
+
+# Run tests with verbose output
+flutter test --reporter=expanded
+
+# Run tests as JSON (CI)
+flutter test --reporter=json
+
+# Run tests with coverage
+flutter test --coverage
+
+# Run tests with coverage for specific package
+flutter test --coverage --coverage-path=coverage/lcov.info
+
+# Run tests with specific concurrency
+flutter test --concurrency=<count>
+
+# Run tests sequentially
+flutter test --concurrency=1
+
+# Run tests with timeout
+flutter test --timeout=<duration>
+
+# Run tests in random order
+flutter test --test-randomize-ordering-seed=random
+
+# Run tests with specific seed
+flutter test --test-randomize-ordering-seed=<seed>
+
+# Run tests with platform
+flutter test --platform=<platform>
+
+# Run tests with start paused (debug)
+flutter test --start-paused
+
+# Run widget tests only
+flutter test test/widget/
+
+# Run unit tests only
+flutter test test/unit/
+
+# Run integration tests
+flutter test integration_test/
+
+# Run integration test on device
+flutter test integration_test/<test_file>.dart -d <device_id>
+
+# Run integration tests on Chrome
+flutter test integration_test/ -d chrome
+
+# Run integration test with specific driver
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<test_file>.dart
+
+# Run integration test on all devices
+flutter test integration_test/ -d all
+
+# Generate coverage HTML report
+flutter test --coverage && genhtml coverage/lcov.info -o coverage/html
+
+# Open coverage report
+xdg-open coverage/html/index.html
+
+# Run golden tests (visual regression)
+flutter test --update-goldens
+
+# Run tests without pub get
+flutter test --no-pub
+
+# Run tests with track widget creation
+flutter test --track-widget-creation
+
+% flutter, analyze, lint, format
+
+# Analyze all Dart code
+flutter analyze
+
+# Analyze with fatal infos
+flutter analyze --fatal-infos
+
+# Analyze with fatal warnings
+flutter analyze --fatal-warnings
+
+# Analyze specific directory
+flutter analyze <directory>
+
+# Analyze and show as JSON
+flutter analyze --write=<output_file>
+
+# Fix auto-fixable lint issues
+dart fix --apply
+
+# Preview fixes (dry run)
+dart fix --dry-run
+
+# Format all Dart code
+dart format .
+
+# Format with line length
+dart format --line-length=<length> .
+
+# Check formatting (CI - exit code if unformatted)
+dart format --output=none --set-exit-if-changed .
+
+# Format only changed files
+git diff --name-only --diff-filter=d | grep '\.dart$' | xargs dart format
+
+# Custom analysis rules (show analysis_options.yaml)
+cat analysis_options.yaml
+
+% flutter, clean, cache, maintenance
+
+# Clean build artifacts
+flutter clean
+
+# Clean and rebuild
+flutter clean && flutter pub get
+
+# Clean pub cache
+flutter pub cache clean
+
+# Repair pub cache
+flutter pub cache repair
+
+# Clear Flutter tool state
+flutter config --clear-features
+
+# Remove all build directories
+rm -rf build/ .dart_tool/ .packages
+
+# Full clean and rebuild
+flutter clean && rm -rf .dart_tool/ && flutter pub get
+
+# Invalidate build cache
+flutter clean && rm -rf build/ .dart_tool/ pubspec.lock && flutter pub get
+
+# Show Flutter cache size
+du -sh $(flutter sdk-path)/bin/cache
+
+# Precache artifacts
+flutter precache
+
+# Precache for specific platforms
+flutter precache --android --ios --web --linux
+
+# Repair Flutter installation
+flutter doctor --android-licenses
+
+% flutter, packages, pub
+
+# Get dependencies
+flutter pub get
+
+# Upgrade dependencies
+flutter pub upgrade
+
+# Upgrade major versions
+flutter pub upgrade --major-versions
+
+# Dry run upgrade
+flutter pub upgrade --dry-run
+
+# Add a dependency
+flutter pub add <package>
+
+# Add dev dependency
+flutter pub add --dev <package>
+
+# Add with version constraint
+flutter pub add <package>:<version>
+
+# Remove dependency
+flutter pub remove <package>
+
+# Show dependency tree
+flutter pub deps
+
+# Show outdated packages
+flutter pub outdated
+
+# Run build_runner build
+flutter pub run build_runner build --delete-conflicting-outputs
+
+# Run build_runner watch
+flutter pub run build_runner watch --delete-conflicting-outputs
+
+# Clean build_runner cache
+flutter pub run build_runner clean
+
+# Generate code (freezed, json_serializable, etc)
+dart run build_runner build --delete-conflicting-outputs
+
+# Generate and watch
+dart run build_runner watch --delete-conflicting-outputs
+
+# Generate l10n (localization)
+flutter gen-l10n
+
+# Show pub global packages
+dart pub global list
+
+# Activate global package
+dart pub global activate <package>
+
+% flutter, icons, assets, gen
+
+# Generate app icons (flutter_launcher_icons)
+dart run flutter_launcher_icons
+
+# Generate splash screen (flutter_native_splash)
+dart run flutter_native_splash:create
+
+# Remove splash screen
+dart run flutter_native_splash:remove
+
+# Generate l10n files
+flutter gen-l10n
+
+# Generate l10n with specific config
+flutter gen-l10n --arb-dir=lib/l10n --output-dir=lib/l10n/generated
+
+# Tree shake unused icons
+flutter build apk --tree-shake-icons
+
+# Show unused assets (manual check)
+grep -rn "assets/" lib/ | sed "s/.*'\(assets\/[^']*\)'.*/\1/" | sort -u
+
+# List all assets in pubspec
+grep -A 100 "assets:" pubspec.yaml | grep "    -" | head -30
+
+% flutter, performance, profiling
+
+# Run in profile mode
+flutter run --profile
+
+# Run with performance overlay
+flutter run --profile --trace-skia
+
+# Build profile APK
+flutter build apk --profile
+
+# Analyze app size (APK)
+flutter build apk --analyze-size
+
+# Analyze app size (App Bundle)
+flutter build appbundle --analyze-size
+
+# Analyze app size (iOS)
+flutter build ios --analyze-size
+
+# Analyze app size (web)
+flutter build web --source-maps && ls -lh build/web/main.dart.js
+
+# Run with timeline traces
+flutter run --trace-skia --trace-systrace
+
+# Run with endless trace buffer
+flutter run --endless-trace-buffer
+
+# Export DevTools performance data
+flutter run --profile --cache-sksl
+
+# Warm up SkSL shaders
+flutter run --profile --cache-sksl --purge-persistent-cache
+
+# Build with SkSL shader bundle
+flutter build apk --bundle-sksl-path=<sksl_file>
+
+# Dump SkSL shaders (while running in profile)
+# Press 'M' in terminal
+
+# Profile startup time
+flutter run --profile --trace-startup
+
+# Show widget rebuild stats (while running)
+# Press 'r' for hot reload, then check DevTools
+
+# Check for jank (while running in profile mode)
+# Use DevTools > Performance tab
+
+# Build with deferred components (lazy loading)
+flutter build appbundle --deferred-components
+
+# Enable Impeller renderer (iOS)
+flutter run --enable-impeller
+
+# Disable Impeller renderer
+flutter run --no-enable-impeller
+
+% flutter, obfuscation, security
+
+# Build APK with obfuscation
+flutter build apk --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build App Bundle with obfuscation
+flutter build appbundle --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build iOS with obfuscation
+flutter build ios --obfuscate --split-debug-info=<debug_info_dir>
+
+# Build IPA with obfuscation
+flutter build ipa --obfuscate --split-debug-info=<debug_info_dir>
+
+# Symbolicate stack traces from obfuscated builds
+flutter symbolize -i <stack_trace_file> -d <debug_info_dir>
+
+# Build with split debug info only (no obfuscation)
+flutter build apk --split-debug-info=<debug_info_dir>
+
+# Upload debug symbols to Crashlytics
+firebase crashlytics:symbols:upload <debug_info_dir>
+
+# Build web with CSP (Content Security Policy) mode
+flutter build web --csp
+
+# Protect API keys with dart-define
+flutter build apk --dart-define=API_KEY=<key> --obfuscate --split-debug-info=debug/
+
+# Protect API keys with env file
+flutter build apk --dart-define-from-file=.env.prod --obfuscate --split-debug-info=debug/
+
+% flutter, web, pwa, deploy
+
+# Build web app
+flutter build web
+
+# Build web with HTML renderer (smaller, less features)
+flutter build web --web-renderer=html
+
+# Build web with CanvasKit renderer (full fidelity)
+flutter build web --web-renderer=canvaskit
+
+# Build web with auto renderer (mobile=html, desktop=canvaskit)
+flutter build web --web-renderer=auto
+
+# Build web with custom base href (subdirectory deploy)
+flutter build web --base-href="/app/"
+
+# Build web with PWA offline-first
+flutter build web --pwa-strategy=offline-first
+
+# Build web without PWA
+flutter build web --pwa-strategy=none
+
+# Build web with source maps (for debugging)
+flutter build web --source-maps
+
+# Build web with specific target
+flutter build web -t lib/main_web.dart
+
+# Build web with dart defines
+flutter build web --dart-define-from-file=.env.prod
+
+# Serve web build locally
+cd build/web && python3 -m http.server <port>
+
+# Build web and deploy to Firebase Hosting
+flutter build web && firebase deploy --only hosting
+
+# Build web with tree shaking
+flutter build web --tree-shake-icons
+
+# Run web with specific port
+flutter run -d chrome --web-port=<port>
+
+# Run web with web-server (headless)
+flutter run -d web-server --web-port=<port>
+
+# Run web with hot restart (web doesn't support hot reload fully)
+flutter run -d chrome
+
+# Analyze web build size
+du -sh build/web/ && ls -lh build/web/main.dart.js
+
+% flutter, android, specific
+
+# Accept Android licenses
+flutter doctor --android-licenses
+
+# Show Android SDK path
+flutter config --android-sdk
+
+# Build APK for specific ABI only
+flutter build apk --target-platform=<android_platform>
+
+# Build APK split by ABI
+flutter build apk --split-per-abi
+
+# Sign APK (configure in android/app/build.gradle)
+flutter build apk --release
+
+# Build debug APK
+flutter build apk --debug
+
+# Install APK on device
+flutter install -d <device_id>
+
+# Install specific APK
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+
+# Show APK info
+aapt dump badging build/app/outputs/flutter-apk/app-release.apk 2>/dev/null | head -10
+
+# Open Android module in Android Studio
+open android/ -a "Android Studio" 2>/dev/null || studio android/
+
+# Run Gradle tasks
+cd android && ./gradlew tasks
+
+# Clean Android build
+cd android && ./gradlew clean
+
+# Show signing report
+cd android && ./gradlew signingReport
+
+# Show dependencies
+cd android && ./gradlew app:dependencies
+
+# Build specific flavor APK
+flutter build apk --flavor <flavor> -t lib/main_<flavor>.dart
+
+# Build specific flavor App Bundle
+flutter build appbundle --flavor <flavor> -t lib/main_<flavor>.dart
+
+$ android_platform: echo -e "android-arm\nandroid-arm64\nandroid-x86\nandroid-x64" --- --header "Target Platform"
+
+% flutter, ios, specific
+
+# Build iOS
+flutter build ios
+
+# Build iOS without codesign (CI)
+flutter build ios --no-codesign
+
+# Build IPA for App Store
+flutter build ipa
+
+# Build IPA for ad-hoc distribution
+flutter build ipa --export-method=ad-hoc
+
+# Build IPA for development
+flutter build ipa --export-method=development
+
+# Build iOS simulator build
+flutter build ios --debug --simulator
+
+# Open iOS module in Xcode
+open ios/Runner.xcworkspace
+
+# Install CocoaPods dependencies
+cd ios && pod install
+
+# Update CocoaPods dependencies
+cd ios && pod update
+
+# Clean CocoaPods cache
+cd ios && pod cache clean --all
+
+# Deintegrate and reinstall CocoaPods
+cd ios && pod deintegrate && pod install
+
+# Clean iOS build
+cd ios && xcodebuild clean
+
+# Show provisioning profiles
+security find-identity -v -p codesigning 2>/dev/null || echo "Requires macOS"
+
+# Build and archive for App Store (Xcode)
+cd ios && xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release archive
+
+# Show iOS deployment target
+grep "IPHONEOS_DEPLOYMENT_TARGET" ios/Runner.xcodeproj/project.pbxproj | head -1
+
+% flutter, logs, debug, inspect
+
+# Show Flutter device logs
+flutter logs
+
+# Show logs for specific device
+flutter logs -d <device_id>
+
+# Show logs and clear
+flutter logs --clear
+
+# Open DevTools
+flutter run --debug
+# Then press 'v' in terminal to open DevTools
+
+# Open DevTools manually
+dart devtools
+
+# Show widget tree (while running)
+# Press 'w' in terminal
+
+# Toggle debug paint (while running)
+# Press 'p' in terminal
+
+# Toggle performance overlay (while running)
+# Press 'P' in terminal
+
+# Toggle widget inspector (while running)
+# Press 'i' in terminal
+
+# Screenshot (while running)
+# Press 's' in terminal
+
+# Show rendering tree (while running)
+# Press 't' in terminal
+
+# Show layer tree (while running)
+# Press 'L' in terminal
+
+# Show accessibility tree (while running)
+# Press 'S' in terminal (capital)
+
+# Dump app state (while running)
+# Press 'z' in terminal
+
+# Toggle elevation checker (while running)
+# Press 'o' in terminal
+
+# Toggle platform (Android/iOS) while running
+# Press 'O' in terminal (capital)
+
+# Attach to running Flutter app
+flutter attach
+
+# Attach to specific device
+flutter attach -d <device_id>
+
+# Attach with specific observatory URL
+flutter attach --debug-url=<url>
+
+% flutter, screenshots, golden, visual
+
+# Take a screenshot of running app
+flutter screenshot
+
+# Take screenshot and save to file
+flutter screenshot --out=<output_file>.png
+
+# Take screenshot from specific device
+flutter screenshot -d <device_id> --out=<output_file>.png
+
+# Take screenshot of specific type
+flutter screenshot --type=<screenshot_type>
+
+# Update golden test files
+flutter test --update-goldens
+
+# Update specific golden test
+flutter test test/<test_file>.dart --update-goldens
+
+# Run golden tests (compare screenshots)
+flutter test test/golden/
+
+$ screenshot_type: echo -e "device\nrasterizer\nskia" --- --header "Screenshot Type"
+
+% flutter, ci-cd, automation
+
+# Get deps (CI)
+flutter pub get
+
+# Check formatting (CI)
+dart format --output=none --set-exit-if-changed .
+
+# Analyze (CI)
+flutter analyze --fatal-infos --fatal-warnings
+
+# Run tests (CI)
+flutter test --coverage --reporter=json
+
+# Build release (CI)
+flutter build apk --release --obfuscate --split-debug-info=debug/
+
+# Full CI pipeline
+flutter pub get && dart format --output=none --set-exit-if-changed . && flutter analyze --fatal-infos && flutter test --coverage && flutter build apk --release
+
+# Build web for CI
+flutter build web --release --web-renderer=canvaskit --base-href="/"
+
+# Build with version override
+flutter build apk --build-name=<version> --build-number=<build_number>
+
+# Build IPA with version
+flutter build ipa --build-name=<version> --build-number=<build_number>
+
+# Generate native splash (CI)
+dart run flutter_native_splash:create
+
+# Generate launcher icons (CI)
+dart run flutter_launcher_icons
+
+# Generate l10n (CI)
+flutter gen-l10n
+
+# Run build_runner (CI)
+dart run build_runner build --delete-conflicting-outputs
+
+# Skip pub get during build
+flutter build apk --no-pub
+
+# Export compilation trace
+flutter build apk --performance-measurement-file=<output_file>.json
+
+# Pin Flutter version with FVM
+fvm use <flutter_version>
+
+# Run with FVM
+fvm flutter run
+
+# Build with FVM
+fvm flutter build apk --release
+
+% flutter, fvm, version-management
+
+# Install FVM
+dart pub global activate fvm
+
+# List available Flutter versions
+fvm releases
+
+# Install a specific Flutter version
+fvm install <flutter_version>
+
+# Use a Flutter version in project
+fvm use <flutter_version>
+
+# Use stable channel
+fvm use stable
+
+# Use beta channel
+fvm use beta
+
+# Show current FVM config
+fvm list
+
+# Show project Flutter version
+fvm flutter --version
+
+# Run Flutter via FVM
+fvm flutter run
+
+# Build via FVM
+fvm flutter build apk
+
+# Remove a cached version
+fvm remove <flutter_version>
+
+# Set global Flutter version
+fvm global <flutter_version>
+
+# Show FVM config file
+cat .fvmrc 2>/dev/null || cat .fvm/fvm_config.json 2>/dev/null
+
+# Spawn shell with FVM Flutter in PATH
+fvm spawn flutter doctor

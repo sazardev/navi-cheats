@@ -1,0 +1,422 @@
+% terraform, init, plan, apply, core
+
+; ── CORE WORKFLOW ───────────────────────────────────────────
+
+# Initialize Terraform working directory
+terraform init
+
+# Initialize with specific backend config
+terraform init -backend-config=<backend_config_file>
+
+# Initialize and upgrade providers to latest allowed version
+terraform init -upgrade
+
+# Initialize and reconfigure backend
+terraform init -reconfigure
+
+# Initialize and migrate state to new backend
+terraform init -migrate-state
+
+# Validate configuration files
+terraform validate
+
+# Format Terraform files
+terraform fmt
+
+# Format check only (no changes, exit code 1 if unformatted)
+terraform fmt -check
+
+# Format recursively all subdirectories
+terraform fmt -recursive
+
+# Format and show diff of changes
+terraform fmt -diff
+
+# Create execution plan
+terraform plan
+
+# Create plan and save to file
+terraform plan -out=<plan_file>
+
+$ plan_file: echo -e "plan.tfplan\ninfra.tfplan\ndestroy.tfplan" --- --header "Plan File"
+
+# Plan targeting specific resource
+terraform plan -target=<resource_address>
+
+# Plan with variable file
+terraform plan -var-file=<var_file>
+
+$ var_file: echo -e "terraform.tfvars\ndev.tfvars\nstaging.tfvars\nprod.tfvars" --- --header "Variable File"
+
+# Plan with inline variable
+terraform plan -var '<key>=<value>'
+
+# Plan for destroy
+terraform plan -destroy
+
+# Apply changes (interactive approval)
+terraform apply
+
+# Apply saved plan file (no approval needed)
+terraform apply <plan_file>
+
+# Apply with auto-approve (no prompt)
+terraform apply -auto-approve
+
+# Apply targeting specific resource
+terraform apply -target=<resource_address>
+
+# Apply with variable file
+terraform apply -var-file=<var_file>
+
+# Apply with inline variable
+terraform apply -var '<key>=<value>'
+
+# Apply with parallelism control
+terraform apply -parallelism=<parallelism>
+
+$ parallelism: echo -e "10\n20\n30\n50" --- --header "Parallelism"
+
+# Destroy all managed infrastructure
+terraform destroy
+
+# Destroy with auto-approve
+terraform destroy -auto-approve
+
+# Destroy specific resource only
+terraform destroy -target=<resource_address>
+
+# Destroy with variable file
+terraform destroy -var-file=<var_file>
+
+# Replace a specific resource (recreate)
+terraform apply -replace=<resource_address>
+
+% terraform, state, management, import
+
+; ── STATE MANAGEMENT ────────────────────────────────────────
+
+# List all resources in state
+terraform state list
+
+# List resources matching a filter
+terraform state list <filter>
+
+# Show details of a specific resource
+terraform state show <resource_address>
+
+# Move resource in state (rename/refactor)
+terraform state mv <source> <destination>
+
+# Remove resource from state (without destroying)
+terraform state rm <resource_address>
+
+# Pull remote state to stdout
+terraform state pull
+
+# Push local state to remote backend
+terraform state push <state_file>
+
+# Replace provider in state
+terraform state replace-provider <old_provider> <new_provider>
+
+# Import existing infrastructure into state
+terraform import <resource_address> <resource_id>
+
+# Refresh state against real infrastructure
+terraform refresh
+
+# Taint a resource (mark for recreation, deprecated)
+terraform taint <resource_address>
+
+# Untaint a resource (remove taint mark, deprecated)
+terraform untaint <resource_address>
+
+# Force unlock state (use with caution)
+terraform force-unlock <lock_id>
+
+% terraform, workspace, workspaces
+
+; ── WORKSPACES ──────────────────────────────────────────────
+
+# List all workspaces
+terraform workspace list
+
+# Show current workspace
+terraform workspace show
+
+# Create new workspace
+terraform workspace new <workspace_name>
+
+$ workspace_name: echo -e "dev\nstaging\nprod\ntest" --- --header "Workspace"
+
+# Select/switch to workspace
+terraform workspace select <workspace_name>
+
+# Delete a workspace
+terraform workspace delete <workspace_name>
+
+# Create and switch to new workspace
+terraform workspace new <workspace_name> && terraform workspace show
+
+% terraform, output, inspect, show, graph
+
+; ── OUTPUT & INSPECTION ─────────────────────────────────────
+
+# Show all outputs
+terraform output
+
+# Show specific output value
+terraform output <output_name>
+
+# Show output in JSON format
+terraform output -json
+
+# Show raw output value (no quotes)
+terraform output -raw <output_name>
+
+# Show current state in human-readable form
+terraform show
+
+# Show saved plan file
+terraform show <plan_file>
+
+# Show state in JSON format
+terraform show -json
+
+# Generate dependency graph (DOT format)
+terraform graph
+
+# Generate graph and render to PNG
+terraform graph | dot -Tpng -o graph.png
+
+# Generate graph and render to SVG
+terraform graph | dot -Tsvg -o graph.svg
+
+# Open interactive console for expressions
+terraform console
+
+# List providers used in configuration
+terraform providers
+
+# Lock provider versions (generate lock file)
+terraform providers lock
+
+# Lock for specific platforms
+terraform providers lock -platform=<platform>
+
+$ platform: echo -e "linux_amd64\ndarwin_amd64\ndarwin_arm64\nwindows_amd64\nlinux_arm64" --- --header "Platform"
+
+# Show Terraform version
+terraform version
+
+# Show version in JSON format
+terraform version -json
+
+% terraform, variables, backend, config
+
+; ── CONFIGURATION ───────────────────────────────────────────
+
+# Plan with multiple variable files
+terraform plan -var-file=common.tfvars -var-file=<var_file>
+
+# Plan with multiple inline variables
+terraform plan -var '<key1>=<value1>' -var '<key2>=<value2>'
+
+# Apply with environment variable (TF_VAR_ prefix)
+TF_VAR_<variable_name>="<value>" terraform apply
+
+# Init with S3 backend config
+terraform init -backend-config="bucket=<bucket>" -backend-config="key=<state_key>" -backend-config="region=<region>"
+
+$ region: echo -e "us-east-1\nus-west-2\neu-west-1\neu-central-1\nap-southeast-1" --- --header "AWS Region"
+
+# Init with Azure backend config
+terraform init -backend-config="storage_account_name=<storage_account>" -backend-config="container_name=<container>" -backend-config="key=<state_key>" -backend-config="resource_group_name=<resource_group>"
+
+# Init with GCS backend config
+terraform init -backend-config="bucket=<bucket>" -backend-config="prefix=<prefix>"
+
+# Init with local backend
+terraform init -backend-config="path=<state_path>"
+
+% terraform, modules, registry
+
+; ── MODULES ─────────────────────────────────────────────────
+
+# Download and install modules
+terraform get
+
+# Download modules and update to latest
+terraform get -update
+
+# Initialize (also downloads modules)
+terraform init
+
+% terraform, azure, azurerm, cloud
+
+; ── AZURE SPECIFIC ──────────────────────────────────────────
+
+# Login to Azure CLI (used by azurerm provider)
+az login
+
+# Login with service principal
+az login --service-principal -u <client_id> -p <client_secret> --tenant <tenant_id>
+
+# Set Azure subscription
+az account set --subscription <subscription_id>
+
+# Init with azurerm backend
+terraform init -backend-config="resource_group_name=<resource_group>" -backend-config="storage_account_name=<storage_account>" -backend-config="container_name=tfstate" -backend-config="key=<state_key>"
+
+# Set Azure provider env vars (service principal)
+export ARM_CLIENT_ID="<client_id>"
+
+# Set Azure provider client secret
+export ARM_CLIENT_SECRET="<client_secret>"
+
+# Set Azure provider subscription
+export ARM_SUBSCRIPTION_ID="<subscription_id>"
+
+# Set Azure provider tenant
+export ARM_TENANT_ID="<tenant_id>"
+
+# Enable managed identity authentication
+export ARM_USE_MSI=true
+
+# Plan Azure infrastructure with specific var file
+terraform plan -var-file=<azure_var_file>
+
+$ azure_var_file: echo -e "azure.tfvars\ndev.tfvars\nstaging.tfvars\nprod.tfvars" --- --header "Azure Variable File"
+
+# Import Azure resource group
+terraform import azurerm_resource_group.<name> /subscriptions/<subscription_id>/resourceGroups/<resource_group>
+
+# Import Azure storage account
+terraform import azurerm_storage_account.<name> /subscriptions/<subscription_id>/resourceGroups/<resource_group>/providers/Microsoft.Storage/storageAccounts/<storage_account>
+
+% terraform, debug, troubleshoot, log
+
+; ── DEBUGGING & TROUBLESHOOTING ─────────────────────────────
+
+# Enable trace-level logging
+TF_LOG=TRACE terraform <command>
+
+$ command: echo -e "plan\napply\nimport\ninit\ndestroy" --- --header "Command"
+
+# Enable debug logging
+TF_LOG=DEBUG terraform <command>
+
+# Enable info logging
+TF_LOG=INFO terraform <command>
+
+# Enable warn logging
+TF_LOG=WARN terraform <command>
+
+# Enable error logging only
+TF_LOG=ERROR terraform <command>
+
+# Set log level
+export TF_LOG=<log_level>
+
+$ log_level: echo -e "TRACE\nDEBUG\nINFO\nWARN\nERROR" --- --header "Log Level"
+
+# Log to file
+export TF_LOG_PATH="<log_file>"
+
+$ log_file: echo -e "terraform.log\ntf-debug.log\n/tmp/terraform.log" --- --header "Log File"
+
+# Enable provider-specific logging
+TF_LOG_PROVIDER=TRACE terraform <command>
+
+# Enable core-specific logging
+TF_LOG_CORE=TRACE terraform <command>
+
+# Disable logging
+unset TF_LOG
+
+# Check state lock info
+terraform force-unlock -force <lock_id>
+
+% terraform, tools, lint, security, cost
+
+; ── BEST PRACTICES TOOLS ────────────────────────────────────
+
+# Run tflint (Terraform linter)
+tflint
+
+# Run tflint on specific directory
+tflint --chdir=<directory>
+
+# Init tflint plugins
+tflint --init
+
+# Run tflint with specific config
+tflint --config=<config_file>
+
+# Run tfsec (security scanner)
+tfsec .
+
+# Run tfsec with specific format
+tfsec . --format <tfsec_format>
+
+$ tfsec_format: echo -e "default\njson\ncsv\njunit\nsarif\nmarkdown" --- --header "Output Format"
+
+# Run tfsec excluding specific checks
+tfsec . --exclude <check_id>
+
+# Run checkov (policy as code)
+checkov -d .
+
+# Run checkov with specific framework
+checkov -d . --framework <framework>
+
+$ framework: echo -e "terraform\nterraform_plan\nall" --- --header "Framework"
+
+# Run checkov with specific check
+checkov -d . --check <check_id>
+
+# Run checkov and output JSON
+checkov -d . -o json
+
+# Run infracost (cost estimation)
+infracost breakdown --path .
+
+# Infracost: show diff vs current
+infracost diff --path .
+
+# Infracost: output JSON for CI
+infracost breakdown --path . --format json --out-file infracost.json
+
+# Full validate + lint + security scan pipeline
+terraform validate && terraform fmt -check && tflint && tfsec .
+
+% terraform, version, tfenv, management
+
+; ── VERSION MANAGEMENT ──────────────────────────────────────
+
+# Show installed Terraform version
+terraform version
+
+# Install specific Terraform version (tfenv)
+tfenv install <tf_version>
+
+$ tf_version: echo -e "latest\n1.10.0\n1.9.0\n1.8.0\n1.7.0\n1.6.0\n1.5.0" --- --header "Terraform Version"
+
+# Use specific Terraform version (tfenv)
+tfenv use <tf_version>
+
+# List installed versions (tfenv)
+tfenv list
+
+# List available remote versions (tfenv)
+tfenv list-remote
+
+# Pin Terraform version for project
+tfenv pin
+
+# Uninstall a version (tfenv)
+tfenv uninstall <tf_version>
+
+# Set minimum Terraform version (tfenv)
+echo "<tf_version>" > .terraform-version

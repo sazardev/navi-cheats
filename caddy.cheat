@@ -1,0 +1,946 @@
+% caddy, web, server, proxy, ssl, https, reverse-proxy
+
+; ── SERVICE MANAGEMENT ─────────────────────────────────────────
+
+# caddy: start service via systemd
+sudo systemctl start caddy
+
+# caddy: stop service via systemd
+sudo systemctl stop caddy
+
+# caddy: restart service via systemd
+sudo systemctl restart caddy
+
+# caddy: reload configuration via systemd (graceful)
+sudo systemctl reload caddy
+
+# caddy: show service status
+systemctl status caddy
+
+# caddy: enable at boot
+sudo systemctl enable caddy
+
+# caddy: disable at boot
+sudo systemctl disable caddy
+
+# caddy: show caddy version
+caddy version
+
+# caddy: list available modules
+caddy list-modules
+
+# caddy: list standard (non-plugin) modules only
+caddy list-modules --versions
+
+# caddy: validate Caddyfile syntax
+caddy validate --config <caddyfile_path>
+
+# caddy: reload config without restart (via API)
+caddy reload --config <caddyfile_path>
+
+# caddy: adapt Caddyfile to JSON (preview config)
+caddy adapt --config <caddyfile_path>
+
+# caddy: adapt Caddyfile to JSON and save to file
+caddy adapt --config <caddyfile_path> > <output_json>
+
+# caddy: run in foreground with Caddyfile
+caddy run --config <caddyfile_path>
+
+# caddy: run in foreground with watch mode (auto-reload on file changes)
+caddy run --config <caddyfile_path> --watch
+
+# caddy: start in background (daemon mode)
+caddy start --config <caddyfile_path>
+
+# caddy: stop background caddy instance
+caddy stop
+
+# caddy: format a Caddyfile in-place
+caddy fmt --overwrite <caddyfile_path>
+
+# caddy: format a Caddyfile and print to stdout
+caddy fmt <caddyfile_path>
+
+# caddy: install caddy root CA into system trust store
+caddy trust
+
+# caddy: remove caddy root CA from system trust store
+caddy untrust
+
+# caddy: hash a password for basic auth
+caddy hash-password --plaintext '<password>'
+
+# caddy: hash a password interactively (prompted, more secure)
+caddy hash-password
+
+$ caddyfile_path: echo -e "/etc/caddy/Caddyfile\n./Caddyfile" --- --header "Caddyfile path"
+$ output_json: echo -e "caddy.json\n/etc/caddy/caddy.json" --- --header "Output JSON path"
+$ password: echo "" --- --header "Password to hash"
+
+; ── QUICK CLI COMMANDS ─────────────────────────────────────────
+
+# caddy: quick static file server (current directory)
+caddy file-server --root <root_dir> --listen :<port>
+
+# caddy: quick static file server with directory browsing
+caddy file-server --root <root_dir> --listen :<port> --browse
+
+# caddy: quick static file server with access log
+caddy file-server --root <root_dir> --listen :<port> --access-log
+
+# caddy: quick reverse proxy one-liner
+caddy reverse-proxy --from :<listen_port> --to <backend_addr>
+
+# caddy: quick reverse proxy with HTTPS from a domain
+caddy reverse-proxy --from <domain> --to <backend_addr>
+
+# caddy: quick reverse proxy to multiple backends (round-robin)
+caddy reverse-proxy --from :<listen_port> --to <backend_addr> --to <backend_addr_2>
+
+$ root_dir: echo -e ".\n/var/www/html\n/srv/www\n$HOME/public" --- --header "Root directory"
+$ port: echo -e "8080\n80\n443\n3000\n9000" --- --header "Listen port"
+$ listen_port: echo -e "80\n443\n8080\n2015" --- --header "Listen port"
+$ backend_addr: echo -e "localhost:3000\nlocalhost:8080\nlocalhost:5000\n127.0.0.1:8000\nlocalhost:9000" --- --header "Backend address"
+$ backend_addr_2: echo -e "localhost:3001\nlocalhost:8081\nlocalhost:5001\n127.0.0.1:8001" --- --header "Second backend address"
+$ domain: echo -e "example.com\nlocalhost\nmysite.local" --- --header "Domain name"
+
+; ── CADDYFILE: STATIC FILE SERVER ──────────────────────────────
+
+# caddyfile: basic static file server
+echo '<domain> {
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: static file server with directory browsing
+echo '<domain> {
+    root * <root_dir>
+    file_server browse
+}'
+
+# caddyfile: static file server on specific port (HTTP only)
+echo ':<port> {
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: static file server with single-page app (SPA) fallback
+echo '<domain> {
+    root * <root_dir>
+    try_files {path} /index.html
+    file_server
+}'
+
+; ── CADDYFILE: REVERSE PROXY ──────────────────────────────────
+
+# caddyfile: reverse proxy to single backend
+echo '<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: reverse proxy to multiple backends (load balanced, round-robin)
+echo '<domain> {
+    reverse_proxy <backend_addr> <backend_addr_2> {
+        lb_policy round_robin
+    }
+}'
+
+# caddyfile: reverse proxy with load balancing policy
+echo '<domain> {
+    reverse_proxy <backend_addr> <backend_addr_2> {
+        lb_policy <lb_policy>
+    }
+}'
+
+# caddyfile: reverse proxy with health checks
+echo '<domain> {
+    reverse_proxy <backend_addr> <backend_addr_2> {
+        lb_policy round_robin
+        health_uri /health
+        health_interval 10s
+        health_timeout 5s
+    }
+}'
+
+# caddyfile: reverse proxy with header passthrough
+echo '<domain> {
+    reverse_proxy <backend_addr> {
+        header_up Host {upstream_hostport}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}'
+
+# caddyfile: reverse proxy specific path only
+echo '<domain> {
+    reverse_proxy /api/* <backend_addr>
+    root * <root_dir>
+    file_server
+}'
+
+$ lb_policy: echo -e "round_robin\nleast_conn\nrandom\nfirst\nip_hash\nuri_hash\nheader\ncookie" --- --header "Load balancing policy"
+
+; ── CADDYFILE: TLS / HTTPS ─────────────────────────────────────
+
+# caddyfile: automatic HTTPS (default, just use a domain)
+echo '<domain> {
+    respond "Hello, HTTPS is automatic!"
+}'
+
+# caddyfile: manual TLS with custom certificate files
+echo '<domain> {
+    tls <cert_file> <key_file>
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: self-signed / internal TLS (local development)
+echo '<domain> {
+    tls internal
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: on-demand TLS (certificate obtained on first request)
+echo '{
+    on_demand_tls {
+        ask http://localhost:5555/check
+    }
+}
+
+https:// {
+    tls {
+        on_demand
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: wildcard certificate
+echo '*.<domain> {
+    tls {
+        dns <dns_provider> {env.DNS_API_TOKEN}
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: Let's Encrypt staging (testing, no rate limits)
+echo '<domain> {
+    tls {
+        ca https://acme-staging-v02.api.letsencrypt.org/directory
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: TLS with specific email for ACME account
+echo '{
+    email <email>
+}
+
+<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: DNS challenge for certificates (e.g., cloudflare)
+echo '<domain> {
+    tls {
+        dns <dns_provider> {env.DNS_API_TOKEN}
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: TLS with minimum version
+echo '<domain> {
+    tls {
+        protocols tls1.2 tls1.3
+    }
+    reverse_proxy <backend_addr>
+}'
+
+$ cert_file: echo -e "/etc/ssl/certs/domain.pem\n/etc/caddy/certs/cert.pem" --- --header "Certificate file path"
+$ key_file: echo -e "/etc/ssl/private/domain.key\n/etc/caddy/certs/key.pem" --- --header "Private key file path"
+$ email: echo "admin@example.com" --- --header "ACME account email"
+$ dns_provider: echo -e "cloudflare\nroute53\nvultr\ndigitalocean\ngoogleclouddns\nnamecheap" --- --header "DNS challenge provider"
+
+; ── CADDYFILE: REDIRECTS ──────────────────────────────────────
+
+# caddyfile: redirect HTTP to HTTPS (automatic, but explicit)
+echo 'http://<domain> {
+    redir https://{host}{uri} permanent
+}'
+
+# caddyfile: redirect www to non-www
+echo 'www.<domain> {
+    redir https://<domain>{uri} permanent
+}'
+
+# caddyfile: redirect non-www to www
+echo '<domain> {
+    redir https://www.<domain>{uri} permanent
+}'
+
+# caddyfile: redirect specific path
+echo '<domain> {
+    redir /old-page /new-page permanent
+}'
+
+# caddyfile: redirect all paths under a prefix
+echo '<domain> {
+    redir /blog/* /new-blog{uri} permanent
+}'
+
+; ── CADDYFILE: COMPRESSION ─────────────────────────────────────
+
+# caddyfile: enable gzip and zstd compression
+echo '<domain> {
+    encode gzip zstd
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: enable compression for reverse proxy
+echo '<domain> {
+    encode gzip zstd
+    reverse_proxy <backend_addr>
+}'
+
+; ── CADDYFILE: BASIC AUTHENTICATION ───────────────────────────
+
+# caddyfile: basic auth on entire site
+echo '<domain> {
+    basicauth * {
+        <username> <hashed_password>
+    }
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: basic auth on specific path only
+echo '<domain> {
+    basicauth /admin/* {
+        <username> <hashed_password>
+    }
+    root * <root_dir>
+    file_server
+}'
+
+$ username: echo -e "admin\nuser" --- --header "Username for basic auth"
+$ hashed_password: echo "RUN: caddy hash-password --plaintext 'yourpassword'" --- --header "Hashed password (generate with caddy hash-password)"
+
+; ── CADDYFILE: HEADERS ─────────────────────────────────────────
+
+# caddyfile: add security headers
+echo '<domain> {
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        Content-Security-Policy "default-src '\''self'\''"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: CORS headers (allow all origins)
+echo '<domain> {
+    header {
+        Access-Control-Allow-Origin *
+        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, Authorization"
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: CORS headers (specific origin)
+echo '<domain> {
+    @cors_preflight method OPTIONS
+    handle @cors_preflight {
+        header {
+            Access-Control-Allow-Origin <cors_origin>
+            Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+            Access-Control-Allow-Headers "Content-Type, Authorization"
+            Access-Control-Max-Age 3600
+        }
+        respond "" 204
+    }
+    header {
+        Access-Control-Allow-Origin <cors_origin>
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: add a custom header
+echo '<domain> {
+    header <header_name> <header_value>
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: remove a response header (e.g., Server)
+echo '<domain> {
+    header -Server
+    reverse_proxy <backend_addr>
+}'
+
+$ cors_origin: echo -e "https://example.com\nhttps://app.example.com\n*" --- --header "Allowed CORS origin"
+$ header_name: echo -e "X-Custom-Header\nCache-Control\nX-Robots-Tag" --- --header "Header name"
+$ header_value: echo -e "custom-value\nno-cache\nnoindex" --- --header "Header value"
+
+; ── CADDYFILE: RATE LIMITING ───────────────────────────────────
+
+# caddyfile: rate limiting (requires caddy-ratelimit module)
+echo '<domain> {
+    rate_limit {
+        zone dynamic_zone {
+            key {remote_host}
+            events <rate_limit_events>
+            window <rate_limit_window>
+        }
+    }
+    reverse_proxy <backend_addr>
+}'
+
+$ rate_limit_events: echo -e "100\n50\n200\n10" --- --header "Max events per window"
+$ rate_limit_window: echo -e "1m\n10s\n1h\n5m" --- --header "Time window"
+
+; ── CADDYFILE: IP FILTERING ────────────────────────────────────
+
+# caddyfile: allow only specific IPs (whitelist)
+echo '<domain> {
+    @allowed remote_ip <allowed_ip>
+    handle @allowed {
+        reverse_proxy <backend_addr>
+    }
+    handle {
+        respond "Forbidden" 403
+    }
+}'
+
+# caddyfile: block specific IPs (blacklist)
+echo '<domain> {
+    @blocked remote_ip <blocked_ip>
+    handle @blocked {
+        respond "Forbidden" 403
+    }
+    handle {
+        reverse_proxy <backend_addr>
+    }
+}'
+
+# caddyfile: restrict admin path to specific IP
+echo '<domain> {
+    @admin_allowed {
+        path /admin/*
+        remote_ip <allowed_ip>
+    }
+    @admin_denied {
+        path /admin/*
+        not remote_ip <allowed_ip>
+    }
+    handle @admin_denied {
+        respond "Forbidden" 403
+    }
+    reverse_proxy <backend_addr>
+}'
+
+$ allowed_ip: echo -e "192.168.1.0/24\n10.0.0.0/8\n172.16.0.0/12\n127.0.0.1" --- --header "Allowed IP or CIDR"
+$ blocked_ip: echo -e "10.0.0.50\n192.168.1.100\n0.0.0.0/0" --- --header "Blocked IP or CIDR"
+
+; ── CADDYFILE: WEBSOCKET PROXY ─────────────────────────────────
+
+# caddyfile: WebSocket reverse proxy (automatic, no special config needed)
+echo '<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: WebSocket proxy on specific path
+echo '<domain> {
+    reverse_proxy /ws/* <backend_addr>
+    reverse_proxy /api/* <backend_addr>
+    root * <root_dir>
+    file_server
+}'
+
+; ── CADDYFILE: MATCHERS ────────────────────────────────────────
+
+# caddyfile: path matcher example
+echo '<domain> {
+    @api path /api/*
+    reverse_proxy @api <backend_addr>
+    file_server
+}'
+
+# caddyfile: host matcher (multiple domains, same config)
+echo '<domain>, www.<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: method matcher (e.g., block DELETE)
+echo '<domain> {
+    @no_delete method DELETE
+    handle @no_delete {
+        respond "Method Not Allowed" 405
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: combined matcher (path + method)
+echo '<domain> {
+    @post_api {
+        path /api/*
+        method POST
+    }
+    handle @post_api {
+        reverse_proxy <backend_addr>
+    }
+}'
+
+# caddyfile: not matcher (negate a condition)
+echo '<domain> {
+    @not_static {
+        not path /static/*
+    }
+    reverse_proxy @not_static <backend_addr>
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: header matcher
+echo '<domain> {
+    @websocket {
+        header Connection *Upgrade*
+        header Upgrade websocket
+    }
+    reverse_proxy @websocket <backend_addr>
+}'
+
+; ── CADDYFILE: REWRITE RULES ──────────────────────────────────
+
+# caddyfile: rewrite path (internal, client does not see change)
+echo '<domain> {
+    rewrite /old-path /new-path
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: strip path prefix before proxying
+echo '<domain> {
+    handle_path /api/* {
+        reverse_proxy <backend_addr>
+    }
+}'
+
+# caddyfile: URI replace (rewrite part of the path)
+echo '<domain> {
+    uri strip_prefix /prefix
+    reverse_proxy <backend_addr>
+}'
+
+; ── CADDYFILE: PHP FASTCGI ─────────────────────────────────────
+
+# caddyfile: PHP with php-fpm (FastCGI)
+echo '<domain> {
+    root * <root_dir>
+    php_fastcgi <php_fpm_addr>
+    file_server
+}'
+
+# caddyfile: PHP-FPM with specific index file
+echo '<domain> {
+    root * <root_dir>
+    php_fastcgi <php_fpm_addr> {
+        index index.php
+    }
+    file_server
+}'
+
+# caddyfile: Laravel application
+echo '<domain> {
+    root * <root_dir>/public
+    php_fastcgi <php_fpm_addr>
+    file_server
+    encode gzip zstd
+}'
+
+$ php_fpm_addr: echo -e "unix//run/php-fpm/www.sock\nlocalhost:9000\nunix//run/php/php8.2-fpm.sock\nunix//run/php/php8.3-fpm.sock" --- --header "PHP-FPM address"
+
+; ── CADDYFILE: LOGGING ─────────────────────────────────────────
+
+# caddyfile: enable access logging to file
+echo '<domain> {
+    log {
+        output file <log_file>
+        format json
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: enable access logging with rotation
+echo '<domain> {
+    log {
+        output file <log_file> {
+            roll_size 100mb
+            roll_keep 5
+            roll_keep_for 720h
+        }
+        format json
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: logging with log level filter
+echo '<domain> {
+    log {
+        output file <log_file>
+        format json
+        level <log_level>
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: global debug mode
+echo '{
+    debug
+}
+
+<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: console-formatted logging (human-readable)
+echo '<domain> {
+    log {
+        output file <log_file>
+        format console
+    }
+    reverse_proxy <backend_addr>
+}'
+
+$ log_file: echo -e "/var/log/caddy/access.log\n/var/log/caddy/site.log\nstdout" --- --header "Log file path"
+$ log_level: echo -e "INFO\nWARN\nERROR\nDEBUG" --- --header "Log level"
+
+; ── CADDYFILE: CUSTOM ERROR PAGES ──────────────────────────────
+
+# caddyfile: custom error pages
+echo '<domain> {
+    handle_errors {
+        @404 expression {err.status_code} == 404
+        handle @404 {
+            rewrite * /404.html
+            file_server
+        }
+        @500 expression {err.status_code} >= 500
+        handle @500 {
+            rewrite * /500.html
+            file_server
+        }
+    }
+    root * <root_dir>
+    file_server
+}'
+
+# caddyfile: simple custom error page for all errors
+echo '<domain> {
+    handle_errors {
+        respond "{err.status_code} {err.status_text}"
+    }
+    root * <root_dir>
+    file_server
+}'
+
+; ── CADDYFILE: SNIPPETS AND IMPORTS ────────────────────────────
+
+# caddyfile: define and use a snippet
+echo '(security_headers) {
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+}
+
+<domain> {
+    import security_headers
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: import external file
+echo '<domain> {
+    import /etc/caddy/snippets/common.conf
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: import all files from a directory
+echo '<domain> {
+    import /etc/caddy/sites/*
+}'
+
+# caddyfile: snippet with arguments
+echo '(proxy_setup) {
+    reverse_proxy {args[0]} {
+        header_up Host {upstream_hostport}
+        header_up X-Real-IP {remote_host}
+    }
+}
+
+<domain> {
+    import proxy_setup <backend_addr>
+}'
+
+; ── CADDYFILE: ENVIRONMENT VARIABLES ───────────────────────────
+
+# caddyfile: use environment variables
+echo '{
+    email {env.ACME_EMAIL}
+}
+
+{env.SITE_DOMAIN} {
+    reverse_proxy {env.BACKEND_HOST}:{env.BACKEND_PORT}
+}'
+
+# caddy: run with environment variable
+SITE_DOMAIN=<domain> BACKEND_PORT=<port> caddy run --config <caddyfile_path> --envfile <env_file>
+
+$ env_file: echo -e ".env\n/etc/caddy/.env" --- --header "Environment file path"
+
+; ── ADMIN API ──────────────────────────────────────────────────
+
+# caddy API: show current configuration (JSON)
+curl -s localhost:2019/config/ | python3 -m json.tool
+
+# caddy API: show specific config path
+curl -s localhost:2019/config/<config_api_path> | python3 -m json.tool
+
+# caddy API: load new configuration from Caddyfile
+caddy adapt --config <caddyfile_path> | curl -s -X POST -H "Content-Type: application/json" -d @- localhost:2019/load
+
+# caddy API: load new configuration from JSON file
+curl -s -X POST -H "Content-Type: application/json" -d @<json_config_file> localhost:2019/load
+
+# caddy API: update a specific config path (PATCH)
+curl -s -X PATCH -H "Content-Type: application/json" -d '"<new_value>"' localhost:2019/config/<config_api_path>
+
+# caddy API: delete a specific config path
+curl -s -X DELETE localhost:2019/config/<config_api_path>
+
+# caddy API: stop caddy via API
+curl -s -X POST localhost:2019/stop
+
+# caddyfile: change admin API listen address
+echo '{
+    admin <admin_listen>
+}
+
+<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: disable admin API entirely
+echo '{
+    admin off
+}
+
+<domain> {
+    reverse_proxy <backend_addr>
+}'
+
+$ config_api_path: echo -e "apps/http/servers\napps/tls\napps/http" --- --header "Config API path"
+$ json_config_file: echo -e "caddy.json\n/etc/caddy/caddy.json" --- --header "JSON config file"
+$ new_value: echo "" --- --header "New config value"
+$ admin_listen: echo -e "localhost:2019\n0.0.0.0:2019\nunix//run/caddy/admin.sock" --- --header "Admin API listen address"
+
+; ── SSL / CERTIFICATE MANAGEMENT ───────────────────────────────
+
+# caddy: show managed certificates directory
+ls -la /var/lib/caddy/.local/share/caddy/certificates/
+
+# caddy: show managed certificates (alternative path)
+ls -la $HOME/.local/share/caddy/certificates/
+
+# caddy: list all managed certificates
+find /var/lib/caddy/.local/share/caddy/certificates/ -name "*.crt" -o -name "*.key" 2>/dev/null; find $HOME/.local/share/caddy/certificates/ -name "*.crt" -o -name "*.key" 2>/dev/null
+
+# caddy: show certificate details for a domain
+echo | openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null | openssl x509 -noout -text
+
+# caddy: show certificate expiry date
+echo | openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null | openssl x509 -noout -enddate
+
+# caddy: force certificate renewal (remove cert and reload)
+sudo rm -rf /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/<domain> && sudo systemctl reload caddy
+
+# caddyfile: use custom certificate and key (no ACME)
+echo '<domain> {
+    tls <cert_file> <key_file>
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: use Let's Encrypt staging for testing
+echo '<domain> {
+    tls {
+        ca https://acme-staging-v02.api.letsencrypt.org/directory
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: DNS challenge with cloudflare
+echo '<domain> {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: wildcard certificate with DNS challenge
+echo '*.<domain> {
+    tls {
+        dns <dns_provider> {env.DNS_API_TOKEN}
+    }
+
+    @sub1 host app.<domain>
+    handle @sub1 {
+        reverse_proxy <backend_addr>
+    }
+
+    @sub2 host api.<domain>
+    handle @sub2 {
+        reverse_proxy <backend_addr_2>
+    }
+
+    handle {
+        respond "Not Found" 404
+    }
+}'
+
+; ── TROUBLESHOOTING ────────────────────────────────────────────
+
+# caddy: check which process is using port 80
+sudo ss -tlnp | grep ':80 '
+
+# caddy: check which process is using port 443
+sudo ss -tlnp | grep ':443 '
+
+# caddy: check which process is using a specific port
+sudo ss -tlnp | grep ':<troubleshoot_port> '
+
+# caddy: view caddy systemd logs (recent)
+journalctl -u caddy --no-pager -n <log_lines>
+
+# caddy: view caddy logs in real-time (follow)
+journalctl -u caddy -f
+
+# caddy: view caddy logs since last boot
+journalctl -u caddy -b
+
+# caddy: view caddy error logs only
+journalctl -u caddy -p err --no-pager -n <log_lines>
+
+# caddy: run in debug mode (foreground with verbose output)
+caddy run --config <caddyfile_path> --adapter caddyfile 2>&1 | tee /tmp/caddy-debug.log
+
+# caddy: validate Caddyfile and show errors
+caddy validate --config <caddyfile_path> --adapter caddyfile
+
+# caddy: test if caddy can bind to privileged ports
+sudo setcap cap_net_bind_service=+ep $(which caddy)
+
+# caddy: fix permission issues (give caddy user ownership)
+sudo chown -R caddy:caddy /var/lib/caddy /etc/caddy
+
+# caddy: check if caddy binary has correct capabilities
+getcap $(which caddy)
+
+# caddy: check TLS handshake to a domain
+curl -vI https://<domain> 2>&1 | grep -E 'SSL|TLS|certificate|subject|issuer|expire'
+
+# caddy: test HTTP response from caddy
+curl -sI http://<domain>
+
+# caddy: test HTTPS response from caddy
+curl -sI https://<domain>
+
+# caddy: test with specific Host header (local testing)
+curl -sI -H "Host: <domain>" http://localhost:<port>
+
+# caddy: show caddy process info
+ps aux | grep caddy
+
+# caddy: check systemd unit file location
+systemctl show -p FragmentPath caddy
+
+# caddy: edit caddy systemd unit file
+sudo systemctl edit caddy --full
+
+# caddy: check caddy binary path
+which caddy
+
+$ troubleshoot_port: echo -e "80\n443\n8080\n2019" --- --header "Port to check"
+$ log_lines: echo -e "50\n100\n200\n500" --- --header "Number of log lines"
+
+; ── COMPLETE EXAMPLE CONFIGURATIONS ────────────────────────────
+
+# caddyfile: full production example (reverse proxy + security + logging)
+echo '{
+    email <email>
+}
+
+<domain> {
+    encode gzip zstd
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 100mb
+            roll_keep 5
+        }
+        format json
+    }
+
+    reverse_proxy <backend_addr>
+}'
+
+# caddyfile: full static site with www redirect, compression, security
+echo 'www.<domain> {
+    redir https://<domain>{uri} permanent
+}
+
+<domain> {
+    root * <root_dir>
+    encode gzip zstd
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        -Server
+    }
+
+    try_files {path} /index.html
+    file_server
+}'
+
+# caddyfile: multi-site configuration with shared snippets
+echo '(common) {
+    encode gzip zstd
+    header -Server
+    log {
+        output file /var/log/caddy/{args[0]}.log
+        format json
+    }
+}
+
+site1.example.com {
+    import common site1
+    reverse_proxy localhost:3000
+}
+
+site2.example.com {
+    import common site2
+    reverse_proxy localhost:4000
+}'

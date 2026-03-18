@@ -1,0 +1,386 @@
+% gradle, android, build, wrapper
+
+; ── GRADLE WRAPPER ──────────────────────────────────────────
+
+# Run task with Gradle wrapper
+./gradlew <task>
+
+# Show Gradle version
+./gradlew --version
+
+# Show all available tasks
+./gradlew tasks
+
+# Show all tasks including subtasks
+./gradlew tasks --all
+
+# Show tasks in a specific group
+./gradlew tasks --group <task_group>
+
+# Show project dependencies
+./gradlew dependencies
+
+# Show dependency tree for specific configuration
+./gradlew dependencies --configuration <configuration>
+
+# Generate Gradle wrapper
+gradle wrapper
+
+# Generate wrapper with specific Gradle version
+gradle wrapper --gradle-version <version>
+
+# Upgrade wrapper to specific version
+./gradlew wrapper --gradle-version <version>
+
+$ task_group: echo -e "build\nhelp\nverification\nandroid\ninstall\nother" --- --header "Task group"
+$ configuration: echo -e "implementation\napi\ntestImplementation\ndebugImplementation\nreleaseImplementation\ncompileClasspath\nruntimeClasspath\nandroidTestImplementation" --- --header "Configuration"
+
+% gradle, android, build, apk, aab
+
+; ── BUILD ───────────────────────────────────────────────────
+
+# Build the project
+./gradlew build
+
+# Clean and build
+./gradlew clean build
+
+# Clean project
+./gradlew clean
+
+# Build debug APK
+./gradlew assembleDebug
+
+# Build release APK
+./gradlew assembleRelease
+
+# Build debug AAB (Android App Bundle)
+./gradlew bundleDebug
+
+# Build release AAB (Android App Bundle)
+./gradlew bundleRelease
+
+# Build specific flavor (debug)
+./gradlew assemble<flavor>Debug
+
+# Build specific flavor (release)
+./gradlew assemble<flavor>Release
+
+# Build specific variant
+./gradlew assemble<build_variant>
+
+# Build with stacktrace output
+./gradlew build --stacktrace
+
+# Build with info logging
+./gradlew build --info
+
+# Build with debug logging
+./gradlew build --debug
+
+# Build in offline mode
+./gradlew build --offline
+
+# Parallel build
+./gradlew build --parallel
+
+# Build with specific JDK
+./gradlew build -Dorg.gradle.java.home=<jdk_path>
+
+# Continuous build (watches for changes)
+./gradlew build --continuous
+
+# Build without running tests
+./gradlew build -x test
+
+# Build with configuration cache
+./gradlew build --configuration-cache
+
+$ flavor: echo -e "free\npaid\nstaging\nproduction\ndemo" --- --header "Build flavor (capitalize first letter)"
+$ build_variant: echo -e "freeDebug\nfreeRelease\npaidDebug\npaidRelease\nstagingDebug\nstagingRelease\nproductionDebug\nproductionRelease" --- --header "Build variant"
+
+% gradle, android, tasks, run
+
+; ── TASKS ───────────────────────────────────────────────────
+
+# List all tasks
+./gradlew tasks --all
+
+# Run a specific task
+./gradlew <task_name>
+
+# Run multiple tasks
+./gradlew <task1> <task2>
+
+# Run task and skip another task
+./gradlew <task1> -x <skip_task>
+
+# Dry run (show tasks that would execute without running them)
+./gradlew <task_name> --dry-run
+
+# Run task for specific module
+./gradlew :<module>:<task_name>
+
+# Run task with build scan
+./gradlew <task_name> --scan
+
+# Force re-run task (ignore up-to-date checks)
+./gradlew <task_name> --rerun-tasks
+
+$ task_name: ./gradlew tasks --all 2>/dev/null | grep -E '^\w' | awk '{print $1}' | sed 's/ -.*//g' --- --header "Task"
+$ module: find . -name 'build.gradle*' -not -path '*/build/*' 2>/dev/null | sed 's|/build\.gradle.*||;s|^\./||' | grep -v '^\.$' | sort -u --- --header "Module"
+
+% gradle, android, testing, test, lint
+
+; ── TESTING ─────────────────────────────────────────────────
+
+# Run all tests
+./gradlew test
+
+# Run all debug unit tests
+./gradlew testDebugUnitTest
+
+# Run all release unit tests
+./gradlew testReleaseUnitTest
+
+# Run specific test class
+./gradlew test --tests "<test_class>"
+
+# Run specific test method
+./gradlew test --tests "<test_class>.<test_method>"
+
+# Run tests with wildcard filter
+./gradlew test --tests "*<test_pattern>*"
+
+# Run instrumented tests (connected device)
+./gradlew connectedAndroidTest
+
+# Run debug instrumented tests
+./gradlew connectedDebugAndroidTest
+
+# Run unit tests only (all variants)
+./gradlew test
+
+# Run lint checks
+./gradlew lint
+
+# Run lint on debug variant
+./gradlew lintDebug
+
+# Run lint on release variant
+./gradlew lintRelease
+
+# Generate test report
+./gradlew test jacocoTestReport
+
+# Run tests with logging
+./gradlew test --info
+
+# Run tests and continue on failure
+./gradlew test --continue
+
+# Clean test results and re-run
+./gradlew cleanTest test
+
+% gradle, android, dependencies, dependency
+
+; ── DEPENDENCIES ────────────────────────────────────────────
+
+# Show all dependencies
+./gradlew dependencies
+
+# Show dependencies for specific configuration
+./gradlew dependencies --configuration <dep_configuration>
+
+# Show dependency insight (why a dependency is included)
+./gradlew dependencyInsight --dependency <dependency_name>
+
+# Show dependency insight for specific configuration
+./gradlew dependencyInsight --dependency <dependency_name> --configuration <dep_configuration>
+
+# Refresh dependencies (force re-download)
+./gradlew build --refresh-dependencies
+
+# Show build environment and dependencies
+./gradlew buildEnvironment
+
+# Show Android dependencies
+./gradlew androidDependencies
+
+# Show project dependency tree
+./gradlew :<module>:dependencies
+
+# List dependency updates available (requires versions plugin)
+./gradlew dependencyUpdates
+
+# Resolve dependency conflicts with force
+; Add to build.gradle: configurations.all { resolutionStrategy { force '<group>:<artifact>:<version>' } }
+
+# Exclude transitive dependency
+; Add to build.gradle: implementation('<dependency>') { exclude group: '<group>', module: '<module>' }
+
+$ dep_configuration: echo -e "implementation\napi\ncompileClasspath\nruntimeClasspath\ntestImplementation\ndebugImplementation\nreleaseImplementation\nandroidTestImplementation\ncompileOnly\nruntimeOnly\nannotationProcessor\nkapt" --- --header "Configuration"
+$ dependency_name: echo -e "androidx.core\nandroidx.appcompat\ncom.google.android.material\norg.jetbrains.kotlin\ncom.squareup.retrofit2\ncom.squareup.okhttp3\ncom.google.dagger\nio.coil-kt" --- --header "Dependency"
+
+% gradle, android, signing, release
+
+; ── SIGNING ─────────────────────────────────────────────────
+
+# Show signing report
+./gradlew signingReport
+
+# Build signed APK (with signing config in build.gradle)
+./gradlew assembleRelease
+
+# Build signed AAB (with signing config in build.gradle)
+./gradlew bundleRelease
+
+# Build signed APK with keystore properties
+./gradlew assembleRelease -Pandroid.injected.signing.store.file=<keystore_path> -Pandroid.injected.signing.store.password=<store_password> -Pandroid.injected.signing.key.alias=<key_alias> -Pandroid.injected.signing.key.password=<key_password>
+
+# Build signed AAB with keystore properties
+./gradlew bundleRelease -Pandroid.injected.signing.store.file=<keystore_path> -Pandroid.injected.signing.store.password=<store_password> -Pandroid.injected.signing.key.alias=<key_alias> -Pandroid.injected.signing.key.password=<key_password>
+
+# List signing configurations
+; Check app/build.gradle signingConfigs block
+
+# Validate APK signing
+apksigner verify --verbose <apk_path>
+
+% gradle, android, install, device
+
+; ── ANDROID SPECIFIC ────────────────────────────────────────
+
+# Install debug APK on connected device
+./gradlew installDebug
+
+# Install release APK on connected device
+./gradlew installRelease
+
+# Install specific flavor debug
+./gradlew install<flavor>Debug
+
+# Install specific flavor release
+./gradlew install<flavor>Release
+
+# Uninstall debug from device
+./gradlew uninstallDebug
+
+# Uninstall release from device
+./gradlew uninstallRelease
+
+# Uninstall all variants from device
+./gradlew uninstallAll
+
+# List connected devices
+adb devices
+
+# Run Android lint
+./gradlew lint
+
+# Generate lint baseline
+./gradlew updateLintBaseline
+
+# Generate baseline profile
+./gradlew :app:generateBaselineProfile
+
+# Show Android dependencies
+./gradlew androidDependencies
+
+# Show Android source sets
+./gradlew sourceSets
+
+# Print APK size details
+./gradlew :app:analyzeDebugBundle
+
+# Show connected check results
+./gradlew connectedCheck
+
+% gradle, android, performance, daemon, cache
+
+; ── PERFORMANCE ─────────────────────────────────────────────
+
+# Generate build scan
+./gradlew build --scan
+
+# Profile build performance
+./gradlew build --profile
+
+# Stop all Gradle daemons
+./gradlew --stop
+
+# Show daemon status
+./gradlew --status
+
+# Run with no daemon
+./gradlew build --no-daemon
+
+# Run with specific memory settings
+./gradlew build -Dorg.gradle.jvmargs="-Xmx<max_memory> -XX:MaxMetaspaceSize=<metaspace>"
+
+# Clear Gradle cache
+rm -rf ~/.gradle/caches/
+
+# Clear project build cache
+rm -rf .gradle/ build/ app/build/
+
+# Clear build cache via Gradle
+./gradlew cleanBuildCache
+
+# Enable build cache
+./gradlew build --build-cache
+
+# Enable parallel execution
+./gradlew build --parallel
+
+# Enable configuration cache
+./gradlew build --configuration-cache
+
+# Show build cache stats
+./gradlew build --scan
+
+# Configure Gradle properties for performance
+; Add to gradle.properties:
+; org.gradle.daemon=true
+; org.gradle.parallel=true
+; org.gradle.caching=true
+; org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m
+
+$ max_memory: echo -e "2g\n4g\n6g\n8g\n16g" --- --header "Max heap memory"
+$ metaspace: echo -e "256m\n512m\n1g" --- --header "Max metaspace"
+
+% gradle, android, publishing, maven, play-store
+
+; ── PUBLISHING ──────────────────────────────────────────────
+
+# Publish to Maven local
+./gradlew publishToMavenLocal
+
+# Publish to remote Maven repository
+./gradlew publish
+
+# Publish specific variant to Maven local
+./gradlew publishReleasePublicationToMavenLocal
+
+# Publish specific variant to remote
+./gradlew publishReleasePublicationToMavenRepository
+
+# Upload to Play Store internal track (play-publisher plugin)
+./gradlew publishBundle
+
+# Upload to Play Store specific track
+./gradlew publish<variant>Bundle
+
+# Upload APK to Play Store
+./gradlew publishApk
+
+# Promote from internal to production (play-publisher plugin)
+./gradlew promoteArtifact
+
+# Validate bundle before upload
+bundletool validate --bundle <aab_path>
+
+# Generate universal APK from AAB
+bundletool build-apks --bundle <aab_path> --output <output.apks> --mode=universal
+
+$ variant: echo -e "Release\nDebug\nFreeRelease\nPaidRelease\nProductionRelease" --- --header "Variant"

@@ -1,0 +1,378 @@
+% httpie, http, api, rest
+
+; ── BASIC REQUESTS ──────────────────────────────────────────
+
+# GET request
+http <url>
+
+# GET request (shorthand)
+http GET <url>
+
+# POST request
+http POST <url>
+
+# PUT request
+http PUT <url>
+
+# PATCH request
+http PATCH <url>
+
+# DELETE request
+http DELETE <url>
+
+# HEAD request
+http HEAD <url>
+
+# OPTIONS request
+http OPTIONS <url>
+
+# Custom HTTP method
+http <method> <url>
+
+# Force HTTPS
+https <url>
+
+# Force HTTP (no SSL)
+http --default-scheme=http <url>
+
+$ method: echo -e "GET\nPOST\nPUT\nPATCH\nDELETE\nHEAD\nOPTIONS\nTRACE" --- --header "HTTP method"
+
+; ── DATA & BODY ─────────────────────────────────────────────
+
+# POST JSON body (default content type)
+http POST <url> name=<value> email=<value>
+
+# POST non-string JSON values (:= syntax)
+http POST <url> name=<value> age:=<number> active:=true tags:='["a","b"]'
+
+# POST nested JSON (using :=)
+http POST <url> user[name]=<value> user[email]=<value>
+
+# POST JSON array at root
+echo '[1,2,3]' | http POST <url>
+
+# POST form data (application/x-www-form-urlencoded)
+http -f POST <url> name=<value> email=<value>
+
+# POST raw body from string
+echo '<raw_data>' | http POST <url>
+
+# POST raw JSON body from string
+echo '{"key":"value"}' | http POST <url> Content-Type:application/json
+
+# Send body from file
+http POST <url> < <file>
+
+# Multipart file upload
+http -f POST <url> file@<filepath>
+
+# Multipart upload with extra fields
+http -f POST <url> file@<filepath> description=<value>
+
+# URL query parameters (==)
+http <url> search==<value> page==<number>
+
+# Pipe JSON from stdin
+cat <file> | http POST <url>
+
+# Read request body from file using @
+http POST <url> @<file>
+
+; ── HEADERS & AUTH ──────────────────────────────────────────
+
+# Custom header
+http <url> <header_name>:<header_value>
+
+# Multiple custom headers
+http <url> X-Custom:value Accept:application/json Cache-Control:no-cache
+
+# Bearer token authentication
+http <url> Authorization:"Bearer <token>"
+
+# Basic auth (username:password)
+http -a <username>:<password> <url>
+
+# Basic auth (prompt for password)
+http -a <username> <url>
+
+# Session management (persist cookies/headers)
+http --session=<session_name> <url>
+
+# Named session with auth (reused across requests)
+http --session=<session_name> -a <username>:<password> <url>
+
+# Use existing session
+http --session=<session_name> <url>
+
+# Read-only session (don't save changes)
+http --session-read-only=<session_name> <url>
+
+# Send cookies
+http <url> Cookie:<cookie_name>=<cookie_value>
+
+; ── OUTPUT CONTROL ──────────────────────────────────────────
+
+# Print response headers only
+http -h <url>
+
+# Print response body only
+http -b <url>
+
+# Print both headers and body
+http -hb <url>
+
+# Verbose output (request + response)
+http -v <url>
+
+# Quiet mode (no output)
+http -q <url>
+
+# Download file
+http -d <url>
+
+# Download file to specific path
+http -d -o <output_file> <url>
+
+# Output response to file
+http -o <output_file> <url>
+
+# Pretty print JSON with colors
+http --pretty=all <url>
+
+# Pretty print JSON without colors
+http --pretty=format <url>
+
+# Disable pretty printing
+http --pretty=none <url>
+
+# Print only specific parts of the exchange
+http --print=<print_flags> <url>
+
+# Format JSON output specifically
+http <url> | python -m json.tool
+
+$ print_flags: echo -e "HBhb\nH\nB\nh\nb\nHh\nBb\nHB\nhb" --- --header "Print flags (H=req headers, B=req body, h=resp headers, b=resp body)"
+
+; ── ADVANCED ────────────────────────────────────────────────
+
+# Follow redirects
+http --follow <url>
+
+# Follow redirects with max limit
+http --follow --max-redirects=<number> <url>
+
+# Set timeout (seconds)
+http --timeout=<seconds> <url>
+
+# Skip SSL certificate verification
+http --verify=no <url>
+
+# Use custom CA bundle
+http --verify=<ca_bundle_path> <url>
+
+# Client certificate
+http --cert=<cert_file> --cert-key=<key_file> <url>
+
+# Use proxy
+http --proxy=<proxy_protocol>:<proxy_url> <url>
+
+# Use HTTP and HTTPS proxy
+http --proxy=http:<proxy_url> --proxy=https:<proxy_url> <url>
+
+# Offline mode (build request without sending)
+http --offline POST <url> name=test
+
+# Streaming response
+http --stream <url>
+
+# Chunked transfer encoding
+http --chunked POST <url> @<file>
+
+# Set max response body size (bytes)
+http --max-headers=<size> <url>
+
+$ proxy_protocol: echo -e "http\nhttps\nsocks5" --- --header "Proxy protocol"
+
+; ── HTTPIE & APIs ───────────────────────────────────────────
+
+# GET paginated results (page parameter)
+http <url> page==<page> per_page==<limit>
+
+# GraphQL query
+echo '{"query":"{ <graphql_query> }"}' | http POST <url>
+
+# GraphQL query with variables
+echo '{"query":"query($id:ID!){ user(id:$id){ name } }","variables":{"id":"<id>"}}' | http POST <url>
+
+# JSON API: list resources
+http <url>/api/<resource>
+
+# JSON API: get single resource
+http <url>/api/<resource>/<id>
+
+# JSON API: create resource
+http POST <url>/api/<resource> name=<value> description=<value>
+
+# JSON API: update resource
+http PUT <url>/api/<resource>/<id> name=<value>
+
+# JSON API: partial update
+http PATCH <url>/api/<resource>/<id> name=<value>
+
+# JSON API: delete resource
+http DELETE <url>/api/<resource>/<id>
+
+# Check response status code
+http --check-status <url>
+
+# Check status code and print headers
+http --check-status -h <url>
+
+# Pipe JSON from file to request body
+http POST <url> < data.json
+
+# Get only status code
+http -h <url> 2>&1 | head -1
+
+; ── HEY (HTTP LOAD TESTING) ────────────────────────────────
+
+% hey, http, load-testing, benchmark
+
+# Basic load test (default: 200 requests, 50 concurrent)
+hey <url>
+
+# Load test with N total requests
+hey -n <total_requests> <url>
+
+# Load test with N requests and C concurrency
+hey -n <total_requests> -c <concurrency> <url>
+
+# Load test for specific duration
+hey -z <duration> <url>
+
+# Load test with custom header
+hey -H "<header_name>: <header_value>" <url>
+
+# Load test with multiple headers
+hey -H "Authorization: Bearer <token>" -H "Content-Type: application/json" <url>
+
+# POST load test with body
+hey -m POST -d '{"key":"<value>"}' -T "application/json" <url>
+
+# POST load test with body from file
+hey -m POST -D <file> -T "application/json" <url>
+
+# Load test with HTTP/2
+hey -h2 <url>
+
+# Load test with custom method
+hey -m <method> <url>
+
+# Load test and output CSV
+hey -o csv <url>
+
+# Load test with timeout per request
+hey -t <seconds> <url>
+
+# Load test disabling keepalive
+hey -disable-keepalive <url>
+
+# Load test with specific QPS rate limit
+hey -q <rate_per_worker> -c <concurrency> <url>
+
+$ duration: echo -e "5s\n10s\n30s\n1m\n5m" --- --header "Test duration"
+$ total_requests: echo -e "100\n200\n500\n1000\n5000\n10000" --- --header "Total requests"
+$ concurrency: echo -e "10\n25\n50\n100\n200" --- --header "Concurrent workers"
+
+; ── WRK (HTTP BENCHMARKING) ─────────────────────────────────
+
+% wrk, http, benchmark, load-testing
+
+# Basic benchmark (10s, 2 threads, 10 connections)
+wrk <url>
+
+# Benchmark with custom threads and connections
+wrk -t<threads> -c<connections> <url>
+
+# Benchmark with custom duration
+wrk -t<threads> -c<connections> -d<wrk_duration> <url>
+
+# Benchmark with Lua script
+wrk -t<threads> -c<connections> -d<wrk_duration> -s <lua_script> <url>
+
+# Benchmark with latency distribution
+wrk --latency -t<threads> -c<connections> -d<wrk_duration> <url>
+
+# Benchmark with timeout
+wrk --timeout <timeout_seconds> -t<threads> -c<connections> <url>
+
+# POST requests with wrk Lua script
+wrk -t<threads> -c<connections> -d<wrk_duration> -s <lua_script> <url>
+
+$ threads: echo -e "1\n2\n4\n8\n12\n16" --- --header "Number of threads"
+$ connections: echo -e "10\n50\n100\n200\n400\n800" --- --header "Number of connections"
+$ wrk_duration: echo -e "5s\n10s\n30s\n1m\n5m" --- --header "Benchmark duration"
+
+; ── CURL COMPARISON ─────────────────────────────────────────
+
+% httpie, curl, comparison
+
+# [HTTPie] GET with auth header
+http <url> Authorization:"Bearer <token>"
+
+# [curl]  GET with auth header
+curl -H "Authorization: Bearer <token>" <url>
+
+# [HTTPie] POST JSON
+http POST <url> name=<value> age:=<number>
+
+# [curl]  POST JSON
+curl -X POST -H "Content-Type: application/json" -d '{"name":"<value>","age":<number>}' <url>
+
+# [HTTPie] POST form data
+http -f POST <url> name=<value>
+
+# [curl]  POST form data
+curl -X POST -d "name=<value>" <url>
+
+# [HTTPie] Upload file
+http -f POST <url> file@<filepath>
+
+# [curl]  Upload file
+curl -F "file=@<filepath>" <url>
+
+# [HTTPie] Basic auth
+http -a <username>:<password> <url>
+
+# [curl]  Basic auth
+curl -u <username>:<password> <url>
+
+# [HTTPie] Follow redirects
+http --follow <url>
+
+# [curl]  Follow redirects
+curl -L <url>
+
+# [HTTPie] Download file
+http -d -o <output_file> <url>
+
+# [curl]  Download file
+curl -o <output_file> <url>
+
+# [HTTPie] Custom headers + JSON POST
+http POST <url> X-API-Key:<token> name=<value>
+
+# [curl]  Custom headers + JSON POST
+curl -X POST -H "X-API-Key: <token>" -H "Content-Type: application/json" -d '{"name":"<value>"}' <url>
+
+# [HTTPie] Verbose with proxy
+http -v --proxy=http:<proxy_url> <url>
+
+# [curl]  Verbose with proxy
+curl -v -x <proxy_url> <url>
+
+# [HTTPie] Skip SSL verification
+http --verify=no <url>
+
+# [curl]  Skip SSL verification
+curl -k <url>

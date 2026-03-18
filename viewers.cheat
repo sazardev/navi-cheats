@@ -1,0 +1,532 @@
+% zathura, pdf, viewer, visor
+
+; ──────────────────────────────────────────
+; ZATHURA — ABRIR DOCUMENTOS
+; ──────────────────────────────────────────
+
+# Abrir PDF
+zathura <archivo.pdf>
+
+# Abrir en página específica
+zathura --page <número> <archivo.pdf>
+
+# Abrir con contraseña
+zathura --password <contraseña> <archivo.pdf>
+
+# Abrir e ir a un bookmark
+zathura --bookmark <nombre> <archivo.pdf>
+
+# Buscar texto al abrir
+zathura --find "<texto>" <archivo.pdf>
+
+# Abrir con config alternativa
+zathura --config-dir ~/.config/zathura2/ <archivo.pdf>
+
+; ──────────────────────────────────────────
+; ZATHURA — NAVEGACIÓN BÁSICA
+; ──────────────────────────────────────────
+
+# Ir a la primera página
+gg
+
+# Ir a la última página
+G
+
+# Ir a la página N (ej: página 5)
+5G
+
+# Página siguiente
+J
+
+# Página anterior
+K
+
+# Scroll: abajo / arriba / izquierda / derecha
+j / k / h / l
+
+# Scroll media página: abajo / arriba
+Ctrl+d / Ctrl+u
+
+# Página completa adelante / atrás
+Ctrl+f / Ctrl+b
+
+# Saltar al inicio o al final de la página actual
+H / L
+
+# Snap a la página actual (centrar)
+P
+
+; ──────────────────────────────────────────
+; ZATHURA — ZOOM
+; ──────────────────────────────────────────
+
+# Zoom in / zoom out
++ / -
+
+# Restaurar zoom original
+=
+
+# Zoom in / out (alternativo)
+zI / zO
+
+# Restaurar zoom (alternativo)
+z0
+
+# Zoom a tamaño específico (ej: 150%)
+150=
+
+# Ajustar a la ventana (best-fit)
+a
+
+# Ajustar al ancho
+s
+
+; ──────────────────────────────────────────
+; ZATHURA — MODOS DE VISTA
+; ──────────────────────────────────────────
+
+# Modo presentación (pantalla completa, sin UI)
+F5
+
+# Modo pantalla completa
+F11
+
+# Activar/desactivar vista de dos páginas
+d
+
+# Cambiar columna de apertura en doble página
+D
+
+# Mostrar / ocultar barra de entrada
+Ctrl+m
+
+# Mostrar / ocultar barra de estado
+Ctrl+n
+
+# Recolorear: escala de grises e invertir colores
+Ctrl+r
+
+# Rotar 90 grados
+r
+
+; ──────────────────────────────────────────
+; ZATHURA — BÚSQUEDA
+; ──────────────────────────────────────────
+
+# Buscar hacia adelante
+/
+
+# Buscar hacia atrás
+?
+
+# Siguiente resultado
+n
+
+# Resultado anterior
+N
+
+# Cancelar búsqueda
+Escape
+
+; ──────────────────────────────────────────
+; ZATHURA — ÍNDICE / TABLA DE CONTENIDOS
+; ──────────────────────────────────────────
+
+# Abrir / cerrar índice (TOC)
+Tab
+
+# Navegar en el índice: arriba / abajo
+k / j
+
+# Expandir sección
+l
+
+# Expandir recursivamente
+zO
+
+# Expandir todo
+L
+
+# Contraer sección
+h
+
+# Contraer todo
+H
+
+# Abrir sección seleccionada
+Enter / Space
+
+; ──────────────────────────────────────────
+; ZATHURA — LINKS
+; ──────────────────────────────────────────
+
+# Seguir enlace (hints mode)
+f
+
+# Ver destino del enlace sin seguirlo
+F
+
+# Copiar destino del enlace al portapapeles
+c
+
+; ──────────────────────────────────────────
+; ZATHURA — MARCADORES Y QUICKMARKS
+; ──────────────────────────────────────────
+
+# Guardar quickmark en letra/número X
+mX
+
+# Ir a quickmark guardado en X
+'X
+
+# Guardar bookmark con nombre (modo comando)
+:bmark <nombre>
+
+# Saltar a bookmark
+:bjump <nombre>
+
+# Listar bookmarks
+:blist
+
+# Eliminar bookmark
+:bdelete <nombre>
+
+# Ver historial de saltos recientes
+:jumplist
+
+# Ir atrás en el jumplist
+Ctrl+o
+
+# Ir adelante en el jumplist
+Ctrl+i
+
+# Bisectar entre los dos últimos puntos (atrás)
+Ctrl+k
+
+# Bisectar entre los dos últimos puntos (adelante)
+Ctrl+j
+
+; ──────────────────────────────────────────
+; ZATHURA — COMANDOS ÚTILES
+; ──────────────────────────────────────────
+
+# Abrir documento desde modo comando
+:open <ruta/archivo.pdf>
+
+# Recargar documento
+R
+
+# Guardar documento (con cambios si los hay)
+:write <ruta-destino>
+
+# Forzar guardado sobreescribiendo
+:write! <ruta-destino>
+
+# Imprimir documento
+:print
+
+# Ver información del documento
+:info
+
+# Exportar adjunto del PDF
+:export <id-adjunto> <destino>
+
+# Ejecutar comando externo ($FILE=ruta, $PAGE=página)
+:exec <comando>
+
+# Cargar archivo de config
+:source <archivo.zathurarc>
+
+# Cerrar documento
+:close
+
+# Salir
+q
+
+; ──────────────────────────────────────────
+; ZATHURA — CONFIGURACIÓN (~/.config/zathura/zathurarc)
+; ──────────────────────────────────────────
+
+# Abrir archivo de configuración de zathura en nvim
+nvim ~/.config/zathura/zathurarc
+
+# Ejemplo: activar clipboard
+set selection-clipboard clipboard
+
+# Ejemplo: cambiar tema de colores (oscuro)
+set default-bg "#1e1e2e"
+set default-fg "#cdd6f4"
+
+# Ejemplo: zoom por defecto al abrir
+set zoom-step 10
+
+# Ejemplo: modo de ajuste al abrir
+set adjust-open width
+
+# Ejemplo: mostrar página doble por defecto
+set pages-per-row 2
+
+# Ejemplo: invertir colores por defecto (modo oscuro PDFs)
+map I recolor
+
+# Recargar config sin cerrar zathura
+:source ~/.config/zathura/zathurarc
+
+; ──────────────────────────────────────────────────────────
+; IMV — ABRIR IMÁGENES
+; ──────────────────────────────────────────────────────────
+
+% imv, imagenes, imagen, visor, viewer
+
+# Abrir una imagen
+imv <imagen.png>
+
+# Abrir varias imágenes
+imv img1.png img2.jpg img3.webp
+
+# Abrir todas las imágenes de un directorio
+imv <directorio/>
+
+# Abrir directorio recursivamente
+imv -r <directorio/>
+
+# Abrir en pantalla completa
+imv -f <imagen.png>
+
+# Empezar en imagen N de la lista
+imv -n 3 *.png
+
+# Empezar en imagen por nombre
+imv -n <nombre-archivo> *.jpg
+
+# Mostrar overlay (info) al abrir
+imv -d <imagen.png>
+
+# Fondo personalizado (color hex)
+imv -b 1e1e2e <imagen.png>
+
+# Fondo a cuadros (transparencia)
+imv -b checks <imagen.png>
+
+# Modo slideshow (N segundos por imagen)
+imv -t 3 *.jpg
+
+# Modo de escala al abrir: none / shrink / full / crop
+imv -s full <imagen.png>
+
+# Listar archivos al salir
+imv -l *.png
+
+# No hacer loop entre imágenes
+imv -x *.png
+
+; ──────────────────────────────────────────
+; IMV — NAVEGACIÓN
+; ──────────────────────────────────────────
+
+# Imagen siguiente
+Right / n
+
+# Imagen anterior
+Left / p
+
+# Ir a primera imagen
+gg
+
+# Ir a última imagen
+G
+
+# Ir a imagen por índice (modo comando)
+:goto <número>
+
+# Cerrar imagen actual
+x
+
+# Salir
+q
+
+; ──────────────────────────────────────────
+; IMV — ZOOM Y PAN
+; ──────────────────────────────────────────
+
+# Zoom in
++ / i / Up
+
+# Zoom out
+- / o / Down
+
+# Zoom al 100% (tamaño real)
+a
+
+# Siguiente modo de escala (none/shrink/full/crop)
+s
+
+# Siguiente modo de upscaling
+S
+
+# Resetear zoom y pan
+r
+
+# Centrar imagen
+c
+
+# Pan: abajo / arriba / izquierda / derecha
+j / k / h / l
+
+; ──────────────────────────────────────────
+; IMV — ROTACIÓN Y EFECTOS
+; ──────────────────────────────────────────
+
+# Rotar 90° en sentido horario
+Ctrl+r
+
+# Rotar en modo comando (a cualquier ángulo)
+:rotate by 45
+
+# Rotar a ángulo exacto
+:rotate to 90
+
+# Voltear horizontal
+:flip horizontal
+
+# Voltear vertical
+:flip vertical
+
+; ──────────────────────────────────────────
+; IMV — OVERLAY Y PANTALLA COMPLETA
+; ──────────────────────────────────────────
+
+# Toggle pantalla completa
+f
+
+# Toggle overlay (nombre, índice, dimensiones)
+d
+
+; ──────────────────────────────────────────
+; IMV — ANIMACIONES Y SLIDESHOW
+; ──────────────────────────────────────────
+
+# Siguiente frame (GIF animado)
+.
+
+# Pausar / reanudar animación
+Space
+
+# Iniciar slideshow / aumentar delay +1s
+t
+
+# Detener slideshow / reducir delay -1s
+T
+
+; ──────────────────────────────────────────
+; IMV — COMANDOS AVANZADOS
+; ──────────────────────────────────────────
+
+# Entrar a modo comando
+:
+
+# Abrir más imágenes sin cerrar imv
+:open *.png
+
+# Abrir directorio extra
+:open -r ~/Fotos/
+
+# Cerrar todas las imágenes
+:close all
+
+# Ejecutar comando shell con variables de imv
+:exec echo $imv_current_file
+
+# Imprimir imagen actual a stdout (para pipes)
+p
+
+; ──────────────────────────────────────────
+; IMV — VARIABLES DE ENTORNO EN :exec
+; ──────────────────────────────────────────
+
+# Ruta del archivo actual
+:exec echo $imv_current_file
+
+# Índice actual (1-N)
+:exec echo $imv_current_index
+
+# Total de archivos abiertos
+:exec echo $imv_file_count
+
+# Dimensiones de la imagen actual
+:exec echo ${imv_width}x${imv_height}
+
+# Escala actual en porcentaje
+:exec echo $imv_scale
+
+# Copiar ruta de imagen actual al portapapeles (wl-clipboard)
+:exec wl-copy $imv_current_file
+
+# Abrir imagen actual en zathura (si es PDF embebido)
+:exec zathura $imv_current_file
+
+# Abrir imagen actual en editor
+:exec gimp $imv_current_file
+
+; ──────────────────────────────────────────
+; IMV — IPC CON imv-msg
+; ──────────────────────────────────────────
+
+# Mandar comando a instancia de imv por PID
+imv-msg <pid> next
+
+# Ir a imagen siguiente remotamente
+imv-msg <pid> next
+
+# Ir a imagen anterior remotamente
+imv-msg <pid> prev
+
+# Cerrar imv remotamente
+imv-msg <pid> quit
+
+; ──────────────────────────────────────────
+; IMV — CONFIGURACIÓN (~/.config/imv/config)
+; ──────────────────────────────────────────
+
+# Abrir config de imv
+nvim ~/.config/imv/config
+
+# Ejemplo: fondo oscuro por defecto
+background = 1e1e2e
+
+# Ejemplo: iniciar siempre con overlay
+overlay = true
+
+# Ejemplo: escala por defecto
+scaling_mode = full
+
+# Ejemplo: remapear tecla para copiar al portapapeles con 'y'
+[binds]
+y = exec wl-copy $imv_current_file
+
+; ──────────────────────────────────────────
+; MIME TYPES — CONFIGURACIÓN xdg
+; ──────────────────────────────────────────
+
+% mime, xdg, asociaciones, default
+
+# Ver app por defecto para PDF
+xdg-mime query default application/pdf
+
+# Ver app por defecto para PNG
+xdg-mime query default image/png
+
+# Ver app por defecto para JPEG
+xdg-mime query default image/jpeg
+
+# Cambiar app por defecto para PDF a zathura
+xdg-mime default org.pwmt.zathura-pdf-mupdf.desktop application/pdf
+
+# Cambiar app por defecto para imágenes a imv
+xdg-mime default imv.desktop image/png image/jpeg image/gif image/webp image/bmp
+
+# Abrir archivo con la app por defecto
+xdg-open <archivo.pdf>
+
+# Ver el archivo mimeapps.list
+cat ~/.config/mimeapps.list

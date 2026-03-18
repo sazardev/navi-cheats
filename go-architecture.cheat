@@ -1,0 +1,2723 @@
+% go, ddd, scaffold, project, init, domain-driven-design
+
+# DDD: Create full project structure
+mkdir -p cmd/<service_name> && mkdir -p internal/{domain/{model,repository,service,event,valueobject},application/{command,query,dto},infrastructure/{persistence/{postgres,redis,mongo},messaging/{nats,kafka,rabbitmq},http/{handler,middleware,router},grpc/{server,interceptor}},pkg/{errors,logger,config,validator}} && go mod init <module_name>
+
+# DDD: Create domain layer only
+mkdir -p internal/domain/{model,repository,service,event,valueobject,factory,specification}
+
+# DDD: Create application layer only
+mkdir -p internal/application/{command,query,dto,port,usecase}
+
+# DDD: Create infrastructure layer only
+mkdir -p internal/infrastructure/{persistence/{postgres,redis},http/{handler,middleware,router},grpc/{server,interceptor},messaging,cache,config}
+
+# DDD: Create full bounded context
+mkdir -p internal/<context_name>/{domain/{model,repository,service,event,valueobject},application/{command,query,dto},infrastructure/{persistence,http/handler}}
+
+# DDD: Create aggregate with all files
+mkdir -p internal/domain/model && cat > internal/domain/model/<entity_name>.go << 'GOEOF'
+package model
+
+import (
+	"time"
+)
+
+type <EntityName> struct {
+	ID        string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func New<EntityName>(id string) *<EntityName> {
+	now := time.Now()
+	return &<EntityName>{
+		ID:        id,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+}
+GOEOF
+
+# DDD: Create repository interface
+mkdir -p internal/domain/repository && cat > internal/domain/repository/<entity_name>_repository.go << 'GOEOF'
+package repository
+
+import (
+	"context"
+
+	"<module_name>/internal/domain/model"
+)
+
+type <EntityName>Repository interface {
+	FindByID(ctx context.Context, id string) (*model.<EntityName>, error)
+	FindAll(ctx context.Context) ([]*model.<EntityName>, error)
+	Save(ctx context.Context, entity *model.<EntityName>) error
+	Update(ctx context.Context, entity *model.<EntityName>) error
+	Delete(ctx context.Context, id string) error
+}
+GOEOF
+
+# DDD: Create domain service
+mkdir -p internal/domain/service && cat > internal/domain/service/<entity_name>_service.go << 'GOEOF'
+package service
+
+import (
+	"context"
+
+	"<module_name>/internal/domain/model"
+	"<module_name>/internal/domain/repository"
+)
+
+type <EntityName>Service struct {
+	repo repository.<EntityName>Repository
+}
+
+func New<EntityName>Service(repo repository.<EntityName>Repository) *<EntityName>Service {
+	return &<EntityName>Service{repo: repo}
+}
+
+func (s *<EntityName>Service) GetByID(ctx context.Context, id string) (*model.<EntityName>, error) {
+	return s.repo.FindByID(ctx, id)
+}
+GOEOF
+
+# DDD: Create domain event
+mkdir -p internal/domain/event && cat > internal/domain/event/<entity_name>_events.go << 'GOEOF'
+package event
+
+import "time"
+
+type Event interface {
+	EventName() string
+	OccurredAt() time.Time
+}
+
+type <EntityName>Created struct {
+	ID         string
+	OccurredOn time.Time
+}
+
+func (e <EntityName>Created) EventName() string    { return "<entity_name>.created" }
+func (e <EntityName>Created) OccurredAt() time.Time { return e.OccurredOn }
+
+type <EntityName>Updated struct {
+	ID         string
+	OccurredOn time.Time
+}
+
+func (e <EntityName>Updated) EventName() string    { return "<entity_name>.updated" }
+func (e <EntityName>Updated) OccurredAt() time.Time { return e.OccurredOn }
+
+type <EntityName>Deleted struct {
+	ID         string
+	OccurredOn time.Time
+}
+
+func (e <EntityName>Deleted) EventName() string    { return "<entity_name>.deleted" }
+func (e <EntityName>Deleted) OccurredAt() time.Time { return e.OccurredOn }
+GOEOF
+
+# DDD: Create value object
+mkdir -p internal/domain/valueobject && cat > internal/domain/valueobject/<vo_name>.go << 'GOEOF'
+package valueobject
+
+import (
+	"errors"
+)
+
+type <VOName> struct {
+	value string
+}
+
+func New<VOName>(value string) (<VOName>, error) {
+	if value == "" {
+		return <VOName>{}, errors.New("<vo_name> cannot be empty")
+	}
+	return <VOName>{value: value}, nil
+}
+
+func (v <VOName>) String() string { return v.value }
+
+func (v <VOName>) Equals(other <VOName>) bool {
+	return v.value == other.value
+}
+GOEOF
+
+# DDD: Create specification pattern
+mkdir -p internal/domain/specification && cat > internal/domain/specification/specification.go << 'GOEOF'
+package specification
+
+type Specification[T any] interface {
+	IsSatisfiedBy(candidate T) bool
+}
+
+type AndSpecification[T any] struct {
+	specs []Specification[T]
+}
+
+func And[T any](specs ...Specification[T]) Specification[T] {
+	return &AndSpecification[T]{specs: specs}
+}
+
+func (s *AndSpecification[T]) IsSatisfiedBy(candidate T) bool {
+	for _, spec := range s.specs {
+		if !spec.IsSatisfiedBy(candidate) {
+			return false
+		}
+	}
+	return true
+}
+
+type OrSpecification[T any] struct {
+	specs []Specification[T]
+}
+
+func Or[T any](specs ...Specification[T]) Specification[T] {
+	return &OrSpecification[T]{specs: specs}
+}
+
+func (s *OrSpecification[T]) IsSatisfiedBy(candidate T) bool {
+	for _, spec := range s.specs {
+		if spec.IsSatisfiedBy(candidate) {
+			return true
+		}
+	}
+	return false
+}
+GOEOF
+
+$ service_name: echo -e "api\nserver\ngateway\nworker\ncli" --- --header "Service Name"
+$ module_name: echo "" --- --header "Module (e.g. github.com/user/project)"
+$ entity_name: echo "" --- --header "Entity name (lowercase, e.g. user, order, product)"
+$ EntityName: echo "" --- --header "Entity Name (PascalCase, e.g. User, Order, Product)"
+$ context_name: echo -e "identity\nordering\ncatalog\npayment\nshipping\nnotification\ninventory" --- --header "Bounded Context"
+$ vo_name: echo -e "email\nphone\naddress\nmoney\nstatus\nslug" --- --header "Value Object (lowercase)"
+$ VOName: echo -e "Email\nPhone\nAddress\nMoney\nStatus\nSlug" --- --header "Value Object (PascalCase)"
+
+% go, clean, architecture, scaffold, project
+
+# Clean Architecture: Create full project structure
+mkdir -p cmd/<service_name> && mkdir -p internal/{entity,usecase,interface/{handler,middleware,presenter,repository},infrastructure/{datastore,router,external}} && mkdir -p pkg/{errors,logger,config} && go mod init <module_name>
+
+# Clean Architecture: Create entity
+mkdir -p internal/entity && cat > internal/entity/<entity_name>.go << 'GOEOF'
+package entity
+
+import (
+	"time"
+)
+
+type <EntityName> struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+GOEOF
+
+# Clean Architecture: Create usecase interface + implementation
+mkdir -p internal/usecase && cat > internal/usecase/<entity_name>_usecase.go << 'GOEOF'
+package usecase
+
+import (
+	"context"
+
+	"<module_name>/internal/entity"
+)
+
+type <EntityName>Repository interface {
+	FindByID(ctx context.Context, id string) (*entity.<EntityName>, error)
+	FindAll(ctx context.Context, limit, offset int) ([]*entity.<EntityName>, error)
+	Create(ctx context.Context, e *entity.<EntityName>) error
+	Update(ctx context.Context, e *entity.<EntityName>) error
+	Delete(ctx context.Context, id string) error
+}
+
+type <EntityName>Usecase struct {
+	repo <EntityName>Repository
+}
+
+func New<EntityName>Usecase(repo <EntityName>Repository) *<EntityName>Usecase {
+	return &<EntityName>Usecase{repo: repo}
+}
+
+func (uc *<EntityName>Usecase) GetByID(ctx context.Context, id string) (*entity.<EntityName>, error) {
+	return uc.repo.FindByID(ctx, id)
+}
+
+func (uc *<EntityName>Usecase) List(ctx context.Context, limit, offset int) ([]*entity.<EntityName>, error) {
+	return uc.repo.FindAll(ctx, limit, offset)
+}
+
+func (uc *<EntityName>Usecase) Create(ctx context.Context, e *entity.<EntityName>) error {
+	return uc.repo.Create(ctx, e)
+}
+
+func (uc *<EntityName>Usecase) Update(ctx context.Context, e *entity.<EntityName>) error {
+	return uc.repo.Update(ctx, e)
+}
+
+func (uc *<EntityName>Usecase) Delete(ctx context.Context, id string) error {
+	return uc.repo.Delete(ctx, id)
+}
+GOEOF
+
+# Clean Architecture: Create HTTP handler
+mkdir -p internal/interface/handler && cat > internal/interface/handler/<entity_name>_handler.go << 'GOEOF'
+package handler
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"<module_name>/internal/usecase"
+)
+
+type <EntityName>Handler struct {
+	usecase *usecase.<EntityName>Usecase
+}
+
+func New<EntityName>Handler(uc *usecase.<EntityName>Usecase) *<EntityName>Handler {
+	return &<EntityName>Handler{usecase: uc}
+}
+
+func (h *<EntityName>Handler) GetByID(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := r.PathValue("id")
+
+	result, err := h.usecase.GetByID(ctx, id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
+}
+
+func (h *<EntityName>Handler) List(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	results, err := h.usecase.List(ctx, 20, 0)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(results)
+}
+GOEOF
+
+# Clean Architecture: Create repository implementation (Postgres)
+mkdir -p internal/infrastructure/datastore && cat > internal/infrastructure/datastore/<entity_name>_postgres.go << 'GOEOF'
+package datastore
+
+import (
+	"context"
+	"database/sql"
+
+	"<module_name>/internal/entity"
+)
+
+type <EntityName>PostgresRepo struct {
+	db *sql.DB
+}
+
+func New<EntityName>PostgresRepo(db *sql.DB) *<EntityName>PostgresRepo {
+	return &<EntityName>PostgresRepo{db: db}
+}
+
+func (r *<EntityName>PostgresRepo) FindByID(ctx context.Context, id string) (*entity.<EntityName>, error) {
+	e := &entity.<EntityName>{}
+	err := r.db.QueryRowContext(ctx,
+		"SELECT id, created_at, updated_at FROM <entity_name>s WHERE id = $1", id,
+	).Scan(&e.ID, &e.CreatedAt, &e.UpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return e, nil
+}
+
+func (r *<EntityName>PostgresRepo) FindAll(ctx context.Context, limit, offset int) ([]*entity.<EntityName>, error) {
+	rows, err := r.db.QueryContext(ctx,
+		"SELECT id, created_at, updated_at FROM <entity_name>s ORDER BY created_at DESC LIMIT $1 OFFSET $2",
+		limit, offset,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var results []*entity.<EntityName>
+	for rows.Next() {
+		e := &entity.<EntityName>{}
+		if err := rows.Scan(&e.ID, &e.CreatedAt, &e.UpdatedAt); err != nil {
+			return nil, err
+		}
+		results = append(results, e)
+	}
+	return results, nil
+}
+
+func (r *<EntityName>PostgresRepo) Create(ctx context.Context, e *entity.<EntityName>) error {
+	_, err := r.db.ExecContext(ctx,
+		"INSERT INTO <entity_name>s (id, created_at, updated_at) VALUES ($1, $2, $3)",
+		e.ID, e.CreatedAt, e.UpdatedAt,
+	)
+	return err
+}
+
+func (r *<EntityName>PostgresRepo) Update(ctx context.Context, e *entity.<EntityName>) error {
+	_, err := r.db.ExecContext(ctx,
+		"UPDATE <entity_name>s SET updated_at = $1 WHERE id = $2",
+		e.UpdatedAt, e.ID,
+	)
+	return err
+}
+
+func (r *<EntityName>PostgresRepo) Delete(ctx context.Context, id string) error {
+	_, err := r.db.ExecContext(ctx,
+		"DELETE FROM <entity_name>s WHERE id = $1", id,
+	)
+	return err
+}
+GOEOF
+
+# Clean Architecture: Create presenter/DTO
+mkdir -p internal/interface/presenter && cat > internal/interface/presenter/<entity_name>_presenter.go << 'GOEOF'
+package presenter
+
+import (
+	"time"
+
+	"<module_name>/internal/entity"
+)
+
+type <EntityName>Response struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type Create<EntityName>Request struct {
+	// Add fields here
+}
+
+type Update<EntityName>Request struct {
+	// Add fields here
+}
+
+type <EntityName>ListResponse struct {
+	Data       []*<EntityName>Response `json:"data"`
+	Total      int                     `json:"total"`
+	Page       int                     `json:"page"`
+	PerPage    int                     `json:"per_page"`
+}
+
+func To<EntityName>Response(e *entity.<EntityName>) *<EntityName>Response {
+	return &<EntityName>Response{
+		ID:        e.ID,
+		CreatedAt: e.CreatedAt,
+		UpdatedAt: e.UpdatedAt,
+	}
+}
+
+func To<EntityName>ListResponse(entities []*entity.<EntityName>, total, page, perPage int) *<EntityName>ListResponse {
+	data := make([]*<EntityName>Response, len(entities))
+	for i, e := range entities {
+		data[i] = To<EntityName>Response(e)
+	}
+	return &<EntityName>ListResponse{Data: data, Total: total, Page: page, PerPage: perPage}
+}
+GOEOF
+
+% go, hexagonal, architecture, ports, adapters, scaffold
+
+# Hexagonal Architecture: Create full project structure
+mkdir -p cmd/<service_name> && mkdir -p internal/{core/{domain,port,service},adapter/{driven/{persistence,messaging,cache},driver/{http,grpc,cli}}} && mkdir -p pkg/{errors,logger,config} && go mod init <module_name>
+
+# Hexagonal: Create domain model
+mkdir -p internal/core/domain && cat > internal/core/domain/<entity_name>.go << 'GOEOF'
+package domain
+
+import (
+	"errors"
+	"time"
+)
+
+var (
+	Err<EntityName>NotFound   = errors.New("<entity_name> not found")
+	Err<EntityName>Invalid    = errors.New("invalid <entity_name>")
+	Err<EntityName>Exists     = errors.New("<entity_name> already exists")
+)
+
+type <EntityName> struct {
+	ID        string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func New<EntityName>(id string) (*<EntityName>, error) {
+	if id == "" {
+		return nil, Err<EntityName>Invalid
+	}
+	now := time.Now()
+	return &<EntityName>{
+		ID:        id,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}, nil
+}
+GOEOF
+
+# Hexagonal: Create driven port (repository interface)
+mkdir -p internal/core/port && cat > internal/core/port/<entity_name>_repository.go << 'GOEOF'
+package port
+
+import (
+	"context"
+
+	"<module_name>/internal/core/domain"
+)
+
+// Driven port — implemented by adapters (persistence, cache, etc.)
+type <EntityName>Repository interface {
+	FindByID(ctx context.Context, id string) (*domain.<EntityName>, error)
+	FindAll(ctx context.Context, limit, offset int) ([]*domain.<EntityName>, error)
+	Save(ctx context.Context, entity *domain.<EntityName>) error
+	Update(ctx context.Context, entity *domain.<EntityName>) error
+	Delete(ctx context.Context, id string) error
+	ExistsByID(ctx context.Context, id string) (bool, error)
+}
+GOEOF
+
+# Hexagonal: Create driver port (service interface)
+cat >> internal/core/port/<entity_name>_service.go << 'GOEOF'
+package port
+
+import (
+	"context"
+
+	"<module_name>/internal/core/domain"
+)
+
+// Driver port — used by adapters (HTTP handler, gRPC, CLI)
+type <EntityName>Service interface {
+	GetByID(ctx context.Context, id string) (*domain.<EntityName>, error)
+	List(ctx context.Context, limit, offset int) ([]*domain.<EntityName>, error)
+	Create(ctx context.Context, entity *domain.<EntityName>) error
+	Update(ctx context.Context, entity *domain.<EntityName>) error
+	Delete(ctx context.Context, id string) error
+}
+GOEOF
+
+# Hexagonal: Create core service (implements driver port)
+mkdir -p internal/core/service && cat > internal/core/service/<entity_name>_service.go << 'GOEOF'
+package service
+
+import (
+	"context"
+
+	"<module_name>/internal/core/domain"
+	"<module_name>/internal/core/port"
+)
+
+type <EntityName>Service struct {
+	repo port.<EntityName>Repository
+}
+
+func New<EntityName>Service(repo port.<EntityName>Repository) *<EntityName>Service {
+	return &<EntityName>Service{repo: repo}
+}
+
+func (s *<EntityName>Service) GetByID(ctx context.Context, id string) (*domain.<EntityName>, error) {
+	entity, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if entity == nil {
+		return nil, domain.Err<EntityName>NotFound
+	}
+	return entity, nil
+}
+
+func (s *<EntityName>Service) List(ctx context.Context, limit, offset int) ([]*domain.<EntityName>, error) {
+	return s.repo.FindAll(ctx, limit, offset)
+}
+
+func (s *<EntityName>Service) Create(ctx context.Context, entity *domain.<EntityName>) error {
+	exists, err := s.repo.ExistsByID(ctx, entity.ID)
+	if err != nil {
+		return err
+	}
+	if exists {
+		return domain.Err<EntityName>Exists
+	}
+	return s.repo.Save(ctx, entity)
+}
+
+func (s *<EntityName>Service) Update(ctx context.Context, entity *domain.<EntityName>) error {
+	return s.repo.Update(ctx, entity)
+}
+
+func (s *<EntityName>Service) Delete(ctx context.Context, id string) error {
+	return s.repo.Delete(ctx, id)
+}
+GOEOF
+
+# Hexagonal: Create driven adapter (Postgres repository)
+mkdir -p internal/adapter/driven/persistence && cat > internal/adapter/driven/persistence/<entity_name>_postgres.go << 'GOEOF'
+package persistence
+
+import (
+	"context"
+	"database/sql"
+
+	"<module_name>/internal/core/domain"
+)
+
+type <EntityName>PostgresAdapter struct {
+	db *sql.DB
+}
+
+func New<EntityName>PostgresAdapter(db *sql.DB) *<EntityName>PostgresAdapter {
+	return &<EntityName>PostgresAdapter{db: db}
+}
+
+func (a *<EntityName>PostgresAdapter) FindByID(ctx context.Context, id string) (*domain.<EntityName>, error) {
+	e := &domain.<EntityName>{}
+	err := a.db.QueryRowContext(ctx,
+		"SELECT id, created_at, updated_at FROM <entity_name>s WHERE id = $1", id,
+	).Scan(&e.ID, &e.CreatedAt, &e.UpdatedAt)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	return e, err
+}
+
+func (a *<EntityName>PostgresAdapter) FindAll(ctx context.Context, limit, offset int) ([]*domain.<EntityName>, error) {
+	rows, err := a.db.QueryContext(ctx,
+		"SELECT id, created_at, updated_at FROM <entity_name>s LIMIT $1 OFFSET $2", limit, offset,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var results []*domain.<EntityName>
+	for rows.Next() {
+		e := &domain.<EntityName>{}
+		if err := rows.Scan(&e.ID, &e.CreatedAt, &e.UpdatedAt); err != nil {
+			return nil, err
+		}
+		results = append(results, e)
+	}
+	return results, nil
+}
+
+func (a *<EntityName>PostgresAdapter) Save(ctx context.Context, e *domain.<EntityName>) error {
+	_, err := a.db.ExecContext(ctx,
+		"INSERT INTO <entity_name>s (id, created_at, updated_at) VALUES ($1, $2, $3)",
+		e.ID, e.CreatedAt, e.UpdatedAt,
+	)
+	return err
+}
+
+func (a *<EntityName>PostgresAdapter) Update(ctx context.Context, e *domain.<EntityName>) error {
+	_, err := a.db.ExecContext(ctx,
+		"UPDATE <entity_name>s SET updated_at = $1 WHERE id = $2", e.UpdatedAt, e.ID,
+	)
+	return err
+}
+
+func (a *<EntityName>PostgresAdapter) Delete(ctx context.Context, id string) error {
+	_, err := a.db.ExecContext(ctx, "DELETE FROM <entity_name>s WHERE id = $1", id)
+	return err
+}
+
+func (a *<EntityName>PostgresAdapter) ExistsByID(ctx context.Context, id string) (bool, error) {
+	var exists bool
+	err := a.db.QueryRowContext(ctx,
+		"SELECT EXISTS(SELECT 1 FROM <entity_name>s WHERE id = $1)", id,
+	).Scan(&exists)
+	return exists, err
+}
+GOEOF
+
+# Hexagonal: Create driver adapter (HTTP handler)
+mkdir -p internal/adapter/driver/http && cat > internal/adapter/driver/http/<entity_name>_handler.go << 'GOEOF'
+package http
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"<module_name>/internal/core/domain"
+	"<module_name>/internal/core/port"
+)
+
+type <EntityName>Handler struct {
+	svc port.<EntityName>Service
+}
+
+func New<EntityName>Handler(svc port.<EntityName>Service) *<EntityName>Handler {
+	return &<EntityName>Handler{svc: svc}
+}
+
+func (h *<EntityName>Handler) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /<entity_name>s/{id}", h.GetByID)
+	mux.HandleFunc("GET /<entity_name>s", h.List)
+	mux.HandleFunc("POST /<entity_name>s", h.Create)
+	mux.HandleFunc("PUT /<entity_name>s/{id}", h.Update)
+	mux.HandleFunc("DELETE /<entity_name>s/{id}", h.Delete)
+}
+
+func (h *<EntityName>Handler) GetByID(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	entity, err := h.svc.GetByID(r.Context(), id)
+	if err != nil {
+		if err == domain.Err<EntityName>NotFound {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(entity)
+}
+
+func (h *<EntityName>Handler) List(w http.ResponseWriter, r *http.Request) {
+	entities, err := h.svc.List(r.Context(), 20, 0)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(entities)
+}
+
+func (h *<EntityName>Handler) Create(w http.ResponseWriter, r *http.Request) {
+	var req struct{ ID string `json:"id"` }
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	entity, err := domain.New<EntityName>(req.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if err := h.svc.Create(r.Context(), entity); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(entity)
+}
+
+func (h *<EntityName>Handler) Update(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	entity, err := h.svc.GetByID(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+	if err := h.svc.Update(r.Context(), entity); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(entity)
+}
+
+func (h *<EntityName>Handler) Delete(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := h.svc.Delete(r.Context(), id); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+GOEOF
+
+% go, cqrs, command, query, scaffold
+
+# CQRS: Create full structure
+mkdir -p internal/{command/{handler,model},query/{handler,model},domain/{aggregate,event,repository},infrastructure/{eventstore,projection,bus}} && go mod init <module_name>
+
+# CQRS: Create command
+mkdir -p internal/command/model && cat > internal/command/model/<entity_name>_commands.go << 'GOEOF'
+package model
+
+type Create<EntityName>Command struct {
+	ID   string
+	Name string
+}
+
+type Update<EntityName>Command struct {
+	ID   string
+	Name string
+}
+
+type Delete<EntityName>Command struct {
+	ID string
+}
+GOEOF
+
+# CQRS: Create command handler
+mkdir -p internal/command/handler && cat > internal/command/handler/<entity_name>_handler.go << 'GOEOF'
+package handler
+
+import (
+	"context"
+
+	"<module_name>/internal/command/model"
+	"<module_name>/internal/domain/repository"
+)
+
+type <EntityName>CommandHandler struct {
+	repo repository.<EntityName>Repository
+}
+
+func New<EntityName>CommandHandler(repo repository.<EntityName>Repository) *<EntityName>CommandHandler {
+	return &<EntityName>CommandHandler{repo: repo}
+}
+
+func (h *<EntityName>CommandHandler) HandleCreate(ctx context.Context, cmd model.Create<EntityName>Command) error {
+	// Create aggregate, validate, persist
+	return nil
+}
+
+func (h *<EntityName>CommandHandler) HandleUpdate(ctx context.Context, cmd model.Update<EntityName>Command) error {
+	return nil
+}
+
+func (h *<EntityName>CommandHandler) HandleDelete(ctx context.Context, cmd model.Delete<EntityName>Command) error {
+	return nil
+}
+GOEOF
+
+# CQRS: Create query model + handler
+mkdir -p internal/query/model && cat > internal/query/model/<entity_name>_queries.go << 'GOEOF'
+package model
+
+type Get<EntityName>Query struct {
+	ID string
+}
+
+type List<EntityName>Query struct {
+	Limit  int
+	Offset int
+	Filter string
+}
+
+type <EntityName>View struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type <EntityName>ListView struct {
+	Items []*<EntityName>View `json:"items"`
+	Total int                 `json:"total"`
+}
+GOEOF
+
+% go, tdd, test, scaffold, testing
+
+# TDD: Create test file for package
+cat > <test_file>_test.go << 'GOEOF'
+package <package_name>
+
+import (
+	"testing"
+)
+
+func Test<FunctionName>(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    string
+		wantErr bool
+	}{
+		{
+			name:  "valid input",
+			input: "test",
+			want:  "expected",
+		},
+		{
+			name:    "empty input returns error",
+			input:   "",
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := <FunctionName>(tt.input)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+			if got != tt.want {
+				t.Errorf("got = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+GOEOF
+
+# TDD: Create test with testify
+cat > <test_file>_test.go << 'GOEOF'
+package <package_name>
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func Test<FunctionName>(t *testing.T) {
+	t.Run("should succeed with valid input", func(t *testing.T) {
+		result, err := <FunctionName>("input")
+		require.NoError(t, err)
+		assert.Equal(t, "expected", result)
+	})
+
+	t.Run("should fail with empty input", func(t *testing.T) {
+		_, err := <FunctionName>("")
+		assert.Error(t, err)
+	})
+}
+GOEOF
+
+# TDD: Create test suite with testify
+cat > <test_file>_test.go << 'GOEOF'
+package <package_name>
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/suite"
+)
+
+type <EntityName>Suite struct {
+	suite.Suite
+	// Add shared test fixtures here
+}
+
+func (s *<EntityName>Suite) SetupSuite() {
+	// Runs once before all tests
+}
+
+func (s *<EntityName>Suite) TearDownSuite() {
+	// Runs once after all tests
+}
+
+func (s *<EntityName>Suite) SetupTest() {
+	// Runs before each test
+}
+
+func (s *<EntityName>Suite) TearDownTest() {
+	// Runs after each test
+}
+
+func (s *<EntityName>Suite) TestCreate() {
+	s.Require().NotNil(nil, "should not be nil")
+}
+
+func Test<EntityName>Suite(t *testing.T) {
+	suite.Run(t, new(<EntityName>Suite))
+}
+GOEOF
+
+# TDD: Create mock with mockgen (uber)
+mockgen -source=internal/core/port/<entity_name>_repository.go -destination=internal/core/port/mocks/<entity_name>_repository_mock.go -package=mocks
+
+# TDD: Create mock with mockgen (reflect mode)
+mockgen -destination=mocks/mock_<entity_name>.go -package=mocks <module_name>/internal/core/port <EntityName>Repository
+
+# TDD: Create test with mocks
+cat > internal/core/service/<entity_name>_service_test.go << 'GOEOF'
+package service
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+
+	"<module_name>/internal/core/domain"
+	"<module_name>/internal/core/port/mocks"
+)
+
+func TestGet<EntityName>ByID(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockRepo := mocks.NewMock<EntityName>Repository(ctrl)
+	svc := New<EntityName>Service(mockRepo)
+
+	t.Run("found", func(t *testing.T) {
+		expected := &domain.<EntityName>{ID: "123"}
+		mockRepo.EXPECT().FindByID(gomock.Any(), "123").Return(expected, nil)
+
+		result, err := svc.GetByID(context.Background(), "123")
+		require.NoError(t, err)
+		assert.Equal(t, expected, result)
+	})
+
+	t.Run("not found", func(t *testing.T) {
+		mockRepo.EXPECT().FindByID(gomock.Any(), "456").Return(nil, nil)
+
+		_, err := svc.GetByID(context.Background(), "456")
+		assert.ErrorIs(t, err, domain.Err<EntityName>NotFound)
+	})
+}
+GOEOF
+
+# TDD: Create integration test
+cat > internal/adapter/driven/persistence/<entity_name>_postgres_test.go << 'GOEOF'
+package persistence_test
+
+import (
+	"context"
+	"database/sql"
+	"testing"
+
+	_ "github.com/lib/pq"
+	"github.com/stretchr/testify/require"
+	"github.com/stretchr/testify/suite"
+
+	"<module_name>/internal/adapter/driven/persistence"
+	"<module_name>/internal/core/domain"
+)
+
+type <EntityName>RepoSuite struct {
+	suite.Suite
+	db   *sql.DB
+	repo *persistence.<EntityName>PostgresAdapter
+}
+
+func (s *<EntityName>RepoSuite) SetupSuite() {
+	db, err := sql.Open("postgres", "postgres://user:pass@localhost:5432/testdb?sslmode=disable")
+	s.Require().NoError(err)
+	s.db = db
+	s.repo = persistence.New<EntityName>PostgresAdapter(db)
+}
+
+func (s *<EntityName>RepoSuite) TearDownSuite() {
+	s.db.Close()
+}
+
+func (s *<EntityName>RepoSuite) SetupTest() {
+	_, _ = s.db.Exec("DELETE FROM <entity_name>s")
+}
+
+func (s *<EntityName>RepoSuite) TestSaveAndFind() {
+	ctx := context.Background()
+	entity, err := domain.New<EntityName>("test-1")
+	require.NoError(s.T(), err)
+
+	err = s.repo.Save(ctx, entity)
+	s.Require().NoError(err)
+
+	found, err := s.repo.FindByID(ctx, "test-1")
+	s.Require().NoError(err)
+	s.Equal("test-1", found.ID)
+}
+
+func Test<EntityName>RepoSuite(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test")
+	}
+	suite.Run(t, new(<EntityName>RepoSuite))
+}
+GOEOF
+
+# TDD: Create benchmark test
+cat > <test_file>_bench_test.go << 'GOEOF'
+package <package_name>
+
+import "testing"
+
+func Benchmark<FunctionName>(b *testing.B) {
+	for b.Loop() {
+		_ = <FunctionName>("input")
+	}
+}
+
+func Benchmark<FunctionName>Parallel(b *testing.B) {
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			_ = <FunctionName>("input")
+		}
+	})
+}
+GOEOF
+
+# TDD: Create fuzz test
+cat > <test_file>_fuzz_test.go << 'GOEOF'
+package <package_name>
+
+import "testing"
+
+func Fuzz<FunctionName>(f *testing.F) {
+	f.Add("seed1")
+	f.Add("seed2")
+	f.Add("")
+
+	f.Fuzz(func(t *testing.T, input string) {
+		result, err := <FunctionName>(input)
+		if err != nil {
+			return // invalid input is ok
+		}
+		if result == "" {
+			t.Error("result should not be empty for valid input")
+		}
+	})
+}
+GOEOF
+
+# TDD: Create HTTP handler test
+cat > internal/adapter/driver/http/<entity_name>_handler_test.go << 'GOEOF'
+package http_test
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	handler "<module_name>/internal/adapter/driver/http"
+)
+
+func TestGet<EntityName>ByID(t *testing.T) {
+	// Setup mock service
+	h := handler.New<EntityName>Handler(nil) // replace nil with mock
+
+	req := httptest.NewRequest(http.MethodGet, "/<entity_name>s/123", nil)
+	req.SetPathValue("id", "123")
+	w := httptest.NewRecorder()
+
+	h.GetByID(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+}
+GOEOF
+
+$ test_file: echo "" --- --header "Test file base name (without _test.go)"
+$ package_name: echo "" --- --header "Package name"
+$ FunctionName: echo "" --- --header "Function name (PascalCase)"
+
+% go, bdd, godog, cucumber, gherkin, test
+
+# BDD: Install godog
+go install github.com/cucumber/godog/cmd/godog@latest
+
+# BDD: Create features directory
+mkdir -p features
+
+# BDD: Create feature file
+cat > features/<feature_name>.feature << 'GOEOF'
+Feature: <FeatureName> management
+  As a user
+  I want to manage <entity_name>s
+  So that I can perform CRUD operations
+
+  Scenario: Create a new <entity_name>
+    Given no <entity_name> exists with id "123"
+    When I create a <entity_name> with id "123"
+    Then the <entity_name> should be created successfully
+    And the <entity_name> with id "123" should exist
+
+  Scenario: Get an existing <entity_name>
+    Given a <entity_name> exists with id "456"
+    When I get the <entity_name> with id "456"
+    Then I should receive the <entity_name> details
+    And the response status should be 200
+
+  Scenario: Delete a <entity_name>
+    Given a <entity_name> exists with id "789"
+    When I delete the <entity_name> with id "789"
+    Then the <entity_name> with id "789" should not exist
+
+  Scenario: List <entity_name>s
+    Given the following <entity_name>s exist:
+      | id  | name    |
+      | 1   | first   |
+      | 2   | second  |
+      | 3   | third   |
+    When I list all <entity_name>s
+    Then I should receive 3 <entity_name>s
+
+  Scenario: Attempt to get non-existent <entity_name>
+    Given no <entity_name> exists with id "999"
+    When I get the <entity_name> with id "999"
+    Then the response status should be 404
+GOEOF
+
+# BDD: Create step definitions
+mkdir -p features && cat > features/<feature_name>_test.go << 'GOEOF'
+package features
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/cucumber/godog"
+)
+
+type featureContext struct {
+	resp       *httptest.ResponseRecorder
+	statusCode int
+}
+
+func (fc *featureContext) no<EntityName>ExistsWithID(id string) error {
+	// Ensure entity doesn't exist
+	return nil
+}
+
+func (fc *featureContext) iCreateA<EntityName>WithID(id string) error {
+	// Create the entity
+	return nil
+}
+
+func (fc *featureContext) the<EntityName>ShouldBeCreatedSuccessfully() error {
+	if fc.statusCode != http.StatusCreated {
+		return fmt.Errorf("expected 201, got %d", fc.statusCode)
+	}
+	return nil
+}
+
+func (fc *featureContext) the<EntityName>WithIDShouldExist(id string) error {
+	// Check entity exists
+	return nil
+}
+
+func (fc *featureContext) a<EntityName>ExistsWithID(id string) error {
+	// Seed entity
+	return nil
+}
+
+func (fc *featureContext) iGetThe<EntityName>WithID(id string) error {
+	// GET request
+	return nil
+}
+
+func (fc *featureContext) iShouldReceiveThe<EntityName>Details() error {
+	return nil
+}
+
+func (fc *featureContext) theResponseStatusShouldBe(code int) error {
+	if fc.statusCode != code {
+		return fmt.Errorf("expected %d, got %d", code, fc.statusCode)
+	}
+	return nil
+}
+
+func InitializeScenario(sc *godog.ScenarioContext) {
+	fc := &featureContext{}
+
+	sc.Step(`^no <entity_name> exists with id "([^"]*)"$`, fc.no<EntityName>ExistsWithID)
+	sc.Step(`^I create a <entity_name> with id "([^"]*)"$`, fc.iCreateA<EntityName>WithID)
+	sc.Step(`^the <entity_name> should be created successfully$`, fc.the<EntityName>ShouldBeCreatedSuccessfully)
+	sc.Step(`^the <entity_name> with id "([^"]*)" should exist$`, fc.the<EntityName>WithIDShouldExist)
+	sc.Step(`^a <entity_name> exists with id "([^"]*)"$`, fc.a<EntityName>ExistsWithID)
+	sc.Step(`^I get the <entity_name> with id "([^"]*)"$`, fc.iGetThe<EntityName>WithID)
+	sc.Step(`^I should receive the <entity_name> details$`, fc.iShouldReceiveThe<EntityName>Details)
+	sc.Step(`^the response status should be (\d+)$`, fc.theResponseStatusShouldBe)
+}
+
+func TestFeatures(t *testing.T) {
+	suite := godog.TestSuite{
+		ScenarioInitializer: InitializeScenario,
+		Options: &godog.Options{
+			Format:   "pretty",
+			Paths:    []string{"features"},
+			TestingT: t,
+		},
+	}
+	if suite.Run() != 0 {
+		t.Fatal("non-zero status returned")
+	}
+}
+GOEOF
+
+# BDD: Run godog tests
+godog run features/
+
+# BDD: Run with pretty format
+godog run --format pretty features/
+
+# BDD: Run specific feature
+godog run features/<feature_name>.feature
+
+# BDD: Run with tags
+godog run --tags @<tag> features/
+
+# BDD: Generate step definitions skeleton
+godog run features/ 2>&1 | grep "func"
+
+$ feature_name: echo "" --- --header "Feature name (lowercase, e.g. user, order)"
+$ FeatureName: echo "" --- --header "Feature Name (PascalCase, e.g. User, Order)"
+$ tag: echo -e "smoke\nregression\napi\nintegration" --- --header "Tag"
+
+% go, grpc, protobuf, scaffold, server, client
+
+# gRPC: Install protobuf tools
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+# gRPC: Install protoc (Arch/CachyOS)
+paru -S protobuf
+
+# gRPC: Install buf (modern protobuf tool)
+go install github.com/bufbuild/buf/cmd/buf@latest
+
+# gRPC: Create proto directory structure
+mkdir -p proto/<service_name>/v1
+
+# gRPC: Create proto file (CRUD service)
+cat > proto/<service_name>/v1/<entity_name>.proto << 'GOEOF'
+syntax = "proto3";
+
+package <service_name>.v1;
+
+option go_package = "<module_name>/gen/<service_name>/v1;<service_name>v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service <EntityName>Service {
+  rpc Create<EntityName>(Create<EntityName>Request) returns (<EntityName>Response);
+  rpc Get<EntityName>(Get<EntityName>Request) returns (<EntityName>Response);
+  rpc List<EntityName>s(List<EntityName>sRequest) returns (List<EntityName>sResponse);
+  rpc Update<EntityName>(Update<EntityName>Request) returns (<EntityName>Response);
+  rpc Delete<EntityName>(Delete<EntityName>Request) returns (google.protobuf.Empty);
+}
+
+message <EntityName> {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message Create<EntityName>Request {
+  string name = 1;
+}
+
+message Get<EntityName>Request {
+  string id = 1;
+}
+
+message List<EntityName>sRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  string filter = 3;
+}
+
+message List<EntityName>sResponse {
+  repeated <EntityName> items = 1;
+  int32 total = 2;
+}
+
+message Update<EntityName>Request {
+  string id = 1;
+  string name = 2;
+}
+
+message Delete<EntityName>Request {
+  string id = 1;
+}
+
+message <EntityName>Response {
+  <EntityName> item = 1;
+}
+GOEOF
+
+# gRPC: Generate Go code from proto
+protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative proto/<service_name>/v1/<entity_name>.proto
+
+# gRPC: Generate with buf
+buf generate
+
+# gRPC: Create buf.yaml
+cat > buf.yaml << 'GOEOF'
+version: v2
+modules:
+  - path: proto
+deps:
+  - buf.build/googleapis/googleapis
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE
+GOEOF
+
+# gRPC: Create buf.gen.yaml
+cat > buf.gen.yaml << 'GOEOF'
+version: v2
+plugins:
+  - remote: buf.build/protocolbuffers/go
+    out: gen
+    opt: paths=source_relative
+  - remote: buf.build/grpc/go
+    out: gen
+    opt: paths=source_relative
+GOEOF
+
+# gRPC: Create server implementation
+mkdir -p internal/adapter/driver/grpc && cat > internal/adapter/driver/grpc/<entity_name>_server.go << 'GOEOF'
+package grpc
+
+import (
+	"context"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"<module_name>/internal/core/domain"
+	"<module_name>/internal/core/port"
+	pb "<module_name>/gen/<service_name>/v1"
+)
+
+type <EntityName>Server struct {
+	pb.Unimplemented<EntityName>ServiceServer
+	svc port.<EntityName>Service
+}
+
+func New<EntityName>Server(svc port.<EntityName>Service) *<EntityName>Server {
+	return &<EntityName>Server{svc: svc}
+}
+
+func (s *<EntityName>Server) Register(srv *grpc.Server) {
+	pb.Register<EntityName>ServiceServer(srv, s)
+}
+
+func (s *<EntityName>Server) Get<EntityName>(ctx context.Context, req *pb.Get<EntityName>Request) (*pb.<EntityName>Response, error) {
+	entity, err := s.svc.GetByID(ctx, req.GetId())
+	if err != nil {
+		if err == domain.Err<EntityName>NotFound {
+			return nil, status.Errorf(codes.NotFound, "not found: %s", req.GetId())
+		}
+		return nil, status.Errorf(codes.Internal, "internal error: %v", err)
+	}
+	return &pb.<EntityName>Response{
+		Item: &pb.<EntityName>{
+			Id:        entity.ID,
+			CreatedAt: timestamppb.New(entity.CreatedAt),
+			UpdatedAt: timestamppb.New(entity.UpdatedAt),
+		},
+	}, nil
+}
+
+func (s *<EntityName>Server) List<EntityName>s(ctx context.Context, req *pb.List<EntityName>sRequest) (*pb.List<EntityName>sResponse, error) {
+	entities, err := s.svc.List(ctx, int(req.GetLimit()), int(req.GetOffset()))
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "internal error: %v", err)
+	}
+	items := make([]*pb.<EntityName>, len(entities))
+	for i, e := range entities {
+		items[i] = &pb.<EntityName>{
+			Id:        e.ID,
+			CreatedAt: timestamppb.New(e.CreatedAt),
+			UpdatedAt: timestamppb.New(e.UpdatedAt),
+		}
+	}
+	return &pb.List<EntityName>sResponse{Items: items, Total: int32(len(items))}, nil
+}
+
+func (s *<EntityName>Server) Create<EntityName>(ctx context.Context, req *pb.Create<EntityName>Request) (*pb.<EntityName>Response, error) {
+	entity, err := domain.New<EntityName>(req.GetName())
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "invalid: %v", err)
+	}
+	if err := s.svc.Create(ctx, entity); err != nil {
+		return nil, status.Errorf(codes.Internal, "internal error: %v", err)
+	}
+	return &pb.<EntityName>Response{
+		Item: &pb.<EntityName>{
+			Id:        entity.ID,
+			CreatedAt: timestamppb.New(entity.CreatedAt),
+			UpdatedAt: timestamppb.New(entity.UpdatedAt),
+		},
+	}, nil
+}
+
+func (s *<EntityName>Server) Delete<EntityName>(ctx context.Context, req *pb.Delete<EntityName>Request) (*emptypb.Empty, error) {
+	if err := s.svc.Delete(ctx, req.GetId()); err != nil {
+		return nil, status.Errorf(codes.Internal, "internal error: %v", err)
+	}
+	return &emptypb.Empty{}, nil
+}
+GOEOF
+
+# gRPC: Create client
+cat > internal/adapter/driven/grpc/<entity_name>_client.go << 'GOEOF'
+package grpc
+
+import (
+	"context"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	pb "<module_name>/gen/<service_name>/v1"
+)
+
+type <EntityName>Client struct {
+	conn   *grpc.ClientConn
+	client pb.<EntityName>ServiceClient
+}
+
+func New<EntityName>Client(addr string) (*<EntityName>Client, error) {
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		return nil, err
+	}
+	return &<EntityName>Client{
+		conn:   conn,
+		client: pb.New<EntityName>ServiceClient(conn),
+	}, nil
+}
+
+func (c *<EntityName>Client) Get(ctx context.Context, id string) (*pb.<EntityName>Response, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	return c.client.Get<EntityName>(ctx, &pb.Get<EntityName>Request{Id: id})
+}
+
+func (c *<EntityName>Client) Close() error {
+	return c.conn.Close()
+}
+GOEOF
+
+# gRPC: Create interceptor (unary logging)
+mkdir -p internal/adapter/driver/grpc/interceptor && cat > internal/adapter/driver/grpc/interceptor/logging.go << 'GOEOF'
+package interceptor
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/status"
+)
+
+func UnaryLogging(logger *slog.Logger) grpc.UnaryServerInterceptor {
+	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		start := time.Now()
+		resp, err := handler(ctx, req)
+		duration := time.Since(start)
+		st, _ := status.FromError(err)
+
+		logger.Info("gRPC call",
+			"method", info.FullMethod,
+			"duration", duration,
+			"code", st.Code().String(),
+		)
+		return resp, err
+	}
+}
+GOEOF
+
+# gRPC: Test with grpcurl
+grpcurl -plaintext localhost:<grpc_port> list
+
+# gRPC: Describe service
+grpcurl -plaintext localhost:<grpc_port> describe <service_name>.v1.<EntityName>Service
+
+# gRPC: Call method
+grpcurl -plaintext -d '{"id": "123"}' localhost:<grpc_port> <service_name>.v1.<EntityName>Service/Get<EntityName>
+
+# gRPC: Install grpcurl
+go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest
+
+# gRPC: Install Evans (interactive gRPC client)
+go install github.com/ktr0731/evans@latest
+
+# gRPC: Start Evans REPL
+evans --host localhost --port <grpc_port> -r repl
+
+$ grpc_port: echo -e "50051\n9090\n8090" --- --header "gRPC Port"
+
+% go, rest, http, router, middleware, scaffold
+
+# REST: Create main.go with standard library router (Go 1.22+)
+mkdir -p cmd/<service_name> && cat > cmd/<service_name>/main.go << 'GOEOF'
+package main
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok"}`))
+	})
+
+	// Register routes here
+	// handler.RegisterRoutes(mux)
+
+	srv := &http.Server{
+		Addr:         ":8080",
+		Handler:      mux,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	go func() {
+		logger.Info("server starting", "addr", srv.Addr)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Error("server error", "error", err)
+			os.Exit(1)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+
+	logger.Info("shutting down server")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		logger.Error("forced shutdown", "error", err)
+	}
+}
+GOEOF
+
+# REST: Create middleware (logging)
+mkdir -p internal/infrastructure/http/middleware && cat > internal/infrastructure/http/middleware/logging.go << 'GOEOF'
+package middleware
+
+import (
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+type responseWriter struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (rw *responseWriter) WriteHeader(code int) {
+	rw.statusCode = code
+	rw.ResponseWriter.WriteHeader(code)
+}
+
+func Logging(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			start := time.Now()
+			rw := &responseWriter{ResponseWriter: w, statusCode: http.StatusOK}
+			next.ServeHTTP(rw, r)
+			logger.Info("request",
+				"method", r.Method,
+				"path", r.URL.Path,
+				"status", rw.statusCode,
+				"duration", time.Since(start),
+				"ip", r.RemoteAddr,
+			)
+		})
+	}
+}
+GOEOF
+
+# REST: Create middleware (CORS)
+cat > internal/infrastructure/http/middleware/cors.go << 'GOEOF'
+package middleware
+
+import "net/http"
+
+func CORS(allowedOrigins string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Access-Control-Allow-Origin", allowedOrigins)
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			w.Header().Set("Access-Control-Max-Age", "86400")
+
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+GOEOF
+
+# REST: Create middleware (auth JWT)
+cat > internal/infrastructure/http/middleware/auth.go << 'GOEOF'
+package middleware
+
+import (
+	"context"
+	"net/http"
+	"strings"
+)
+
+type contextKey string
+
+const UserIDKey contextKey = "user_id"
+
+func Auth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		token := strings.TrimPrefix(authHeader, "Bearer ")
+		if token == authHeader {
+			http.Error(w, "invalid token format", http.StatusUnauthorized)
+			return
+		}
+
+		// Validate token and extract claims
+		userID, err := validateToken(token)
+		if err != nil {
+			http.Error(w, "invalid token", http.StatusUnauthorized)
+			return
+		}
+
+		ctx := context.WithValue(r.Context(), UserIDKey, userID)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func validateToken(token string) (string, error) {
+	// Implement JWT validation here
+	return "", nil
+}
+GOEOF
+
+# REST: Create middleware (rate limiter)
+cat > internal/infrastructure/http/middleware/ratelimit.go << 'GOEOF'
+package middleware
+
+import (
+	"net/http"
+	"sync"
+	"time"
+
+	"golang.org/x/time/rate"
+)
+
+type visitor struct {
+	limiter  *rate.Limiter
+	lastSeen time.Time
+}
+
+type RateLimiter struct {
+	visitors map[string]*visitor
+	mu       sync.RWMutex
+	rate     rate.Limit
+	burst    int
+}
+
+func NewRateLimiter(r rate.Limit, burst int) *RateLimiter {
+	rl := &RateLimiter{
+		visitors: make(map[string]*visitor),
+		rate:     r,
+		burst:    burst,
+	}
+	go rl.cleanup()
+	return rl
+}
+
+func (rl *RateLimiter) getVisitor(ip string) *rate.Limiter {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	v, exists := rl.visitors[ip]
+	if !exists {
+		limiter := rate.NewLimiter(rl.rate, rl.burst)
+		rl.visitors[ip] = &visitor{limiter: limiter, lastSeen: time.Now()}
+		return limiter
+	}
+	v.lastSeen = time.Now()
+	return v.limiter
+}
+
+func (rl *RateLimiter) cleanup() {
+	for {
+		time.Sleep(time.Minute)
+		rl.mu.Lock()
+		for ip, v := range rl.visitors {
+			if time.Since(v.lastSeen) > 3*time.Minute {
+				delete(rl.visitors, ip)
+			}
+		}
+		rl.mu.Unlock()
+	}
+}
+
+func (rl *RateLimiter) Limit(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		limiter := rl.getVisitor(r.RemoteAddr)
+		if !limiter.Allow() {
+			http.Error(w, "too many requests", http.StatusTooManyRequests)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+GOEOF
+
+# REST: Create middleware (recovery/panic handler)
+cat > internal/infrastructure/http/middleware/recovery.go << 'GOEOF'
+package middleware
+
+import (
+	"log/slog"
+	"net/http"
+	"runtime/debug"
+)
+
+func Recovery(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer func() {
+				if err := recover(); err != nil {
+					logger.Error("panic recovered",
+						"error", err,
+						"stack", string(debug.Stack()),
+						"method", r.Method,
+						"path", r.URL.Path,
+					)
+					http.Error(w, "internal server error", http.StatusInternalServerError)
+				}
+			}()
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+GOEOF
+
+# REST: Chain middleware helper
+cat > internal/infrastructure/http/middleware/chain.go << 'GOEOF'
+package middleware
+
+import "net/http"
+
+type Middleware func(http.Handler) http.Handler
+
+func Chain(handler http.Handler, middlewares ...Middleware) http.Handler {
+	for i := len(middlewares) - 1; i >= 0; i-- {
+		handler = middlewares[i](handler)
+	}
+	return handler
+}
+GOEOF
+
+% go, config, env, scaffold, infrastructure
+
+# Config: Create config loader (env + file)
+mkdir -p pkg/config && cat > pkg/config/config.go << 'GOEOF'
+package config
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"time"
+)
+
+type Config struct {
+	Server   ServerConfig
+	Database DatabaseConfig
+	Redis    RedisConfig
+	Log      LogConfig
+}
+
+type ServerConfig struct {
+	Host         string
+	Port         int
+	ReadTimeout  time.Duration
+	WriteTimeout time.Duration
+}
+
+type DatabaseConfig struct {
+	Host     string
+	Port     int
+	User     string
+	Password string
+	Name     string
+	SSLMode  string
+	MaxConns int
+}
+
+type RedisConfig struct {
+	Host     string
+	Port     int
+	Password string
+	DB       int
+}
+
+type LogConfig struct {
+	Level  string
+	Format string
+}
+
+func Load() (*Config, error) {
+	return &Config{
+		Server: ServerConfig{
+			Host:         getEnv("SERVER_HOST", "0.0.0.0"),
+			Port:         getEnvInt("SERVER_PORT", 8080),
+			ReadTimeout:  getEnvDuration("SERVER_READ_TIMEOUT", 15*time.Second),
+			WriteTimeout: getEnvDuration("SERVER_WRITE_TIMEOUT", 15*time.Second),
+		},
+		Database: DatabaseConfig{
+			Host:     getEnv("DB_HOST", "localhost"),
+			Port:     getEnvInt("DB_PORT", 5432),
+			User:     getEnv("DB_USER", "postgres"),
+			Password: getEnv("DB_PASSWORD", ""),
+			Name:     getEnv("DB_NAME", "app"),
+			SSLMode:  getEnv("DB_SSLMODE", "disable"),
+			MaxConns: getEnvInt("DB_MAX_CONNS", 25),
+		},
+		Redis: RedisConfig{
+			Host:     getEnv("REDIS_HOST", "localhost"),
+			Port:     getEnvInt("REDIS_PORT", 6379),
+			Password: getEnv("REDIS_PASSWORD", ""),
+			DB:       getEnvInt("REDIS_DB", 0),
+		},
+		Log: LogConfig{
+			Level:  getEnv("LOG_LEVEL", "info"),
+			Format: getEnv("LOG_FORMAT", "json"),
+		},
+	}, nil
+}
+
+func (d DatabaseConfig) DSN() string {
+	return fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
+		d.User, d.Password, d.Host, d.Port, d.Name, d.SSLMode)
+}
+
+func (r RedisConfig) Addr() string {
+	return fmt.Sprintf("%s:%d", r.Host, r.Port)
+}
+
+func getEnv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func getEnvInt(key string, fallback int) int {
+	if v := os.Getenv(key); v != "" {
+		if i, err := strconv.Atoi(v); err == nil {
+			return i
+		}
+	}
+	return fallback
+}
+
+func getEnvDuration(key string, fallback time.Duration) time.Duration {
+	if v := os.Getenv(key); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			return d
+		}
+	}
+	return fallback
+}
+GOEOF
+
+# Config: Create .env template
+cat > .env.example << 'GOEOF'
+SERVER_HOST=0.0.0.0
+SERVER_PORT=8080
+SERVER_READ_TIMEOUT=15s
+SERVER_WRITE_TIMEOUT=15s
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=secret
+DB_NAME=app
+DB_SSLMODE=disable
+DB_MAX_CONNS=25
+
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+
+LOG_LEVEL=info
+LOG_FORMAT=json
+GOEOF
+
+% go, errors, custom, scaffold, pkg
+
+# Errors: Create custom error types
+mkdir -p pkg/errors && cat > pkg/errors/errors.go << 'GOEOF'
+package errors
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+)
+
+type AppError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+	Err     error  `json:"-"`
+}
+
+func (e *AppError) Error() string {
+	if e.Err != nil {
+		return fmt.Sprintf("%s: %v", e.Message, e.Err)
+	}
+	return e.Message
+}
+
+func (e *AppError) Unwrap() error { return e.Err }
+
+func NewNotFound(msg string) *AppError {
+	return &AppError{Code: http.StatusNotFound, Message: msg}
+}
+
+func NewBadRequest(msg string) *AppError {
+	return &AppError{Code: http.StatusBadRequest, Message: msg}
+}
+
+func NewUnauthorized(msg string) *AppError {
+	return &AppError{Code: http.StatusUnauthorized, Message: msg}
+}
+
+func NewForbidden(msg string) *AppError {
+	return &AppError{Code: http.StatusForbidden, Message: msg}
+}
+
+func NewConflict(msg string) *AppError {
+	return &AppError{Code: http.StatusConflict, Message: msg}
+}
+
+func NewInternal(msg string, err error) *AppError {
+	return &AppError{Code: http.StatusInternalServerError, Message: msg, Err: err}
+}
+
+func NewValidation(msg string) *AppError {
+	return &AppError{Code: http.StatusUnprocessableEntity, Message: msg}
+}
+
+func IsNotFound(err error) bool {
+	var appErr *AppError
+	return errors.As(err, &appErr) && appErr.Code == http.StatusNotFound
+}
+
+func IsConflict(err error) bool {
+	var appErr *AppError
+	return errors.As(err, &appErr) && appErr.Code == http.StatusConflict
+}
+
+func HTTPStatusCode(err error) int {
+	var appErr *AppError
+	if errors.As(err, &appErr) {
+		return appErr.Code
+	}
+	return http.StatusInternalServerError
+}
+GOEOF
+
+% go, docker, dockerfile, compose, deploy
+
+# Docker: Create multi-stage Dockerfile
+cat > Dockerfile << 'GOEOF'
+FROM golang:1.24-alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/server ./cmd/<service_name>
+
+FROM alpine:3.21
+
+RUN apk --no-cache add ca-certificates tzdata
+RUN adduser -D -g '' appuser
+
+WORKDIR /app
+
+COPY --from=builder /app/server .
+
+USER appuser
+
+EXPOSE 8080
+
+ENTRYPOINT ["./server"]
+GOEOF
+
+# Docker: Create docker-compose.yml
+cat > docker-compose.yml << 'GOEOF'
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+GOEOF
+
+# Docker: Create .dockerignore
+cat > .dockerignore << 'GOEOF'
+.git
+.gitignore
+.env
+*.md
+tmp/
+vendor/
+bin/
+coverage.out
+*.test
+GOEOF
+
+% go, makefile, tasks, automation
+
+# Makefile: Create comprehensive Makefile
+cat > Makefile << 'GOEOF'
+.PHONY: help build run test lint fmt vet clean docker-build docker-up docker-down migrate-up migrate-down proto generate mock
+
+BINARY_NAME=server
+SERVICE_NAME=<service_name>
+MODULE_NAME=$(shell go list -m)
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+build: ## Build the binary
+	CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/$(BINARY_NAME) ./cmd/$(SERVICE_NAME)
+
+run: ## Run with hot reload (air)
+	air
+
+dev: ## Run in development mode
+	go run ./cmd/$(SERVICE_NAME)
+
+test: ## Run all tests
+	go test -race -cover ./...
+
+test-v: ## Run tests verbose
+	go test -race -v -cover ./...
+
+test-short: ## Run unit tests only (skip integration)
+	go test -short -race -cover ./...
+
+test-integration: ## Run integration tests only
+	go test -race -run Integration ./...
+
+test-coverage: ## Generate coverage report
+	go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html
+
+bench: ## Run benchmarks
+	go test -bench=. -benchmem ./...
+
+lint: ## Run linters
+	golangci-lint run ./...
+
+fmt: ## Format code
+	gofmt -s -w . && goimports -w .
+
+vet: ## Run go vet
+	go vet ./...
+
+clean: ## Clean build artifacts
+	rm -rf bin/ tmp/ coverage.out coverage.html
+
+tidy: ## Tidy modules
+	go mod tidy
+
+vuln: ## Check for vulnerabilities
+	govulncheck ./...
+
+proto: ## Generate protobuf code
+	buf generate
+
+mock: ## Generate mocks
+	go generate ./...
+
+docker-build: ## Build Docker image
+	docker build -t $(SERVICE_NAME) .
+
+docker-up: ## Start docker compose
+	docker compose up -d
+
+docker-down: ## Stop docker compose
+	docker compose down
+
+docker-logs: ## Show docker logs
+	docker compose logs -f
+
+migrate-up: ## Run database migrations
+	go run ./cmd/migrate up
+
+migrate-down: ## Rollback last migration
+	go run ./cmd/migrate down
+
+migrate-create: ## Create new migration (usage: make migrate-create name=create_users)
+	migrate create -ext sql -dir migrations -seq $(name)
+
+seed: ## Seed database
+	go run ./cmd/seed
+
+swagger: ## Generate Swagger docs
+	swag init -g cmd/$(SERVICE_NAME)/main.go -o docs
+
+all: fmt vet lint test build ## Run all checks and build
+GOEOF
+
+% go, migration, database, sql, scaffold
+
+# Migration: Create migrations directory
+mkdir -p migrations
+
+# Migration: Install golang-migrate
+go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+
+# Migration: Create migration files
+migrate create -ext sql -dir migrations -seq <migration_name>
+
+# Migration: Run all pending migrations
+migrate -path migrations -database "<db_dsn>" up
+
+# Migration: Rollback last migration
+migrate -path migrations -database "<db_dsn>" down 1
+
+# Migration: Rollback all migrations
+migrate -path migrations -database "<db_dsn>" down
+
+# Migration: Show current migration version
+migrate -path migrations -database "<db_dsn>" version
+
+# Migration: Force set version (fix dirty state)
+migrate -path migrations -database "<db_dsn>" force <migration_version>
+
+# Migration: Go to specific version
+migrate -path migrations -database "<db_dsn>" goto <migration_version>
+
+# Migration: Create table migration example
+cat > migrations/000001_create_<entity_name>s.up.sql << 'GOEOF'
+CREATE TABLE IF NOT EXISTS <entity_name>s (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_<entity_name>s_status ON <entity_name>s(status);
+CREATE INDEX idx_<entity_name>s_created_at ON <entity_name>s(created_at);
+GOEOF
+
+# Migration: Create down migration
+cat > migrations/000001_create_<entity_name>s.down.sql << 'GOEOF'
+DROP TABLE IF EXISTS <entity_name>s;
+GOEOF
+
+# Migration: Install goose (alternative)
+go install github.com/pressly/goose/v3/cmd/goose@latest
+
+# Migration: Goose create
+goose -dir migrations create <migration_name> sql
+
+# Migration: Goose up
+goose -dir migrations postgres "<db_dsn>" up
+
+# Migration: Goose down
+goose -dir migrations postgres "<db_dsn>" down
+
+# Migration: Goose status
+goose -dir migrations postgres "<db_dsn>" status
+
+$ migration_name: echo -e "create_users\ncreate_orders\ncreate_products\nadd_index\nadd_column\ncreate_sessions" --- --header "Migration name"
+$ db_dsn: echo -e "postgres://postgres:secret@localhost:5432/app?sslmode=disable" --- --header "Database DSN"
+$ migration_version: echo "" --- --header "Migration version number"
+
+% go, packages, install, common, dependencies
+
+# Install Gin (HTTP framework)
+go get github.com/gin-gonic/gin
+
+# Install Echo (HTTP framework)
+go get github.com/labstack/echo/v4
+
+# Install Chi (lightweight router)
+go get github.com/go-chi/chi/v5
+
+# Install Fiber (Express-like)
+go get github.com/gofiber/fiber/v2
+
+# Install GORM (ORM)
+go get gorm.io/gorm gorm.io/driver/postgres
+
+# Install sqlx (SQL extensions)
+go get github.com/jmoiron/sqlx
+
+# Install pgx (PostgreSQL driver)
+go get github.com/jackc/pgx/v5
+
+# Install lib/pq (PostgreSQL driver)
+go get github.com/lib/pq
+
+# Install go-redis
+go get github.com/redis/go-redis/v9
+
+# Install MongoDB driver
+go get go.mongodb.org/mongo-driver/mongo
+
+# Install gRPC
+go get google.golang.org/grpc google.golang.org/protobuf
+
+# Install Connect (gRPC-compatible)
+go get connectrpc.com/connect
+
+# Install Testify (test assertions)
+go get github.com/stretchr/testify
+
+# Install gomock (uber)
+go get go.uber.org/mock/gomock
+
+# Install godog (BDD/Cucumber)
+go get github.com/cucumber/godog
+
+# Install Viper (config)
+go get github.com/spf13/viper
+
+# Install Cobra (CLI)
+go get github.com/spf13/cobra
+
+# Install Zap (structured logging)
+go get go.uber.org/zap
+
+# Install slog extensions
+go get github.com/lmittmann/tint
+
+# Install JWT library
+go get github.com/golang-jwt/jwt/v5
+
+# Install Validator
+go get github.com/go-playground/validator/v10
+
+# Install UUID
+go get github.com/google/uuid
+
+# Install ULID
+go get github.com/oklog/ulid/v2
+
+# Install crypto/bcrypt (stdlib, but for reference)
+go get golang.org/x/crypto
+
+# Install Wire (dependency injection)
+go get github.com/google/wire/cmd/wire
+
+# Install Fx (DI framework)
+go get go.uber.org/fx
+
+# Install NATS client
+go get github.com/nats-io/nats.go
+
+# Install Kafka client
+go get github.com/segmentio/kafka-go
+
+# Install RabbitMQ client
+go get github.com/rabbitmq/amqp091-go
+
+# Install Swagger (swaggo)
+go get github.com/swaggo/swag/cmd/swag github.com/swaggo/http-swagger
+
+# Install rate limiter
+go get golang.org/x/time/rate
+
+# Install go-cache (in-memory)
+go get github.com/patrickmn/go-cache
+
+# Install Ristretto (high-perf cache)
+go get github.com/dgraph-io/ristretto
+
+# Install OpenTelemetry
+go get go.opentelemetry.io/otel go.opentelemetry.io/otel/sdk go.opentelemetry.io/otel/exporters/otlp/otlptrace
+
+# Install Prometheus client
+go get github.com/prometheus/client_golang/prometheus
+
+# Install golang-migrate
+go get github.com/golang-migrate/migrate/v4
+
+# Install goose (migrations)
+go get github.com/pressly/goose/v3
+
+# Install Task (Makefile alternative)
+go install github.com/go-task/task/v3/cmd/task@latest
+
+# Install Air (hot reload)
+go install github.com/air-verse/air@latest
+
+# Install golangci-lint
+go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
+# Install mockgen
+go install go.uber.org/mock/mockgen@latest
+
+# Install sqlc (type-safe SQL)
+go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+
+# Install ent (entity framework)
+go install entgo.io/ent/cmd/ent@latest
+
+# Install buf (protobuf)
+go install github.com/bufbuild/buf/cmd/buf@latest
+
+# Install templ (HTML templates)
+go install github.com/a-h/templ/cmd/templ@latest
+
+# Install all essential tools at once
+go install github.com/air-verse/air@latest && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest && go install go.uber.org/mock/mockgen@latest && go install golang.org/x/tools/cmd/goimports@latest && go install golang.org/x/vuln/cmd/govulncheck@latest && go install github.com/swaggo/swag/cmd/swag@latest
+
+% go, wire, di, dependency, injection, scaffold
+
+# Wire: Install
+go install github.com/google/wire/cmd/wire@latest
+
+# Wire: Create injector file
+mkdir -p cmd/<service_name> && cat > cmd/<service_name>/wire.go << 'GOEOF'
+//go:build wireinject
+// +build wireinject
+
+package main
+
+import (
+	"database/sql"
+
+	"github.com/google/wire"
+
+	"<module_name>/internal/adapter/driven/persistence"
+	grpcAdapter "<module_name>/internal/adapter/driver/grpc"
+	httpAdapter "<module_name>/internal/adapter/driver/http"
+	"<module_name>/internal/core/service"
+)
+
+func Initialize<EntityName>Handler(db *sql.DB) *httpAdapter.<EntityName>Handler {
+	wire.Build(
+		persistence.New<EntityName>PostgresAdapter,
+		wire.Bind(new(port.<EntityName>Repository), new(*persistence.<EntityName>PostgresAdapter)),
+		service.New<EntityName>Service,
+		wire.Bind(new(port.<EntityName>Service), new(*service.<EntityName>Service)),
+		httpAdapter.New<EntityName>Handler,
+	)
+	return nil
+}
+GOEOF
+
+# Wire: Generate
+wire ./cmd/<service_name>/...
+
+# Wire: Generate all
+wire ./...
+
+% go, sqlc, query, typesafe, database
+
+# sqlc: Install
+go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+
+# sqlc: Create config
+cat > sqlc.yaml << 'GOEOF'
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "queries/"
+    schema: "migrations/"
+    gen:
+      go:
+        package: "db"
+        out: "internal/infrastructure/db"
+        sql_package: "pgx/v5"
+        emit_json_tags: true
+        emit_empty_slices: true
+        emit_interface: true
+GOEOF
+
+# sqlc: Create query file
+mkdir -p queries && cat > queries/<entity_name>.sql << 'GOEOF'
+-- name: Get<EntityName> :one
+SELECT * FROM <entity_name>s
+WHERE id = $1;
+
+-- name: List<EntityName>s :many
+SELECT * FROM <entity_name>s
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2;
+
+-- name: Create<EntityName> :one
+INSERT INTO <entity_name>s (name, status)
+VALUES ($1, $2)
+RETURNING *;
+
+-- name: Update<EntityName> :one
+UPDATE <entity_name>s
+SET name = $1, updated_at = NOW()
+WHERE id = $2
+RETURNING *;
+
+-- name: Delete<EntityName> :exec
+DELETE FROM <entity_name>s
+WHERE id = $1;
+
+-- name: Count<EntityName>s :one
+SELECT COUNT(*) FROM <entity_name>s;
+
+-- name: Search<EntityName>s :many
+SELECT * FROM <entity_name>s
+WHERE name ILIKE '%' || $1 || '%'
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3;
+GOEOF
+
+# sqlc: Generate Go code
+sqlc generate
+
+# sqlc: Verify queries
+sqlc vet
+
+# sqlc: Show diff
+sqlc diff
+
+% go, golangci, lint, config
+
+# golangci-lint: Create config
+cat > .golangci.yml << 'GOEOF'
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gocritic
+    - gosec
+    - prealloc
+    - revive
+    - misspell
+    - gofmt
+    - goimports
+    - unconvert
+    - unparam
+    - bodyclose
+    - noctx
+    - exhaustive
+
+linters-settings:
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+  gosec:
+    excludes:
+      - G104
+  revive:
+    rules:
+      - name: exported
+        disabled: true
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck
+GOEOF
+
+# golangci-lint: Run all linters
+golangci-lint run ./...
+
+# golangci-lint: Run specific linter
+golangci-lint run --enable=<linter_name> --disable-all ./...
+
+# golangci-lint: Run and fix auto-fixable
+golangci-lint run --fix ./...
+
+# golangci-lint: Run on specific package
+golangci-lint run ./<path>/...
+
+# golangci-lint: Run with new issues only (since last commit)
+golangci-lint run --new-from-rev=HEAD~1 ./...
+
+$ linter_name: echo -e "errcheck\ngosimple\ngovet\nstaticcheck\ngosec\ngocritic\nrevive\nprealloc\nunparam\nbodyclose\nnoctx" --- --header "Linter"
+
+% go, gitignore, editorconfig, setup
+
+# Create Go .gitignore
+cat > .gitignore << 'GOEOF'
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test
+*.test
+coverage.out
+coverage.html
+
+# Build
+tmp/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vendor (if not committing)
+# vendor/
+
+# Generated
+gen/
+mocks/
+wire_gen.go
+GOEOF
+
+# Create .editorconfig
+cat > .editorconfig << 'GOEOF'
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = tab
+indent_size = 4
+
+[*.{yaml,yml,json,proto}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+[*.md]
+trim_trailing_whitespace = false
+GOEOF
+
+# Create .air.toml for hot reload
+cat > .air.toml << 'GOEOF'
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  bin = "./tmp/main"
+  cmd = "go build -o ./tmp/main ./cmd/<service_name>"
+  delay = 1000
+  exclude_dir = ["assets", "tmp", "vendor", "testdata", "node_modules", "gen", "mocks"]
+  exclude_file = []
+  exclude_regex = ["_test.go"]
+  exclude_unchanged = false
+  follow_symlink = false
+  full_bin = ""
+  include_dir = []
+  include_ext = ["go", "tpl", "tmpl", "html"]
+  kill_delay = "0s"
+  log = "build-errors.log"
+  send_interrupt = false
+  stop_on_error = true
+
+[color]
+  app = ""
+  build = "yellow"
+  main = "magenta"
+  runner = "green"
+  watcher = "cyan"
+
+[log]
+  time = false
+
+[misc]
+  clean_on_exit = false
+GOEOF

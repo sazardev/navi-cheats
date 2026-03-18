@@ -1,0 +1,420 @@
+% git, version control
+
+; ── SETUP ────────────────────────────────────────────────────
+
+# Initialize a new repo
+git init
+
+# Initialize with specific branch name
+git init -b <branch>
+
+# Clone a repository
+git clone <url>
+
+# Clone into specific folder
+git clone <url> <folder>
+
+# Clone only latest commit (shallow)
+git clone --depth 1 <url>
+
+# Clone specific branch
+git clone -b <branch> <url>
+
+; ── CONFIG ───────────────────────────────────────────────────
+
+# Set global username
+git config --global user.name "<name>"
+
+# Set global email
+git config --global user.email "<email>"
+
+# Set default editor
+git config --global core.editor <editor>
+
+# Set default branch name
+git config --global init.defaultBranch <branch>
+
+# List all global config
+git config --global --list
+
+# Set pull strategy to rebase
+git config --global pull.rebase true
+
+; ── STAGING ──────────────────────────────────────────────────
+
+# Stage specific file
+git add <file>
+
+# Stage all changes
+git add .
+
+# Stage parts of a file interactively
+git add -p <file>
+
+# Unstage file
+git restore --staged <file>
+
+# Unstage all files
+git restore --staged .
+
+# Discard changes in working directory
+git restore <file>
+
+# Discard all unstaged changes
+git restore .
+
+; ── COMMITS ──────────────────────────────────────────────────
+
+# Commit with message
+git commit -m "<message>"
+
+# Stage all tracked files and commit
+git commit -am "<message>"
+
+# Amend last commit message
+git commit --amend -m "<new message>"
+
+# Amend last commit without changing message
+git commit --amend --no-edit
+
+# Empty commit (useful for triggering CI)
+git commit --allow-empty -m "<message>"
+
+# Commit with co-author
+git commit -m "<message>
+
+Co-authored-by: <name> <email>"
+
+; ── BRANCHES ─────────────────────────────────────────────────
+
+# List local branches
+git branch
+
+# List all branches (local + remote)
+git branch -a
+
+# Create new branch
+git branch <branch>
+
+# Create and switch to new branch
+git checkout -b <branch>
+
+# Switch to branch (modern syntax)
+git switch <branch>
+
+# Create and switch (modern syntax)
+git switch -c <branch>
+
+# Rename current branch
+git branch -m <new-name>
+
+# Delete branch (safe)
+git branch -d <branch>
+
+# Delete branch (force)
+git branch -D <branch>
+
+# Delete remote branch
+git push origin --delete <branch>
+
+# Track remote branch
+git branch --set-upstream-to=origin/<branch>
+
+; ── REMOTE ───────────────────────────────────────────────────
+
+# List remotes
+git remote -v
+
+# Add remote
+git remote add <name> <url>
+
+# Remove remote
+git remote remove <name>
+
+# Rename remote
+git remote rename <old> <new>
+
+# Change remote URL
+git remote set-url origin <new-url>
+
+# Fetch all remotes
+git fetch --all
+
+# Fetch and prune deleted remote branches
+git fetch --prune
+
+; ── PUSH & PULL ──────────────────────────────────────────────
+
+# Push to remote
+git push origin <branch>
+
+# Push and set upstream
+git push -u origin <branch>
+
+# Force push (use with caution)
+git push --force-with-lease origin <branch>
+
+# Pull (fetch + merge)
+git pull
+
+# Pull with rebase
+git pull --rebase
+
+# Pull specific branch
+git pull origin <branch>
+
+; ── MERGE & REBASE ───────────────────────────────────────────
+
+# Merge branch into current
+git merge <branch>
+
+# Merge without fast-forward (keeps merge commit)
+git merge --no-ff <branch>
+
+# Abort merge
+git merge --abort
+
+# Rebase current branch onto branch
+git rebase <branch>
+
+# Interactive rebase (last N commits)
+git rebase -i HEAD~<number>
+
+# Abort rebase
+git rebase --abort
+
+# Continue rebase after resolving conflicts
+git rebase --continue
+
+# Skip conflicted commit during rebase
+git rebase --skip
+
+; ── CHERRY-PICK ──────────────────────────────────────────────
+
+# Cherry-pick a commit
+git cherry-pick <commit-hash>
+
+# Cherry-pick without committing
+git cherry-pick -n <commit-hash>
+
+# Cherry-pick a range of commits
+git cherry-pick <from-hash>..<to-hash>
+
+# Abort cherry-pick
+git cherry-pick --abort
+
+; ── STASH ────────────────────────────────────────────────────
+
+# Stash current changes
+git stash
+
+# Stash with description
+git stash push -m "<description>"
+
+# Stash including untracked files
+git stash push -u
+
+# List all stashes
+git stash list
+
+# Apply latest stash (keep it)
+git stash apply
+
+# Pop latest stash (apply + drop)
+git stash pop
+
+# Apply specific stash
+git stash apply stash@{<number>}
+
+# Drop specific stash
+git stash drop stash@{<number>}
+
+# Clear all stashes
+git stash clear
+
+# Create branch from stash
+git stash branch <branch> stash@{<number>}
+
+; ── LOG & HISTORY ────────────────────────────────────────────
+
+# Show commit log
+git log
+
+# Compact one-line log
+git log --oneline
+
+# Log with graph
+git log --oneline --graph --all
+
+# Log with stat (files changed)
+git log --stat
+
+# Log for specific file
+git log -- <file>
+
+# Log by author
+git log --author="<name>"
+
+# Log since date
+git log --since="<date>"
+
+# Log between two dates
+git log --after="<date1>" --before="<date2>"
+
+# Log with grep on message
+git log --grep="<term>"
+
+# Show specific commit
+git show <commit-hash>
+
+# Show files changed in commit
+git show --name-only <commit-hash>
+
+; ── DIFF ─────────────────────────────────────────────────────
+
+# Diff unstaged changes
+git diff
+
+# Diff staged changes
+git diff --staged
+
+# Diff between two branches
+git diff <branch1>..<branch2>
+
+# Diff between two commits
+git diff <hash1>..<hash2>
+
+# Diff specific file
+git diff -- <file>
+
+# Show word-level diff
+git diff --word-diff
+
+; ── RESET ────────────────────────────────────────────────────
+
+# Undo last commit, keep changes staged
+git reset --soft HEAD~1
+
+# Undo last commit, keep changes unstaged
+git reset HEAD~1
+
+# Undo last commit, discard all changes
+git reset --hard HEAD~1
+
+# Reset to specific commit
+git reset --hard <commit-hash>
+
+# Undo reset using reflog
+git reset --hard HEAD@{<number>}
+
+; ── REVERT ───────────────────────────────────────────────────
+
+# Revert a commit (creates new commit)
+git revert <commit-hash>
+
+# Revert without auto-committing
+git revert -n <commit-hash>
+
+# Revert a merge commit
+git revert -m 1 <merge-commit-hash>
+
+; ── TAGS ─────────────────────────────────────────────────────
+
+# List all tags
+git tag
+
+# Create lightweight tag
+git tag <tag-name>
+
+# Create annotated tag
+git tag -a <tag-name> -m "<message>"
+
+# Tag specific commit
+git tag -a <tag-name> <commit-hash> -m "<message>"
+
+# Push single tag
+git push origin <tag-name>
+
+# Push all tags
+git push origin --tags
+
+# Delete local tag
+git tag -d <tag-name>
+
+# Delete remote tag
+git push origin --delete <tag-name>
+
+; ── REFLOG ───────────────────────────────────────────────────
+
+# View reflog (full history including resets)
+git reflog
+
+# Recover lost commit via reflog
+git checkout <hash-from-reflog>
+
+; ── BLAME & BISECT ───────────────────────────────────────────
+
+# Show who changed each line
+git blame <file>
+
+# Blame with specific commit range
+git blame -L <start>,<end> <file>
+
+# Start bisect to find bad commit
+git bisect start
+
+# Mark current commit as bad
+git bisect bad
+
+# Mark commit as good
+git bisect good <commit-hash>
+
+# End bisect session
+git bisect reset
+
+; ── SUBMODULES ───────────────────────────────────────────────
+
+# Add submodule
+git submodule add <url> <path>
+
+# Initialize submodules after clone
+git submodule update --init --recursive
+
+# Update all submodules
+git submodule update --remote
+
+; ── CLEAN ────────────────────────────────────────────────────
+
+# Preview files to be cleaned
+git clean -n
+
+# Remove untracked files
+git clean -f
+
+# Remove untracked files and directories
+git clean -fd
+
+# Remove ignored files too
+git clean -fdx
+
+; ── WORKTREE ─────────────────────────────────────────────────
+
+# Add a worktree for another branch
+git worktree add <path> <branch>
+
+# List worktrees
+git worktree list
+
+# Remove worktree
+git worktree remove <path>
+
+; ── ALIASES (useful to set) ──────────────────────────────────
+
+# Set alias: git st = git status
+git config --global alias.st status
+
+# Set alias: git co = git checkout
+git config --global alias.co checkout
+
+# Set alias: git lg = pretty log graph
+git config --global alias.lg "log --oneline --graph --all --decorate"

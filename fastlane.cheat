@@ -1,0 +1,498 @@
+% fastlane, setup, install
+
+; ── SETUP ───────────────────────────────────────────────────
+
+# Install fastlane via gem
+sudo gem install fastlane
+
+# Install fastlane via Bundler (add to Gemfile and install)
+bundle init && echo 'gem "fastlane"' >> Gemfile && bundle install
+
+# Initialize fastlane in current project
+fastlane init
+
+# Initialize fastlane for Swift-based Fastfile
+fastlane init swift
+
+# Show fastlane version
+fastlane --version
+
+# Update fastlane
+bundle update fastlane
+
+# Update fastlane via gem
+sudo gem update fastlane
+
+# Show all available actions
+fastlane actions
+
+# Show documentation for a specific action
+fastlane action <action_name>
+
+# List installed plugins
+fastlane search_plugins
+
+# Show environment info (useful for debugging)
+fastlane env
+
+% fastlane, lanes, run
+
+; ── LANES ───────────────────────────────────────────────────
+
+# Run a specific lane
+fastlane <lane_name>
+
+# Run lane with options
+fastlane <lane_name> <key>:<value>
+
+# Run lane for a specific platform
+fastlane <platform> <lane_name>
+
+$ platform: echo -e "android\nios" --- --header "Platform"
+
+# List all available lanes
+fastlane lanes
+
+# Run lane with verbose output
+fastlane <lane_name> --verbose
+
+# Run lane with specific env file
+fastlane <lane_name> --env <environment>
+
+$ environment: echo -e "development\nstaging\nproduction" --- --header "Environment"
+
+% fastlane, android, build, apk, aab
+
+; ── ANDROID BUILD ───────────────────────────────────────────
+
+# Build debug APK
+fastlane android build_debug
+
+# Build release APK via gradle action
+fastlane run gradle task:assemble build_type:<build_type>
+
+$ build_type: echo -e "Release\nDebug" --- --header "Build Type"
+
+# Build Android App Bundle (AAB)
+fastlane run gradle task:bundle build_type:Release
+
+# Build APK with specific flavor
+fastlane run gradle task:assemble build_type:Release flavor:<flavor>
+
+# Clean Android build
+fastlane run gradle task:clean
+
+# Clean and rebuild
+fastlane run gradle task:clean && fastlane run gradle task:assemble build_type:Release
+
+# Run Android tests
+fastlane run gradle task:test build_type:Debug
+
+# Run Android connected tests (instrumentation)
+fastlane run gradle task:connectedAndroidTest
+
+% fastlane, android, play store, upload, deploy
+
+; ── ANDROID PLAY STORE ──────────────────────────────────────
+
+# Upload APK/AAB to Play Store (specific track)
+fastlane supply --track <track> --aab <aab_path>
+
+$ track: echo -e "internal\nalpha\nbeta\nproduction" --- --header "Track"
+
+# Upload to Play Store internal testing
+fastlane supply --track internal --aab build/app/outputs/bundle/release/app-release.aab
+
+# Upload to Play Store production
+fastlane supply --track production --aab build/app/outputs/bundle/release/app-release.aab
+
+# Promote from one track to another
+fastlane supply --track <source_track> --track_promote_to <target_track>
+
+$ source_track: echo -e "internal\nalpha\nbeta" --- --header "Source Track"
+$ target_track: echo -e "alpha\nbeta\nproduction" --- --header "Target Track"
+
+# Upload to Firebase App Distribution (Android)
+fastlane run firebase_app_distribution app:<firebase_app_id> android_artifact_path:<apk_path> groups:<tester_group>
+
+# Supply: update Play Store listing metadata
+fastlane supply --track production --skip_upload_apk --skip_upload_aab
+
+# Supply: download existing metadata from Play Store
+fastlane supply init
+
+# Supply: upload screenshots only
+fastlane supply --skip_upload_apk --skip_upload_aab --skip_upload_metadata --skip_upload_changelogs
+
+# Capture Android screenshots
+fastlane screengrab
+
+# Init screengrab
+fastlane screengrab init
+
+% fastlane, android, signing, keystore
+
+; ── ANDROID SIGNING ─────────────────────────────────────────
+
+# Generate a new keystore
+keytool -genkey -v -keystore <keystore_path> -alias <alias> -keyalg RSA -keysize 2048 -validity 10000
+
+# List keystore contents
+keytool -list -v -keystore <keystore_path>
+
+# Setup signing in Fastfile (via gradle properties)
+fastlane run gradle task:assemble build_type:Release properties:"{ 'android.injected.signing.store.file': '<keystore_path>', 'android.injected.signing.store.password': '<store_password>', 'android.injected.signing.key.alias': '<alias>', 'android.injected.signing.key.password': '<key_password>' }"
+
+% fastlane, android, version
+
+; ── ANDROID VERSIONING ──────────────────────────────────────
+
+# Increment Android version code
+fastlane run increment_version_code
+
+# Increment Android version code (plugin)
+fastlane run android_set_version_code version_code:<version_code>
+
+# Set Android version name (plugin)
+fastlane run android_set_version_name version_name:<version_name>
+
+# Get current Android version code
+fastlane run get_version_code
+
+% fastlane, ios, build, gym, archive
+
+; ── iOS BUILD ───────────────────────────────────────────────
+
+# Build iOS app (gym/build_app)
+fastlane gym
+
+# Build iOS app with specific scheme
+fastlane gym --scheme <scheme> --export_method <export_method>
+
+$ export_method: echo -e "app-store\nad-hoc\ndevelopment\nenterprise" --- --header "Export Method"
+
+# Build for testing only (no archive)
+fastlane run build_app scheme:<scheme> skip_archive:true
+
+# Build and export IPA
+fastlane gym --scheme <scheme> --output_directory ./build --output_name <app_name>.ipa
+
+# Build with specific configuration
+fastlane gym --scheme <scheme> --configuration <configuration>
+
+$ configuration: echo -e "Debug\nRelease\nProfile" --- --header "Configuration"
+
+# Build with clean
+fastlane gym --scheme <scheme> --clean true
+
+# Archive iOS app
+fastlane gym --scheme <scheme> --export_method app-store --include_bitcode false
+
+% fastlane, ios, testflight, app store, upload, deploy
+
+; ── iOS UPLOAD & DISTRIBUTION ───────────────────────────────
+
+# Upload to TestFlight
+fastlane pilot upload --ipa <ipa_path>
+
+# Upload to TestFlight and distribute to testers
+fastlane pilot upload --ipa <ipa_path> --distribute_external true --groups "<group_name>"
+
+# Upload to TestFlight with changelog
+fastlane pilot upload --ipa <ipa_path> --changelog "<changelog>"
+
+# List TestFlight builds
+fastlane pilot builds
+
+# List TestFlight testers
+fastlane pilot list
+
+# Add tester to TestFlight
+fastlane pilot add <email>
+
+# Remove tester from TestFlight
+fastlane pilot remove <email>
+
+# Upload to App Store (deliver)
+fastlane deliver --ipa <ipa_path> --submit_for_review true
+
+# Deliver: download existing metadata
+fastlane deliver init
+
+# Deliver: upload metadata only (no binary)
+fastlane deliver --skip_binary_upload true
+
+# Deliver: upload screenshots only
+fastlane deliver --skip_binary_upload true --skip_metadata true
+
+# Upload to Firebase App Distribution (iOS)
+fastlane run firebase_app_distribution app:<firebase_app_id> ipa_path:<ipa_path> groups:<tester_group>
+
+% fastlane, ios, code signing, match, cert, sigh
+
+; ── iOS CODE SIGNING ────────────────────────────────────────
+
+# Initialize match
+fastlane match init
+
+# Match: sync development certificates
+fastlane match development
+
+# Match: sync adhoc certificates
+fastlane match adhoc
+
+# Match: sync App Store certificates
+fastlane match appstore
+
+# Match: sync enterprise certificates
+fastlane match enterprise
+
+# Match: sync with readonly (CI)
+fastlane match <match_type> --readonly true
+
+$ match_type: echo -e "development\nadhoc\nappstore\nenterprise" --- --header "Match Type"
+
+# Match: nuke all certificates (CAUTION!)
+fastlane match nuke <match_type>
+
+# Match: force re-create certificates
+fastlane match <match_type> --force true
+
+# Cert: create/fetch certificate
+fastlane cert
+
+# Cert: create development certificate
+fastlane cert --development
+
+# Sigh: create/fetch provisioning profile
+fastlane sigh
+
+# Sigh: create adhoc profile
+fastlane sigh --adhoc
+
+# Sigh: create development profile
+fastlane sigh --development
+
+# Sigh: renew provisioning profile
+fastlane sigh renew
+
+# Produce: create app on Apple Developer Portal
+fastlane produce create -u <apple_id> -a <bundle_id> --app_name "<app_name>"
+
+# Produce: check if app exists
+fastlane produce exists -a <bundle_id>
+
+% fastlane, ios, testing, scan
+
+; ── iOS TESTING ─────────────────────────────────────────────
+
+# Run iOS tests (scan)
+fastlane scan
+
+# Run tests with specific scheme
+fastlane scan --scheme <scheme>
+
+# Run tests with specific device
+fastlane scan --scheme <scheme> --device "<device>"
+
+$ device: echo -e "iPhone 15 Pro\niPhone 15\niPhone 14\niPad Pro (12.9-inch)\niPad Air" --- --header "Simulator Device"
+
+# Run tests with code coverage
+fastlane scan --scheme <scheme> --code_coverage true
+
+# Run tests and output JUnit report
+fastlane scan --scheme <scheme> --output_types junit
+
+% fastlane, ios, screenshots, snapshot
+
+; ── iOS SCREENSHOTS ─────────────────────────────────────────
+
+# Initialize snapshot
+fastlane snapshot init
+
+# Capture iOS screenshots
+fastlane snapshot
+
+# Capture screenshots for specific devices
+fastlane snapshot --devices "<device>"
+
+# Capture screenshots for specific languages
+fastlane snapshot --languages "<language>"
+
+$ language: echo -e "en-US\nes-ES\nfr-FR\nde-DE\nja-JP\nzh-Hans\nar-SA\npt-BR" --- --header "Language"
+
+% fastlane, ios, push notifications, pem
+
+; ── iOS PUSH NOTIFICATIONS ──────────────────────────────────
+
+# Generate push notification certificate
+fastlane pem
+
+# Generate development push certificate
+fastlane pem --development
+
+# Generate push certificate with password
+fastlane pem --p12_password <password>
+
+# Generate push certificate and save to specific path
+fastlane pem --output_path <output_path>
+
+% fastlane, flutter, mobile, cross-platform
+
+; ── FLUTTER SPECIFIC ────────────────────────────────────────
+
+# Build Flutter APK via fastlane (shell action)
+fastlane run sh command:"flutter build apk --release"
+
+# Build Flutter App Bundle via fastlane
+fastlane run sh command:"flutter build appbundle --release"
+
+# Build Flutter IPA via fastlane
+fastlane run sh command:"flutter build ipa --release --export-method <export_method>"
+
+$ export_method: echo -e "app-store\nad-hoc\ndevelopment\nenterprise" --- --header "Export Method"
+
+# Flutter clean + build APK
+fastlane run sh command:"flutter clean && flutter pub get && flutter build apk --release"
+
+# Flutter clean + build AAB
+fastlane run sh command:"flutter clean && flutter pub get && flutter build appbundle --release"
+
+# Flutter clean + build IPA
+fastlane run sh command:"flutter clean && flutter pub get && flutter build ipa --release"
+
+# Build Flutter with specific flavor
+fastlane run sh command:"flutter build apk --release --flavor <flavor> -t lib/main_<flavor>.dart"
+
+$ flavor: echo -e "dev\nstaging\nproduction" --- --header "Flavor"
+
+# Build Flutter with dart define
+fastlane run sh command:"flutter build apk --release --dart-define=ENV=<env>"
+
+$ env: echo -e "development\nstaging\nproduction" --- --header "Environment"
+
+% fastlane, common, actions, utility
+
+; ── COMMON ACTIONS ──────────────────────────────────────────
+
+# Send Slack notification
+fastlane run slack message:"<message>" slack_url:"<webhook_url>"
+
+# Send Slack notification with payload
+fastlane run slack message:"<message>" slack_url:"<webhook_url>" default_payloads:"[]"
+
+# Create git tag
+fastlane run add_git_tag tag:<tag>
+
+# Create git tag with prefix
+fastlane run add_git_tag grouping:<grouping> prefix:<prefix> build_number:<build_number>
+
+# Push to git remote
+fastlane run push_to_git_remote
+
+# Push to git remote (specific branch)
+fastlane run push_to_git_remote local_branch:<branch> remote_branch:<branch>
+
+# Increment build number
+fastlane run increment_build_number
+
+# Increment build number to specific value
+fastlane run increment_build_number build_number:<build_number>
+
+# Increment version number
+fastlane run increment_version_number bump_type:<bump_type>
+
+$ bump_type: echo -e "patch\nminor\nmajor" --- --header "Bump Type"
+
+# Set changelog for current build
+fastlane run set_changelog changelog:"<changelog>"
+
+# Upload dSYMs to Crashlytics
+fastlane run upload_symbols_to_crashlytics dsym_path:<dsym_path>
+
+# Download dSYMs from App Store Connect
+fastlane run download_dsyms
+
+# Clean build artifacts
+fastlane run clean_build_artifacts
+
+# Run arbitrary shell command
+fastlane run sh command:"<command>"
+
+# Get version number
+fastlane run get_version_number
+
+# Get build number
+fastlane run get_build_number
+
+# Ensure git branch (CI check)
+fastlane run ensure_git_branch branch:<branch>
+
+# Ensure git status clean
+fastlane run ensure_git_status_clean
+
+# Commit version bump
+fastlane run commit_version_bump
+
+# Reset git repo to clean state
+fastlane run reset_git_repo
+
+% fastlane, environment, env, config
+
+; ── ENVIRONMENT ─────────────────────────────────────────────
+
+# Run lane with specific .env file
+fastlane <lane_name> --env <environment>
+
+$ environment: echo -e "default\ndevelopment\nstaging\nproduction" --- --header "Environment"
+
+# Set match passphrase environment variable
+export MATCH_PASSWORD="<passphrase>"
+
+# Set App Store Connect API key env vars
+export APP_STORE_CONNECT_API_KEY_KEY_ID="<key_id>"
+
+# Set App Store Connect API key issuer
+export APP_STORE_CONNECT_API_KEY_ISSUER_ID="<issuer_id>"
+
+# Set App Store Connect API key file path
+export APP_STORE_CONNECT_API_KEY_KEY_FILEPATH="<path_to_p8>"
+
+# Set Google Play JSON key path
+export SUPPLY_JSON_KEY="<path_to_json_key>"
+
+# Set Firebase CLI token
+export FIREBASE_TOKEN="<token>"
+
+% fastlane, plugins, install, search
+
+; ── PLUGINS ─────────────────────────────────────────────────
+
+# Install a plugin
+fastlane add_plugin <plugin_name>
+
+$ plugin_name: echo -e "firebase_app_distribution\nversioning\nversioning_android\nincrement_version_code\nbadge\nappicon\nauto_increment_version_code" --- --header "Plugin"
+
+# Search for plugins
+fastlane search_plugins <query>
+
+# List installed plugins
+bundle exec fastlane search_plugins --list
+
+# Update all plugins
+fastlane update_plugins
+
+# Remove a plugin
+fastlane remove_plugin <plugin_name>
+
+# Install Firebase App Distribution plugin
+fastlane add_plugin firebase_app_distribution
+
+# Install versioning plugin
+fastlane add_plugin versioning
+
+# Install Android versioning plugin
+fastlane add_plugin versioning_android
+
+# Install badge plugin (add badge overlay to app icon)
+fastlane add_plugin badge

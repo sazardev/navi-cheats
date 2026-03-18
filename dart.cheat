@@ -1,0 +1,545 @@
+% dart, project, init, create
+
+# Create a new Dart console application
+dart create <project_name>
+
+# Create a Dart package (library)
+dart create -t package <project_name>
+
+# Create a Dart web server
+dart create -t server-shelf <project_name>
+
+# Create a Dart CLI tool
+dart create -t cli <project_name>
+
+# Create with force (overwrite existing)
+dart create --force <project_name>
+
+# Show available templates
+dart create --list-templates
+
+# Show Dart SDK version
+dart --version
+
+# Show verbose Dart info
+dart info
+
+# Enable Dart experiments
+dart --enable-experiment=<experiment> run <file>.dart
+
+$ experiment: echo -e "sealed-class\npatterns\nrecords\nmacros\ninline-class" --- --header "Experiment"
+
+% dart, run, execute
+
+# Run a Dart file
+dart run <file>.dart
+
+# Run a Dart file with arguments
+dart run <file>.dart <args>
+
+# Run the default entry point (bin/)
+dart run
+
+# Run a specific binary target
+dart run :<target>
+
+# Run with assertions enabled
+dart run --enable-asserts <file>.dart
+
+# Run with observatory/debugger
+dart run --observe <file>.dart
+
+# Run with observatory on specific port
+dart run --observe=<port> <file>.dart
+
+# Run with verbose output
+dart run --verbosity=all <file>.dart
+
+# Run in checked mode
+dart run --checked <file>.dart
+
+# Run with define (compile-time variable)
+dart run --define=<key>=<value> <file>.dart
+
+# Run with multiple defines
+dart run -D<key1>=<value1> -D<key2>=<value2> <file>.dart
+
+# Run script directly
+dart <file>.dart
+
+# Run with hot reload (for long-running apps)
+dart run --enable-vm-service <file>.dart
+
+% dart, pub, dependencies
+
+# Get all dependencies
+dart pub get
+
+# Upgrade dependencies
+dart pub upgrade
+
+# Upgrade a specific package
+dart pub upgrade <package>
+
+# Upgrade dependencies (major versions)
+dart pub upgrade --major-versions
+
+# Upgrade and update pubspec.yaml constraints
+dart pub upgrade --major-versions --dry-run
+
+# Dry run upgrade (preview changes)
+dart pub upgrade --dry-run
+
+# Add a dependency
+dart pub add <package>
+
+# Add a dev dependency
+dart pub add --dev <package>
+
+# Add a dependency with version constraint
+dart pub add <package>:<version>
+
+# Add a git dependency
+dart pub add <package> --git-url=<git_url>
+
+# Add a git dependency with path
+dart pub add <package> --git-url=<git_url> --git-path=<path>
+
+# Add a git dependency with ref/branch
+dart pub add <package> --git-url=<git_url> --git-ref=<branch>
+
+# Add a path dependency (local)
+dart pub add <package> --path=<local_path>
+
+# Remove a dependency
+dart pub remove <package>
+
+# Show dependency tree
+dart pub deps
+
+# Show dependency tree as graph
+dart pub deps --style=tree
+
+# Show dependency tree compact
+dart pub deps --style=compact
+
+# Show outdated packages
+dart pub outdated
+
+# Show outdated with transitive dependencies
+dart pub outdated --show-all
+
+# Show outdated as JSON
+dart pub outdated --json
+
+# Publish package to pub.dev
+dart pub publish
+
+# Publish dry run (validate)
+dart pub publish --dry-run
+
+# Publish with force (skip confirmation)
+dart pub publish --force
+
+# Show pub cache location
+dart pub cache list
+
+# Repair pub cache
+dart pub cache repair
+
+# Clean pub cache
+dart pub cache clean
+
+# Precompile all executables in cache
+dart pub global activate <package>
+
+# Run a globally activated package
+dart pub global run <package>
+
+# Deactivate a global package
+dart pub global deactivate <package>
+
+# List globally activated packages
+dart pub global list
+
+# Show package info from pub.dev
+dart pub deps --style=compact | head -20
+
+# Login to pub.dev
+dart pub login
+
+# Logout from pub.dev
+dart pub logout
+
+# Downgrade dependencies
+dart pub downgrade
+
+# Generate pubspec.lock
+dart pub get --enforce-lockfile
+
+% dart, analyze, lint
+
+# Analyze Dart code
+dart analyze
+
+# Analyze specific directory
+dart analyze <directory>
+
+# Analyze with fatal-infos (fail on info level)
+dart analyze --fatal-infos
+
+# Analyze with fatal-warnings
+dart analyze --fatal-warnings
+
+# Analyze with no fatal-warnings
+dart analyze --no-fatal-warnings
+
+# Show analysis as JSON
+dart analyze --format=json
+
+# Fix auto-fixable issues
+dart fix --apply
+
+# Preview fixes (dry run)
+dart fix --dry-run
+
+# Fix specific directory
+dart fix --apply <directory>
+
+# Show available fixes
+dart fix --dry-run --code=<lint_rule>
+
+# Show specific lint rule info
+dart analyze --help
+
+% dart, format, style
+
+# Format Dart code
+dart format .
+
+# Format a specific file
+dart format <file>.dart
+
+# Format specific directory
+dart format <directory>
+
+# Format and show changes
+dart format --output=show .
+
+# Format dry run (show what would change)
+dart format --output=none --set-exit-if-changed .
+
+# Format with specific line length
+dart format --line-length=<length> .
+
+# Format and show summary
+dart format --output=show --summary=line .
+
+# Format only changed files (git)
+git diff --name-only --diff-filter=d | grep '\.dart$' | xargs dart format
+
+# Check if code is formatted (CI)
+dart format --output=none --set-exit-if-changed .
+
+# Format with fix (apply fixes during format)
+dart format --fix .
+
+# Format removing unnecessary trailing commas
+dart format --fix-single-cascade-statements .
+
+$ length: echo -e "80\n100\n120\n150" --- --header "Line Length"
+
+% dart, compile, build
+
+# Compile to native executable
+dart compile exe <file>.dart
+
+# Compile to native with output name
+dart compile exe <file>.dart -o <output_binary>
+
+# Compile to native with defines
+dart compile exe <file>.dart -o <output_binary> -D<key>=<value>
+
+# Compile AOT snapshot
+dart compile aot-snapshot <file>.dart
+
+# Compile AOT with output
+dart compile aot-snapshot <file>.dart -o <output>.aot
+
+# Compile JIT snapshot
+dart compile jit-snapshot <file>.dart
+
+# Compile JIT with output
+dart compile jit-snapshot <file>.dart -o <output>.jit
+
+# Compile to JavaScript
+dart compile js <file>.dart
+
+# Compile to JavaScript with output
+dart compile js <file>.dart -o <output>.js
+
+# Compile to JavaScript minified
+dart compile js <file>.dart -o <output>.js -m
+
+# Compile to JavaScript optimized (O2)
+dart compile js <file>.dart -o <output>.js -O2
+
+# Compile to JavaScript maximum optimization (O3)
+dart compile js <file>.dart -o <output>.js -O3
+
+# Compile to JavaScript with source maps
+dart compile js <file>.dart -o <output>.js --no-source-maps
+
+# Compile to kernel
+dart compile kernel <file>.dart
+
+# Compile to kernel with output
+dart compile kernel <file>.dart -o <output>.dill
+
+# Compile with verbose output
+dart compile exe --verbosity=all <file>.dart -o <output_binary>
+
+# Compile with package config
+dart compile exe --packages=<packages_file> <file>.dart
+
+# Cross compile (show target options)
+dart compile exe --help
+
+# Compile with extra gen-snapshot flags
+dart compile exe --extra-gen-snapshot-options=--dwarf-stack-traces <file>.dart -o <output_binary>
+
+# Compile stripping debug symbols
+dart compile exe <file>.dart -o <output_binary> -S <symbols_file>
+
+% dart, test, testing
+
+# Run all tests
+dart test
+
+# Run tests in specific file
+dart test test/<test_file>.dart
+
+# Run tests in specific directory
+dart test test/<directory>/
+
+# Run a specific test by name
+dart test --name "<test_name>"
+
+# Run tests matching a regex
+dart test --name "<regex>"
+
+# Run tests with a specific tag
+dart test --tags <tag>
+
+# Exclude tests with specific tag
+dart test --exclude-tags <tag>
+
+# Run tests with verbose output
+dart test --reporter=expanded
+
+# Run tests with compact output
+dart test --reporter=compact
+
+# Run tests as JSON (for CI)
+dart test --reporter=json
+
+# Run tests with GitHub Actions reporter
+dart test --reporter=github
+
+# Run tests with coverage
+dart test --coverage=coverage
+
+# Run tests in parallel
+dart test --concurrency=<count>
+
+# Run tests sequentially
+dart test --concurrency=1
+
+# Run tests with timeout
+dart test --timeout=<duration>
+
+# Run tests on specific platform
+dart test --platform=<platform>
+
+# Run only tests that previously failed
+dart test --run-skipped
+
+# Run tests with chain-stack-traces
+dart test --chain-stack-traces
+
+# Run tests with debug logging
+dart test --debug
+
+# Run a specific test suite
+dart test test/<suite>_test.dart
+
+# Run tests with random seed (reproducible)
+dart test --test-randomize-ordering-seed=<seed>
+
+# Run tests with random order
+dart test --test-randomize-ordering-seed=random
+
+# List all test files
+find test -name "*_test.dart" | sort
+
+# Generate coverage report (lcov)
+dart test --coverage=coverage && dart pub global run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
+
+# View coverage in browser
+genhtml coverage/lcov.info -o coverage/html && open coverage/html/index.html
+
+$ platform: echo -e "vm\nchrome\nfirefox\nnode\nexperimental-chrome" --- --header "Platform"
+
+% dart, doc, documentation
+
+# Generate documentation
+dart doc .
+
+# Generate doc with specific output
+dart doc --output=<directory> .
+
+# Generate doc for specific package
+dart doc <directory>
+
+# Generate doc and validate
+dart doc --validate-links .
+
+# Generate doc (dry run, check for issues)
+dart doc --dry-run .
+
+# Show doc generation help
+dart doc --help
+
+% dart, devtools, debug, profile
+
+# Open Dart DevTools
+dart devtools
+
+# Open DevTools for a running app
+dart devtools --vm-service-uri=<uri>
+
+# Run with VM service enabled
+dart run --enable-vm-service <file>.dart
+
+# Run with VM service on specific port
+dart run --enable-vm-service=<port> <file>.dart
+
+# Observe memory usage
+dart run --observe <file>.dart
+
+# Profile a Dart app
+dart run --enable-vm-service --timeline-streams=Dart <file>.dart
+
+# Run with assertion checking
+dart run --enable-asserts <file>.dart
+
+# Run with debugging paused at start
+dart run --enable-vm-service --pause-isolates-on-start <file>.dart
+
+# Show all VM service flags
+dart run --help --verbose
+
+% dart, language, features, snippets
+
+# Check null safety status
+dart pub outdated --mode=null-safety
+
+# Migrate to null safety
+dart migrate
+
+# Migrate with web preview
+dart migrate --web-preview
+
+# Show Dart language version for package
+dart analyze 2>&1 | head -3
+
+# Enable sound null safety
+dart run --sound-null-safety <file>.dart
+
+# Disable sound null safety (legacy)
+dart run --no-sound-null-safety <file>.dart
+
+% dart, global-tools, activate
+
+# Activate a tool globally
+dart pub global activate <package>
+
+# Activate specific version
+dart pub global activate <package> <version>
+
+# Activate from git
+dart pub global activate --source git <git_url>
+
+# Activate from local path
+dart pub global activate --source path <local_path>
+
+# Run globally activated tool
+dart pub global run <package>
+
+# Run with arguments
+dart pub global run <package> <args>
+
+# Deactivate global tool
+dart pub global deactivate <package>
+
+# List global tools
+dart pub global list
+
+# Common tools: build_runner
+dart pub global activate build_runner
+
+# Common tools: coverage
+dart pub global activate coverage
+
+# Common tools: dartdoc
+dart pub global activate dartdoc
+
+# Common tools: webdev
+dart pub global activate webdev
+
+# Common tools: protoc_plugin
+dart pub global activate protoc_plugin
+
+# Common tools: grinder
+dart pub global activate grinder
+
+% dart, build-runner, codegen
+
+# Run build_runner (one-time build)
+dart run build_runner build
+
+# Run build_runner (watch mode)
+dart run build_runner watch
+
+# Run build_runner with delete conflicting outputs
+dart run build_runner build --delete-conflicting-outputs
+
+# Run build_runner watch with delete
+dart run build_runner watch --delete-conflicting-outputs
+
+# Run build_runner verbose
+dart run build_runner build --verbose
+
+# Clean build_runner cache
+dart run build_runner clean
+
+# Run build_runner for specific directory
+dart run build_runner build --build-filter="<glob_pattern>"
+
+# Show build_runner help
+dart run build_runner --help
+
+# Common generators: json_serializable
+dart run build_runner build --delete-conflicting-outputs
+
+# Common generators: freezed
+dart run build_runner build --delete-conflicting-outputs
+
+# Common generators: auto_route
+dart run build_runner build --delete-conflicting-outputs
+
+# Common generators: injectable
+dart run build_runner build --delete-conflicting-outputs
+
+# Common generators: mockito
+dart run build_runner build --delete-conflicting-outputs

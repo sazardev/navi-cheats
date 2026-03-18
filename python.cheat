@@ -1,0 +1,859 @@
+% python, cli, run, execute
+
+# Run a Python script
+python <script>.py
+
+# Run a Python script with arguments
+python <script>.py <args>
+
+# Run a Python module as a script
+python -m <module>
+
+$ module: echo -e "http.server\njson.tool\ntimeit\npdb\npip\nvenv\nzipapp\ncProfile\nensurepip\ncompileall\npy_compile\nunittest\ndoctest\nsmtpd" --- --header "Module"
+
+# Run a one-liner expression
+python -c "<code>"
+
+# Start interactive Python shell
+python
+
+# Start interactive shell with no site-packages
+python -S
+
+# Show Python version
+python --version
+
+# Show verbose Python version info
+python -VV
+
+# Show Python help
+python --help
+
+# Check syntax without running (compile only)
+python -m py_compile <script>.py
+
+# Compile all .py files in a directory
+python -m compileall <directory>
+
+# Run with optimizations (strip asserts)
+python -O <script>.py
+
+# Run with extra optimizations (strip asserts + docstrings)
+python -OO <script>.py
+
+# Run with unbuffered stdout/stderr
+python -u <script>.py
+
+# Run in verbose mode (trace imports)
+python -v <script>.py
+
+# Run with warnings enabled
+python -W <action> <script>.py
+
+$ action: echo -e "all\nerror\nignore\ndefault\nonce\nmodule" --- --header "Warning action"
+
+# Show where Python is installed
+which python
+
+# Show Python system path
+python -c "import sys; print('\n'.join(sys.path))"
+
+# Show Python build configuration
+python -m sysconfig
+
+% python, http, server
+
+# Start HTTP server on port 8000 (current directory)
+python -m http.server
+
+# Start HTTP server on a specific port
+python -m http.server <port>
+
+# Start HTTP server on specific address and port
+python -m http.server <port> --bind <address>
+
+# Start HTTP server serving a specific directory
+python -m http.server <port> --directory <dir>
+
+# Start HTTPS server (using ssl module wrapper)
+python -c "import http.server, ssl; s=http.server.HTTPServer(('<address>',<port>),http.server.SimpleHTTPRequestHandler); s.socket=ssl.wrap_socket(s.socket,certfile='<certfile>',server_side=True); s.serve_forever()"
+
+$ address: echo -e "0.0.0.0\n127.0.0.1\nlocalhost" --- --header "Bind address"
+
+% python, json, pretty, format
+
+# Pretty print JSON from a file
+python -m json.tool <file>.json
+
+# Pretty print JSON from stdin
+echo '<json_string>' | python -m json.tool
+
+# Pretty print JSON with sorted keys
+python -m json.tool --sort-keys <file>.json
+
+# Pretty print JSON with custom indent
+python -c "import json,sys; print(json.dumps(json.load(sys.stdin),indent=<indent>))" < <file>.json
+
+$ indent: echo -e "2\n4\n8" --- --header "Indent spaces"
+
+# Minify JSON (compact output)
+python -c "import json,sys; print(json.dumps(json.load(sys.stdin),separators=(',',':')))" < <file>.json
+
+# Validate JSON file (exit 0 if valid)
+python -c "import json; json.load(open('<file>.json'))"
+
+# Convert JSON to one key per line
+python -c "import json,sys; d=json.load(sys.stdin); [print(f'{k}: {v}') for k,v in d.items()]" < <file>.json
+
+% python, smtp, email, debug
+
+# Start SMTP debug server (prints emails to stdout)
+python -m smtpd -n -c DebuggingServer localhost:<port>
+
+# Start async SMTP debug server (Python 3.12+)
+python -m aiosmtpd -n -l localhost:<port>
+
+# Send test email via SMTP
+python -c "import smtplib; s=smtplib.SMTP('localhost',<port>); s.sendmail('<from>','<to>','Subject: Test\n\nTest email body'); s.quit()"
+
+% python, zipapp, zip
+
+# Create a zip application from a directory
+python -m zipapp <source_dir> -o <output>.pyz
+
+# Create zip application with specific entry point
+python -m zipapp <source_dir> -o <output>.pyz -m "<entry_module>:<function>"
+
+# Create zip application with specific interpreter
+python -m zipapp <source_dir> -o <output>.pyz -p "/usr/bin/env python3"
+
+# Run a zip application
+python <app>.pyz
+
+% python, timeit, benchmark, performance
+
+# Benchmark a one-liner expression
+python -m timeit "<expression>"
+
+# Benchmark with setup code
+python -m timeit -s "<setup>" "<expression>"
+
+# Benchmark with specific number of executions
+python -m timeit -n <number> "<expression>"
+
+# Benchmark with specific number of repeats
+python -m timeit -r <repeats> "<expression>"
+
+# Compare list comprehension vs map
+python -m timeit "[x**2 for x in range(1000)]"
+
+# Profile a script with cProfile
+python -m cProfile <script>.py
+
+# Profile and sort by cumulative time
+python -m cProfile -s cumulative <script>.py
+
+# Profile and save to file
+python -m cProfile -o <output>.prof <script>.py
+
+% python, base64, encode, decode
+
+# Base64 encode a string
+python -c "import base64; print(base64.b64encode(b'<text>').decode())"
+
+# Base64 decode a string
+python -c "import base64; print(base64.b64decode(b'<encoded>').decode())"
+
+# Base64 encode a file
+python -c "import base64,sys; print(base64.b64encode(open('<file>','rb').read()).decode())"
+
+# Base64 decode to a file
+python -c "import base64; open('<output>','wb').write(base64.b64decode('<encoded>'))"
+
+# URL-safe base64 encode
+python -c "import base64; print(base64.urlsafe_b64encode(b'<text>').decode())"
+
+% python, url, encode, decode, urllib
+
+# URL encode a string
+python -c "from urllib.parse import quote; print(quote('<text>'))"
+
+# URL encode with plus for spaces
+python -c "from urllib.parse import quote_plus; print(quote_plus('<text>'))"
+
+# URL decode a string
+python -c "from urllib.parse import unquote; print(unquote('<encoded_url>'))"
+
+# URL decode plus-encoded string
+python -c "from urllib.parse import unquote_plus; print(unquote_plus('<encoded_url>'))"
+
+# Parse URL components
+python -c "from urllib.parse import urlparse; r=urlparse('<url>'); print(f'scheme={r.scheme}\nhost={r.hostname}\nport={r.port}\npath={r.path}\nquery={r.query}')"
+
+# Encode dict as query string
+python -c "from urllib.parse import urlencode; print(urlencode({'<key>':'<value>'}))"
+
+% python, random, password, uuid, secret
+
+# Generate a random password (alphanumeric)
+python -c "import secrets,string; print(''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(<length>)))"
+
+$ length: echo -e "8\n12\n16\n24\n32\n64" --- --header "Password length"
+
+# Generate a random password (with special chars)
+python -c "import secrets,string; a=string.ascii_letters+string.digits+string.punctuation; print(''.join(secrets.choice(a) for _ in range(<length>)))"
+
+# Generate a URL-safe random token
+python -c "import secrets; print(secrets.token_urlsafe(<nbytes>))"
+
+$ nbytes: echo -e "16\n32\n48\n64" --- --header "Number of bytes"
+
+# Generate a hex token
+python -c "import secrets; print(secrets.token_hex(<nbytes>))"
+
+# Generate a UUID4 (random)
+python -c "import uuid; print(uuid.uuid4())"
+
+# Generate multiple UUIDs
+python -c "import uuid; [print(uuid.uuid4()) for _ in range(<count>)]"
+
+$ count: echo -e "1\n5\n10\n20" --- --header "How many"
+
+# Generate UUID5 (name-based SHA1)
+python -c "import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS, '<name>'))"
+
+# Generate a random integer in range
+python -c "import random; print(random.randint(<min>, <max>))"
+
+% python, calc, math, expression
+
+# Quick calculation
+python -c "print(<expression>)"
+
+# Calculate with math functions
+python -c "from math import *; print(<expression>)"
+
+# Evaluate expression interactively
+python -c "import code; code.interact(banner='Calculator mode',local={'__builtins__':__builtins__,'math':__import__('math')})"
+
+# Convert decimal to hex
+python -c "print(hex(<decimal>))"
+
+# Convert decimal to binary
+python -c "print(bin(<decimal>))"
+
+# Convert decimal to octal
+python -c "print(oct(<decimal>))"
+
+# Convert hex to decimal
+python -c "print(int('<hex_value>', 16))"
+
+# Convert binary to decimal
+python -c "print(int('<binary_value>', 2))"
+
+# Calculate factorial
+python -c "from math import factorial; print(factorial(<n>))"
+
+# Calculate hash of a string (SHA256)
+python -c "import hashlib; print(hashlib.sha256(b'<text>').hexdigest())"
+
+# Calculate MD5 hash
+python -c "import hashlib; print(hashlib.md5(b'<text>').hexdigest())"
+
+# Calculate file hash (SHA256)
+python -c "import hashlib; print(hashlib.sha256(open('<file>','rb').read()).hexdigest())"
+
+% python, csv, data, parse
+
+# View CSV file as formatted table
+python -c "import csv,sys; r=csv.reader(open('<file>.csv')); [print('\t'.join(row)) for row in r]"
+
+# Convert CSV to JSON
+python -c "import csv,json; r=list(csv.DictReader(open('<file>.csv'))); print(json.dumps(r,indent=2))"
+
+# Get specific column from CSV
+python -c "import csv; r=csv.reader(open('<file>.csv')); [print(row[<col_index>]) for row in r]"
+
+# Count rows in CSV
+python -c "import csv; print(sum(1 for _ in csv.reader(open('<file>.csv')))-1,'data rows')"
+
+# Convert JSON to CSV
+python -c "import json,csv,sys; d=json.load(open('<file>.json')); w=csv.DictWriter(sys.stdout,d[0].keys()); w.writeheader(); w.writerows(d)"
+
+# Sort CSV by column
+python -c "import csv; rows=list(csv.reader(open('<file>.csv'))); h=rows[0]; rows=sorted(rows[1:],key=lambda r:r[<col_index>]); [print(','.join(r)) for r in [h]+rows]"
+
+% python, debug, pdb
+
+# Run script with debugger
+python -m pdb <script>.py
+
+# Set breakpoint in code (add to source)
+# breakpoint()
+
+# Run debugger post-mortem on exception
+python -c "import pdb; pdb.pm()"
+
+# Run script and drop to debugger on exception
+python -c "import pdb,runpy; pdb.runcall(runpy.run_path,'<script>.py')"
+
+% python, ssl, network, ip
+
+# Check SSL certificate of a host
+python -c "import ssl,socket; c=ssl.create_default_context(); s=c.wrap_socket(socket.socket(),server_hostname='<hostname>'); s.connect(('<hostname>',443)); cert=s.getpeercert(); print(f\"Issuer: {dict(x[0] for x in cert['issuer'])}\nExpires: {cert['notAfter']}\nSubject: {dict(x[0] for x in cert['subject'])}\")"
+
+# Get your public IP address
+python -c "from urllib.request import urlopen; print(urlopen('https://api.ipify.org').read().decode())"
+
+# Get local IP address
+python -c "import socket; print(socket.gethostbyname(socket.gethostname()))"
+
+# DNS lookup
+python -c "import socket; print(socket.getaddrinfo('<hostname>',None))"
+
+# Reverse DNS lookup
+python -c "import socket; print(socket.gethostbyaddr('<ip_address>'))"
+
+# Check if port is open
+python -c "import socket; s=socket.socket(); s.settimeout(3); r=s.connect_ex(('<hostname>',<port>)); print('Open' if r==0 else 'Closed'); s.close()"
+
+# IP address operations
+python -c "import ipaddress; n=ipaddress.ip_network('<cidr>',strict=False); print(f'Network: {n.network_address}\nBroadcast: {n.broadcast_address}\nHosts: {n.num_addresses-2}\nNetmask: {n.netmask}')"
+
+% python, xml, yaml, convert, format
+
+# Format XML (pretty print)
+python -c "import xml.dom.minidom,sys; print(xml.dom.minidom.parseString(sys.stdin.read()).toprettyxml(indent='  '))"
+
+# Format XML from file
+python -c "import xml.dom.minidom; print(xml.dom.minidom.parse('<file>.xml').toprettyxml(indent='  '))"
+
+# Convert YAML to JSON (requires PyYAML)
+python -c "import yaml,json,sys; print(json.dumps(yaml.safe_load(sys.stdin),indent=2))" < <file>.yaml
+
+# Convert JSON to YAML (requires PyYAML)
+python -c "import yaml,json,sys; print(yaml.dump(json.load(sys.stdin),default_flow_style=False))" < <file>.json
+
+# Validate YAML file
+python -c "import yaml; yaml.safe_load(open('<file>.yaml')); print('Valid YAML')"
+
+% python, regex, text, string
+
+# Quick regex test (find matches)
+python -c "import re; [print(m) for m in re.findall(r'<pattern>', '<text>')]"
+
+# Regex test from stdin
+echo '<text>' | python -c "import re,sys; [print(m) for m in re.findall(r'<pattern>', sys.stdin.read())]"
+
+# Regex replace
+python -c "import re; print(re.sub(r'<pattern>', '<replacement>', '<text>'))"
+
+# Regex match with groups
+python -c "import re; m=re.search(r'<pattern>', '<text>'); print(m.groups() if m else 'No match')"
+
+# Extract all email addresses from file
+python -c "import re; print('\n'.join(re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', open('<file>').read())))"
+
+# Extract all URLs from file
+python -c "import re; print('\n'.join(re.findall(r'https?://[^\s<>\"]+', open('<file>').read())))"
+
+% pip, install, package
+
+# Install a package
+pip install <package>
+
+# Install a specific version
+pip install <package>==<version>
+
+# Install minimum version
+pip install "<package>>=<version>"
+
+# Install version range
+pip install "<package>>=<min_version>,<<max_version>"
+
+# Install from requirements.txt
+pip install -r requirements.txt
+
+# Install with extras
+pip install "<package>[<extra>]"
+
+$ extra: echo -e "dev\ntest\ndocs\nall" --- --header "Extra"
+
+# Install from git repository
+pip install git+https://github.com/<owner>/<repo>.git
+
+# Install from git with specific branch/tag
+pip install git+https://github.com/<owner>/<repo>.git@<branch_or_tag>
+
+# Install in user space
+pip install --user <package>
+
+# Install in editable/development mode
+pip install -e .
+
+# Install editable from local path
+pip install -e <path>
+
+# Install from local wheel file
+pip install <file>.whl
+
+# Install from local tarball
+pip install <file>.tar.gz
+
+# Install from custom index URL
+pip install --index-url <index_url> <package>
+
+# Install from extra index URL (fallback)
+pip install --extra-index-url <index_url> <package>
+
+# Install pre-release version
+pip install --pre <package>
+
+# Install without dependencies
+pip install --no-deps <package>
+
+# Install ignoring installed (force reinstall)
+pip install --force-reinstall <package>
+
+# Install with no cache
+pip install --no-cache-dir <package>
+
+# Download package without installing
+pip download <package> -d <download_dir>
+
+# Download for specific platform
+pip download <package> --platform <platform> --only-binary=:all: -d <download_dir>
+
+$ platform: echo -e "manylinux2014_x86_64\nmacosx_10_9_x86_64\nwin_amd64" --- --header "Platform"
+
+% pip, upgrade, update
+
+# Upgrade a package
+pip install --upgrade <package>
+
+# Upgrade pip itself
+pip install --upgrade pip
+
+# Upgrade setuptools and wheel
+pip install --upgrade setuptools wheel
+
+# Upgrade all outdated packages (one-liner)
+pip list --outdated --format=json | python -c "import json,sys; [print(p['name']) for p in json.load(sys.stdin)]" | xargs -n1 pip install -U
+
+% pip, uninstall, remove
+
+# Uninstall a package
+pip uninstall <package>
+
+# Uninstall without confirmation
+pip uninstall -y <package>
+
+# Uninstall all packages from requirements
+pip uninstall -r requirements.txt -y
+
+# Uninstall everything (nuclear option)
+pip freeze | xargs pip uninstall -y
+
+% pip, list, show, info, search
+
+# List installed packages
+pip list
+
+# List outdated packages
+pip list --outdated
+
+# List packages in requirements format
+pip freeze
+
+# Freeze to requirements.txt
+pip freeze > requirements.txt
+
+# Show package information
+pip show <package>
+
+# Show package files
+pip show --files <package>
+
+# Show verbose package info
+pip show --verbose <package>
+
+# Check for dependency conflicts
+pip check
+
+# Show pip version
+pip --version
+
+# Show pip configuration
+pip config list
+
+# Show pip config in debug mode
+pip config debug
+
+% pip, cache
+
+# Show cache info
+pip cache info
+
+# List cached packages
+pip cache list
+
+# List cached packages matching pattern
+pip cache list <pattern>
+
+# Purge all cached packages
+pip cache purge
+
+# Remove specific cached package
+pip cache remove <pattern>
+
+% pip, config
+
+# Set global config option
+pip config --global set global.<key> <value>
+
+# Set user config option
+pip config --user set global.<key> <value>
+
+# Set index URL globally
+pip config --global set global.index-url <index_url>
+
+# Set trusted host
+pip config --global set global.trusted-host <hostname>
+
+# Unset config option
+pip config unset global.<key>
+
+# Edit config file directly
+pip config --editor <editor> edit
+
+$ editor: echo -e "nvim\nvim\nnano\ncode" --- --header "Editor"
+
+% venv, virtualenv, environment
+
+# Create a virtual environment
+python -m venv <venv_name>
+
+$ venv_name: echo -e ".venv\nvenv\nenv\n.env" --- --header "Venv directory name"
+
+# Create venv with specific Python version
+<python_path> -m venv <venv_name>
+
+$ python_path: echo -e "python3.10\npython3.11\npython3.12\npython3.13\npython3.14" --- --header "Python version"
+
+# Create venv with system site-packages access
+python -m venv --system-site-packages <venv_name>
+
+# Create venv without pip
+python -m venv --without-pip <venv_name>
+
+# Create venv with prompt name
+python -m venv --prompt <prompt_name> <venv_name>
+
+# Create venv and upgrade core packages
+python -m venv --upgrade-deps <venv_name>
+
+# Activate venv (bash/zsh)
+source <venv_name>/bin/activate
+
+# Activate venv (fish)
+source <venv_name>/bin/activate.fish
+
+# Deactivate current venv
+deactivate
+
+# Show current virtual environment
+echo $VIRTUAL_ENV
+
+# Show Python being used in venv
+which python
+
+# Delete a virtual environment
+rm -rf <venv_name>
+
+# Recreate venv (clear and create fresh)
+python -m venv --clear <venv_name>
+
+# Generate requirements.txt from current venv
+pip freeze > requirements.txt
+
+# Generate requirements without self-referencing packages
+pip freeze --exclude-editable > requirements.txt
+
+% pipx, cli, tool, isolated
+
+# Install a CLI tool in isolated environment (pipx)
+pipx install <package>
+
+# Run a CLI tool without installing (pipx)
+pipx run <package>
+
+# Upgrade a pipx-installed tool
+pipx upgrade <package>
+
+# Upgrade all pipx-installed tools
+pipx upgrade-all
+
+# List pipx-installed tools
+pipx list
+
+# Uninstall a pipx tool
+pipx uninstall <package>
+
+# Reinstall all pipx packages
+pipx reinstall-all
+
+# Inject a package into an existing pipx env
+pipx inject <installed_package> <extra_package>
+
+% pyenv, version, manage
+
+# List installed Python versions (pyenv)
+pyenv versions
+
+# List all available Python versions
+pyenv install --list
+
+# Install a Python version
+pyenv install <version>
+
+# Set global Python version
+pyenv global <version>
+
+# Set local Python version (per directory)
+pyenv local <version>
+
+# Set shell Python version (current session)
+pyenv shell <version>
+
+# Show current Python version
+pyenv version
+
+# Uninstall a Python version
+pyenv uninstall <version>
+
+# Update pyenv and plugins
+pyenv update
+
+# Rehash shims (after installing packages with executables)
+pyenv rehash
+
+# Show where a Python version is installed
+pyenv prefix <version>
+
+% uv, fast, installer, venv
+
+# Install uv
+pip install uv
+
+# Create venv with uv
+uv venv
+
+# Create venv with specific Python version (uv)
+uv venv --python <python_version>
+
+$ python_version: echo -e "3.10\n3.11\n3.12\n3.13\n3.14" --- --header "Python version"
+
+# Install package with uv pip
+uv pip install <package>
+
+# Install from requirements.txt with uv
+uv pip install -r requirements.txt
+
+# Compile requirements (lock versions)
+uv pip compile requirements.in -o requirements.txt
+
+# Sync environment with requirements
+uv pip sync requirements.txt
+
+# Uninstall package with uv
+uv pip uninstall <package>
+
+# List installed packages with uv
+uv pip list
+
+# Freeze installed packages with uv
+uv pip freeze
+
+# Show package info with uv
+uv pip show <package>
+
+# Run a script with uv (auto-manages env)
+uv run <script>.py
+
+# Init a new project with uv
+uv init <project_name>
+
+# Add dependency with uv
+uv add <package>
+
+# Remove dependency with uv
+uv remove <package>
+
+# Lock dependencies with uv
+uv lock
+
+# Sync project dependencies with uv
+uv sync
+
+# Install a CLI tool globally with uv
+uv tool install <package>
+
+# Run a tool without installing (uv)
+uv tool run <package>
+
+# Upgrade uv itself
+uv self update
+
+% poetry, project, dependency
+
+# Create new project with Poetry
+poetry new <project_name>
+
+# Initialize Poetry in existing project
+poetry init
+
+# Add a dependency
+poetry add <package>
+
+# Add a dev dependency
+poetry add --group dev <package>
+
+# Add with version constraint
+poetry add "<package>@^<version>"
+
+# Remove a dependency
+poetry remove <package>
+
+# Install all dependencies
+poetry install
+
+# Install without dev dependencies
+poetry install --without dev
+
+# Update all dependencies
+poetry update
+
+# Update specific package
+poetry update <package>
+
+# Show installed packages
+poetry show
+
+# Show dependency tree
+poetry show --tree
+
+# Lock dependencies without installing
+poetry lock
+
+# Build the project
+poetry build
+
+# Publish to PyPI
+poetry publish
+
+# Run a command in the Poetry environment
+poetry run <command>
+
+# Activate Poetry shell
+poetry shell
+
+# Show Poetry environment info
+poetry env info
+
+# List Poetry environments
+poetry env list
+
+# Export to requirements.txt
+poetry export -f requirements.txt -o requirements.txt
+
+# Export with dev dependencies
+poetry export -f requirements.txt --with dev -o requirements-dev.txt
+
+# Check pyproject.toml validity
+poetry check
+
+% python, oneliners, utility, misc
+
+# Start HTTP server with directory listing
+python -m http.server <port> --directory <dir>
+
+# Serve current directory on all interfaces
+python -m http.server <port> --bind 0.0.0.0
+
+# Pretty print a Python data structure
+python -c "import pprint,ast; pprint.pprint(ast.literal_eval('''<data>'''))"
+
+# Show calendar for current month
+python -c "import calendar; calendar.prmonth(<year>, <month>)"
+
+# Show full year calendar
+python -c "import calendar; print(calendar.TextCalendar().formatyear(<year>))"
+
+# Get current timestamp (epoch)
+python -c "import time; print(int(time.time()))"
+
+# Convert epoch to datetime
+python -c "import datetime; print(datetime.datetime.fromtimestamp(<epoch>))"
+
+# Convert datetime to epoch
+python -c "import datetime; print(int(datetime.datetime(<year>,<month>,<day>).timestamp()))"
+
+# Generate a QR code (requires qrcode package)
+python -c "import qrcode; qrcode.make('<text>').save('<output>.png')"
+
+# Simple file server with upload (requires Flask)
+python -c "from flask import Flask,request; app=Flask(__name__); exec(\"@app.route('/upload',methods=['POST'])\ndef up(): f=request.files['file']; f.save(f.filename); return 'OK'\"); app.run(port=<port>)"
+
+# Count lines of code in Python files (current dir)
+python -c "import pathlib; files=list(pathlib.Path('.').rglob('*.py')); total=sum(len(f.read_text().splitlines()) for f in files); print(f'{len(files)} files, {total} lines')"
+
+# Find duplicate files by hash in directory
+python -c "import hashlib,pathlib,collections; h=collections.defaultdict(list); [h[hashlib.md5(f.read_bytes()).hexdigest()].append(str(f)) for f in pathlib.Path('<dir>').rglob('*') if f.is_file()]; [print('\n'.join(v)) for v in h.values() if len(v)>1]"
+
+# Watch a file for changes (poll)
+python -c "import time,os; p='<file>'; t=os.path.getmtime(p);exec(\"while True:\\n time.sleep(1)\\n n=os.path.getmtime(p)\\n if n!=t: print('Changed!');t=n\")"
+
+# Serve static files with CORS headers
+python -c "from http.server import HTTPServer,SimpleHTTPRequestHandler; h=type('H',(SimpleHTTPRequestHandler,),{'end_headers':lambda s:(s.send_header('Access-Control-Allow-Origin','*'),SimpleHTTPRequestHandler.end_headers(s))}); HTTPServer(('',<port>),h).serve_forever()"
+
+# Decode JWT token (without verification)
+python -c "import json,base64; t='<token>'.split('.'); [print(json.dumps(json.loads(base64.urlsafe_b64decode(p+'==')),indent=2)) for p in t[:2]]"
+
+# Create a simple TCP echo server
+python -c "import socketserver; socketserver.TCPServer(('',<port>),type('H',(socketserver.StreamRequestHandler,),{'handle':lambda s:s.wfile.write(s.rfile.readline())})).serve_forever()"
+
+# Flatten a nested JSON structure
+python -c "import json,sys; exec(\"def f(d,p=''):\\n r={}\\n if isinstance(d,dict):\\n  for k,v in d.items(): r.update(f(v,f'{p}.{k}' if p else k))\\n elif isinstance(d,list):\\n  for i,v in enumerate(d): r.update(f(v,f'{p}[{i}]'))\\n else: r[p]=d\\n return r\"); print(json.dumps(f(json.load(sys.stdin)),indent=2))"
+
+# Diff two JSON files
+python -c "import json; a=json.load(open('<file1>.json')); b=json.load(open('<file2>.json')); print('Match') if a==b else print('Differ')"
+
+# Convert TOML to JSON (Python 3.11+)
+python -c "import tomllib,json; print(json.dumps(tomllib.load(open('<file>.toml','rb')),indent=2))"
+
+# Open a URL in the default browser
+python -m webbrowser "<url>"
+
+# Get system information
+python -c "import platform; print(f'System: {platform.system()}\nRelease: {platform.release()}\nMachine: {platform.machine()}\nPython: {platform.python_version()}\nProcessor: {platform.processor()}')"
+
+# Compress a file with gzip
+python -c "import gzip,shutil; shutil.copyfileobj(open('<file>','rb'),gzip.open('<file>.gz','wb'))"
+
+# Decompress a gzip file
+python -c "import gzip,shutil; shutil.copyfileobj(gzip.open('<file>.gz','rb'),open('<output>','wb'))"
+
+# Create a tar.gz archive
+python -c "import tarfile; t=tarfile.open('<output>.tar.gz','w:gz'); t.add('<dir>'); t.close()"
+
+# Extract a tar.gz archive
+python -c "import tarfile; tarfile.open('<file>.tar.gz').extractall('<dest_dir>')"
+
+# Run a simple unittest from CLI
+python -m unittest discover -s <test_dir> -p "test_*.py"
+
+# Run a specific test
+python -m unittest <test_module>.<TestClass>.<test_method>
+
+# Run doctests in a module
+python -m doctest <module>.py -v

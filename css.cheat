@@ -1,0 +1,981 @@
+% css, selectors, basic
+
+# Select by element
+element { }
+
+# Select by class
+.classname { }
+
+# Select by ID
+#idname { }
+
+# Select all elements
+* { }
+
+# Select multiple elements
+h1, h2, h3 { }
+
+# Select descendant (any depth)
+parent child { }
+
+# Select direct child only
+parent > child { }
+
+# Select adjacent sibling (next element)
+element + sibling { }
+
+# Select all following siblings
+element ~ sibling { }
+
+# Select by attribute
+[attribute] { }
+
+# Select by attribute value
+[attribute="value"] { }
+
+# Select attribute contains word
+[attribute~="value"] { }
+
+# Select attribute starts with
+[attribute^="value"] { }
+
+# Select attribute ends with
+[attribute$="value"] { }
+
+# Select attribute contains substring
+[attribute*="value"] { }
+
+# Select first child
+:first-child { }
+
+# Select last child
+:last-child { }
+
+# Select nth child
+:nth-child(n) { }
+
+# Select nth child (even)
+:nth-child(even) { }
+
+# Select nth child (odd)
+:nth-child(odd) { }
+
+# Select nth child (every 3rd)
+:nth-child(3n) { }
+
+# Select nth child from end
+:nth-last-child(n) { }
+
+# Select first of type
+:first-of-type { }
+
+# Select last of type
+:last-of-type { }
+
+# Select nth of type
+:nth-of-type(n) { }
+
+# Select only child
+:only-child { }
+
+# Select only of type
+:only-of-type { }
+
+# Select empty elements
+:empty { }
+
+# Select by negation
+:not(selector) { }
+
+# Select elements matching any selector
+:is(h1, h2, h3) { }
+
+# Select elements matching any (forgiving)
+:where(h1, h2, h3) { }
+
+# Select based on child content
+:has(> child) { }
+
+# Select parent that has specific child
+parent:has(child) { }
+
+% css, pseudo-elements, pseudo-classes
+
+# Before content
+::before { content: ""; }
+
+# After content
+::after { content: ""; }
+
+# First line of text
+::first-line { }
+
+# First letter of text
+::first-letter { }
+
+# Selected/highlighted text
+::selection { }
+
+# Placeholder text
+::placeholder { }
+
+# Marker (list bullet/number)
+::marker { }
+
+# Hover state
+:hover { }
+
+# Focus state
+:focus { }
+
+# Focus visible (keyboard only)
+:focus-visible { }
+
+# Focus within (child focused)
+:focus-within { }
+
+# Active (being clicked)
+:active { }
+
+# Visited link
+:visited { }
+
+# Unvisited link
+:link { }
+
+# Checked input
+:checked { }
+
+# Disabled input
+:disabled { }
+
+# Enabled input
+:enabled { }
+
+# Required input
+:required { }
+
+# Optional input
+:optional { }
+
+# Valid input
+:valid { }
+
+# Invalid input
+:invalid { }
+
+# Read only input
+:read-only { }
+
+# Read write input
+:read-write { }
+
+# Target (URL hash match)
+:target { }
+
+# Root element
+:root { }
+
+% css, flexbox, layout
+
+# Enable flexbox
+display: flex;
+
+# Enable inline flexbox
+display: inline-flex;
+
+# Direction: row (default)
+flex-direction: row;
+
+# Direction: column
+flex-direction: column;
+
+# Direction: row reversed
+flex-direction: row-reverse;
+
+# Direction: column reversed
+flex-direction: column-reverse;
+
+# Wrap items
+flex-wrap: wrap;
+
+# No wrap (default)
+flex-wrap: nowrap;
+
+# Wrap reversed
+flex-wrap: wrap-reverse;
+
+# Shorthand direction + wrap
+flex-flow: row wrap;
+
+# Justify content: start (default)
+justify-content: flex-start;
+
+# Justify content: center
+justify-content: center;
+
+# Justify content: end
+justify-content: flex-end;
+
+# Justify content: space between
+justify-content: space-between;
+
+# Justify content: space around
+justify-content: space-around;
+
+# Justify content: space evenly
+justify-content: space-evenly;
+
+# Align items: stretch (default)
+align-items: stretch;
+
+# Align items: center
+align-items: center;
+
+# Align items: start
+align-items: flex-start;
+
+# Align items: end
+align-items: flex-end;
+
+# Align items: baseline
+align-items: baseline;
+
+# Align content (multi-line): center
+align-content: center;
+
+# Align content: space between
+align-content: space-between;
+
+# Align content: space around
+align-content: space-around;
+
+# Gap between items
+gap: 1rem;
+
+# Row gap only
+row-gap: 1rem;
+
+# Column gap only
+column-gap: 1rem;
+
+# Child: flex grow
+flex-grow: 1;
+
+# Child: flex shrink
+flex-shrink: 0;
+
+# Child: flex basis
+flex-basis: 200px;
+
+# Child: flex shorthand (grow shrink basis)
+flex: 1 0 auto;
+
+# Child: fill available space
+flex: 1;
+
+# Child: don't grow or shrink
+flex: none;
+
+# Child: align self differently
+align-self: center;
+
+# Child: order (change visual order)
+order: -1;
+
+# Center everything (horizontal + vertical)
+display: flex; justify-content: center; align-items: center;
+
+% css, grid, layout
+
+# Enable grid
+display: grid;
+
+# Enable inline grid
+display: inline-grid;
+
+# Define columns
+grid-template-columns: 1fr 1fr 1fr;
+
+# Define columns with repeat
+grid-template-columns: repeat(3, 1fr);
+
+# Define columns auto-fill (responsive)
+grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+
+# Define columns auto-fit (responsive, collapse empty)
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+# Define columns with fixed + flexible
+grid-template-columns: 200px 1fr 200px;
+
+# Define rows
+grid-template-rows: auto 1fr auto;
+
+# Define rows with repeat
+grid-template-rows: repeat(3, 100px);
+
+# Define rows with minmax
+grid-template-rows: minmax(100px, auto);
+
+# Gap between cells
+gap: 1rem;
+
+# Row gap only
+row-gap: 1rem;
+
+# Column gap only
+column-gap: 1rem;
+
+# Named grid areas
+grid-template-areas: "header header" "sidebar main" "footer footer";
+
+# Place item in named area
+grid-area: header;
+
+# Justify items (horizontal alignment)
+justify-items: center;
+
+# Align items (vertical alignment)
+align-items: center;
+
+# Justify content (grid within container)
+justify-content: center;
+
+# Align content (grid within container)
+align-content: center;
+
+# Place content shorthand
+place-content: center;
+
+# Place items shorthand
+place-items: center;
+
+# Auto flow: row (default)
+grid-auto-flow: row;
+
+# Auto flow: column
+grid-auto-flow: column;
+
+# Auto flow: dense (fill gaps)
+grid-auto-flow: dense;
+
+# Auto rows size
+grid-auto-rows: minmax(100px, auto);
+
+# Auto columns size
+grid-auto-columns: 1fr;
+
+# Child: span columns
+grid-column: span 2;
+
+# Child: specific column start/end
+grid-column: 1 / 3;
+
+# Child: span rows
+grid-row: span 2;
+
+# Child: specific row start/end
+grid-row: 1 / 3;
+
+# Child: place in specific cell
+grid-column: 2; grid-row: 1;
+
+# Child: justify self
+justify-self: center;
+
+# Child: align self
+align-self: center;
+
+# Child: place self shorthand
+place-self: center;
+
+# Subgrid (inherit parent grid lines)
+grid-template-columns: subgrid;
+
+# Subgrid rows
+grid-template-rows: subgrid;
+
+# Responsive grid (no media queries)
+display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem;
+
+% css, container-queries, responsive
+
+# Define a container
+container-type: inline-size;
+
+# Define named container
+container-type: inline-size; container-name: card;
+
+# Container shorthand
+container: card / inline-size;
+
+# Query container width
+@container (min-width: 400px) { }
+
+# Query named container
+@container card (min-width: 400px) { }
+
+# Query container max-width
+@container (max-width: 600px) { }
+
+# Query container range
+@container (400px <= width <= 800px) { }
+
+# Container query units (cqw, cqh, cqi, cqb)
+font-size: 5cqi;
+
+# Media query: min-width (mobile first)
+@media (min-width: 768px) { }
+
+# Media query: max-width (desktop first)
+@media (max-width: 767px) { }
+
+# Media query: range syntax
+@media (768px <= width <= 1024px) { }
+
+# Media query: dark mode
+@media (prefers-color-scheme: dark) { }
+
+# Media query: light mode
+@media (prefers-color-scheme: light) { }
+
+# Media query: reduced motion
+@media (prefers-reduced-motion: reduce) { }
+
+# Media query: high contrast
+@media (prefers-contrast: more) { }
+
+# Media query: print
+@media print { }
+
+# Media query: landscape
+@media (orientation: landscape) { }
+
+# Media query: portrait
+@media (orientation: portrait) { }
+
+# Media query: hover capable device
+@media (hover: hover) { }
+
+# Media query: touch device (no hover)
+@media (hover: none) { }
+
+# Media query: pointer precision
+@media (pointer: coarse) { }
+
+# Common breakpoints
+/* sm: 640px, md: 768px, lg: 1024px, xl: 1280px, 2xl: 1536px */
+
+% css, variables, custom-properties
+
+# Define CSS variable
+--variable-name: value;
+
+# Use CSS variable
+property: var(--variable-name);
+
+# Use with fallback
+property: var(--variable-name, fallback);
+
+# Define in root (global)
+:root { --primary: #d65d0e; }
+
+# Define in element (scoped)
+.card { --padding: 1rem; }
+
+# Dark mode variables
+:root { --bg: #fff; --text: #000; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d2021; --text: #ebdbb2; } }
+
+# Gruvbox color palette variables
+:root { --bg: #1d2021; --bg1: #282828; --bg2: #3c3836; --fg: #ebdbb2; --red: #fb4934; --green: #b8bb26; --yellow: #fabd2f; --blue: #83a598; --purple: #d3869b; --aqua: #8ec07c; --orange: #d65d0e; --gray: #928374; }
+
+# Numeric variable with calc
+width: calc(var(--sidebar-width) + 2rem);
+
+# Variable in shorthand
+border: var(--border-width) solid var(--border-color);
+
+# Toggle pattern (0 or 1)
+--is-dark: 1; color: hsl(0 0% calc(var(--is-dark) * 100%));
+
+% css, typography, text
+
+# Font family
+font-family: "Inter", system-ui, sans-serif;
+
+# Font size
+font-size: 1rem;
+
+# Font size clamp (responsive)
+font-size: clamp(1rem, 2.5vw, 2rem);
+
+# Font weight
+font-weight: 700;
+
+# Font style italic
+font-style: italic;
+
+# Font variant
+font-variant-numeric: tabular-nums;
+
+# Line height
+line-height: 1.6;
+
+# Letter spacing
+letter-spacing: 0.05em;
+
+# Word spacing
+word-spacing: 0.1em;
+
+# Text align
+text-align: center;
+
+# Text align last line
+text-align-last: justify;
+
+# Text decoration
+text-decoration: underline;
+
+# Text decoration with style
+text-decoration: underline wavy #d65d0e;
+
+# Text underline offset
+text-underline-offset: 3px;
+
+# Text transform uppercase
+text-transform: uppercase;
+
+# Text transform lowercase
+text-transform: lowercase;
+
+# Text transform capitalize
+text-transform: capitalize;
+
+# Text indent
+text-indent: 2rem;
+
+# Text shadow
+text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+
+# Text overflow ellipsis (single line)
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+# Text overflow ellipsis (multi-line)
+display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+
+# Word break
+word-break: break-word;
+
+# Overflow wrap
+overflow-wrap: break-word;
+
+# Hyphens
+hyphens: auto;
+
+# Text wrap balance (headings)
+text-wrap: balance;
+
+# Text wrap pretty (paragraphs)
+text-wrap: pretty;
+
+# Font smooth (antialiasing)
+-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+
+# System font stack
+font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+# Monospace font stack
+font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+% css, colors, gradients
+
+# Hex color
+color: #fb4934;
+
+# RGB color
+color: rgb(251 73 52);
+
+# RGBA with opacity
+color: rgb(251 73 52 / 0.5);
+
+# HSL color
+color: hsl(6 97% 59%);
+
+# HSLA with opacity
+color: hsl(6 97% 59% / 0.5);
+
+# OKLCH color (perceptually uniform)
+color: oklch(0.65 0.25 30);
+
+# OKLCH with opacity
+color: oklch(0.65 0.25 30 / 0.5);
+
+# Color mix (blend two colors)
+color: color-mix(in oklch, #fb4934 60%, #282828);
+
+# Current color keyword
+border-color: currentColor;
+
+# Linear gradient
+background: linear-gradient(to right, #d65d0e, #fabd2f);
+
+# Linear gradient with angle
+background: linear-gradient(135deg, #d65d0e, #fabd2f);
+
+# Linear gradient multiple stops
+background: linear-gradient(to bottom, #1d2021 0%, #282828 50%, #3c3836 100%);
+
+# Radial gradient
+background: radial-gradient(circle, #d65d0e, #282828);
+
+# Conic gradient
+background: conic-gradient(#fb4934, #fabd2f, #b8bb26, #83a598, #d3869b, #fb4934);
+
+# Gradient text
+background: linear-gradient(135deg, #d65d0e, #fabd2f); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+
+# Repeating gradient
+background: repeating-linear-gradient(45deg, #282828 0px, #282828 10px, #3c3836 10px, #3c3836 20px);
+
+% css, animations, transitions
+
+# Transition single property
+transition: opacity 0.3s ease;
+
+# Transition multiple properties
+transition: opacity 0.3s ease, transform 0.3s ease;
+
+# Transition all properties
+transition: all 0.3s ease;
+
+# Transition with delay
+transition: opacity 0.3s ease 0.1s;
+
+# Transition timing functions
+/* ease | ease-in | ease-out | ease-in-out | linear | cubic-bezier(n,n,n,n) */
+
+# Custom cubic bezier
+transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+# Keyframe animation definition
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+# Keyframe with percentages
+@keyframes bounce { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+# Apply animation
+animation: fadeIn 0.5s ease forwards;
+
+# Animation with delay
+animation: fadeIn 0.5s ease 0.2s forwards;
+
+# Animation infinite loop
+animation: bounce 1s ease infinite;
+
+# Animation alternate direction
+animation: bounce 1s ease infinite alternate;
+
+# Animation play state
+animation-play-state: paused;
+
+# Animation fill mode
+animation-fill-mode: forwards;
+
+# Multiple animations
+animation: fadeIn 0.3s ease, slideUp 0.5s ease;
+
+# View transition (page transitions)
+view-transition-name: hero;
+
+# Scroll-driven animation
+animation-timeline: scroll();
+
+# Scroll-driven animation with range
+animation-timeline: scroll(); animation-range: 0% 100%;
+
+# Respect reduced motion preference
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+% css, transforms, effects
+
+# Translate (move)
+transform: translate(10px, 20px);
+
+# Translate X only
+transform: translateX(50%);
+
+# Translate Y only
+transform: translateY(-20px);
+
+# Scale
+transform: scale(1.5);
+
+# Scale X and Y separately
+transform: scale(1.5, 0.8);
+
+# Rotate
+transform: rotate(45deg);
+
+# Rotate 3D
+transform: rotate3d(1, 1, 0, 45deg);
+
+# Skew
+transform: skew(10deg, 5deg);
+
+# Multiple transforms
+transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+
+# Transform origin
+transform-origin: center;
+
+# Transform origin custom
+transform-origin: top left;
+
+# 3D perspective (on parent)
+perspective: 1000px;
+
+# 3D transform style
+transform-style: preserve-3d;
+
+# Backface visibility
+backface-visibility: hidden;
+
+# Box shadow
+box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+
+# Multiple box shadows
+box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+
+# Inset box shadow
+box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+
+# Filter blur
+filter: blur(4px);
+
+# Filter brightness
+filter: brightness(1.2);
+
+# Filter contrast
+filter: contrast(1.5);
+
+# Filter grayscale
+filter: grayscale(100%);
+
+# Filter sepia
+filter: sepia(80%);
+
+# Filter saturate
+filter: saturate(2);
+
+# Filter hue rotate
+filter: hue-rotate(90deg);
+
+# Filter drop shadow (follows shape)
+filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.5));
+
+# Multiple filters
+filter: brightness(1.1) contrast(1.2) saturate(1.3);
+
+# Backdrop filter (glass effect)
+backdrop-filter: blur(10px) saturate(180%);
+
+# Clip path circle
+clip-path: circle(50%);
+
+# Clip path polygon
+clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+
+# Clip path inset
+clip-path: inset(10px 20px 30px 40px round 10px);
+
+# Mix blend mode
+mix-blend-mode: multiply;
+
+# Opacity
+opacity: 0.8;
+
+% css, scroll, overflow
+
+# Scroll behavior smooth
+scroll-behavior: smooth;
+
+# Scroll snap container
+scroll-snap-type: x mandatory;
+
+# Scroll snap child
+scroll-snap-align: start;
+
+# Scroll snap stop
+scroll-snap-stop: always;
+
+# Scroll padding (for fixed headers)
+scroll-padding-top: 80px;
+
+# Scroll margin
+scroll-margin-top: 80px;
+
+# Scrollbar width
+scrollbar-width: thin;
+
+# Scrollbar color
+scrollbar-color: #504945 #1d2021;
+
+# Custom scrollbar (webkit)
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #1d2021; }
+::-webkit-scrollbar-thumb { background: #504945; border-radius: 4px; }
+
+# Overflow hidden
+overflow: hidden;
+
+# Overflow scroll
+overflow: auto;
+
+# Overflow X only
+overflow-x: auto;
+
+# Overflow Y only
+overflow-y: auto;
+
+# Overscroll behavior (prevent scroll chaining)
+overscroll-behavior: contain;
+
+# Hide scrollbar but keep scrollable
+scrollbar-width: none;
+::-webkit-scrollbar { display: none; }
+
+% css, logical-properties, modern
+
+# Margin block (top + bottom)
+margin-block: 1rem;
+
+# Margin inline (left + right)
+margin-inline: auto;
+
+# Padding block
+padding-block: 1rem;
+
+# Padding inline
+padding-inline: 1rem;
+
+# Margin block start (top in LTR)
+margin-block-start: 1rem;
+
+# Margin inline start (left in LTR)
+margin-inline-start: 1rem;
+
+# Border block
+border-block: 1px solid #3c3836;
+
+# Border inline
+border-inline: 1px solid #3c3836;
+
+# Inline size (width in LTR)
+inline-size: 100%;
+
+# Block size (height in LTR)
+block-size: 100vh;
+
+# Max inline size
+max-inline-size: 65ch;
+
+# Inset (top right bottom left logical)
+inset: 0;
+
+# Inset block
+inset-block: 0;
+
+# Inset inline
+inset-inline: 0;
+
+# Border radius logical
+border-start-start-radius: 8px;
+
+% css, utility, patterns
+
+# Center with margin auto
+margin-inline: auto;
+
+# Absolute center
+position: absolute; inset: 0; margin: auto;
+
+# Full viewport height (modern)
+min-height: 100dvh;
+
+# Full bleed (break out of container)
+width: 100vw; margin-inline: calc(50% - 50vw);
+
+# Aspect ratio
+aspect-ratio: 16 / 9;
+
+# Square aspect ratio
+aspect-ratio: 1;
+
+# Object fit cover (for images)
+object-fit: cover;
+
+# Object fit contain
+object-fit: contain;
+
+# Object position
+object-position: center top;
+
+# Visually hidden (accessible)
+position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+
+# Truncate text (single line)
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+# Line clamp (multi-line truncate)
+display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+
+# Sticky header
+position: sticky; top: 0; z-index: 10;
+
+# Content width with max
+width: min(100% - 2rem, 1200px); margin-inline: auto;
+
+# Pointer events none (click through)
+pointer-events: none;
+
+# User select none (prevent selection)
+user-select: none;
+
+# Accent color (form elements)
+accent-color: #d65d0e;
+
+# Color scheme
+color-scheme: light dark;
+
+# Content visibility (performance)
+content-visibility: auto;
+
+# Contain (performance isolation)
+contain: layout style paint;
+
+# Will change (GPU hint)
+will-change: transform;
+
+# Touch action
+touch-action: manipulation;
+
+# Isolation (create stacking context)
+isolation: isolate;
+
+# Resize element
+resize: both; overflow: auto;
+
+# Cursor pointer
+cursor: pointer;
+
+# Gap for flexbox/grid
+gap: 1rem;
+
+# Nesting (native CSS)
+.parent { color: red; & .child { color: blue; } &:hover { color: green; } }
+
+# Layer (cascade control)
+@layer base, components, utilities;
+@layer base { body { margin: 0; } }

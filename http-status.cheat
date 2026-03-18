@@ -1,0 +1,399 @@
+% http, status-codes, 1xx, informational
+
+# HTTP 100 Continue — Server received request headers, client should send body
+echo "100 Continue: The server has received the request headers and the client should proceed to send the request body."
+
+# HTTP 101 Switching Protocols — Server is switching protocols as requested (e.g., WebSocket)
+echo "101 Switching Protocols: The server is switching to the protocol specified in the Upgrade header (e.g., WebSocket)."
+
+# HTTP 102 Processing (WebDAV) — Server received and is processing, no response yet
+echo "102 Processing: The server has received and is processing the request, but no response is available yet (WebDAV)."
+
+# HTTP 103 Early Hints — Server sends preliminary headers before final response
+echo "103 Early Hints: Used to return some response headers before the final HTTP message, typically with Link headers for preloading."
+
+% http, status-codes, 2xx, success
+
+# HTTP 200 OK — Standard success response
+echo "200 OK: The request has succeeded. Response depends on the HTTP method used."
+
+# HTTP 201 Created — Resource successfully created (typically POST/PUT)
+echo "201 Created: The request has been fulfilled and a new resource has been created."
+
+# HTTP 202 Accepted — Request accepted but not yet processed (async)
+echo "202 Accepted: The request has been accepted for processing, but the processing has not been completed (async operations)."
+
+# HTTP 204 No Content — Success with no response body (typical for DELETE)
+echo "204 No Content: The server successfully processed the request but is not returning any content."
+
+# HTTP 206 Partial Content — Partial resource returned (Range header)
+echo "206 Partial Content: The server is delivering only part of the resource due to a Range header sent by the client."
+
+# HTTP 207 Multi-Status (WebDAV) — Multiple status codes for multiple operations
+echo "207 Multi-Status: Provides status for multiple independent operations (WebDAV). Response body is XML with individual status codes."
+
+# HTTP 208 Already Reported (WebDAV) — Members already enumerated in prior response
+echo "208 Already Reported: Used inside a DAV:propstat response to avoid enumerating internal members of multiple bindings repeatedly."
+
+% http, status-codes, 3xx, redirection
+
+# HTTP 301 Moved Permanently — Resource permanently moved, update bookmarks
+echo "301 Moved Permanently: The resource has been permanently moved to a new URL. Clients should update their bookmarks. Method may change to GET."
+
+# HTTP 302 Found — Resource temporarily at different URI
+echo "302 Found: The resource resides temporarily at a different URI. Client should continue using the original URI. Method may change to GET."
+
+# HTTP 303 See Other — Response can be found at different URI via GET
+echo "303 See Other: The response to the request can be found at another URI using a GET method. Typically used after POST."
+
+# HTTP 304 Not Modified — Resource not modified since last request (caching)
+echo "304 Not Modified: The resource has not been modified since the version specified by If-Modified-Since or If-None-Match headers."
+
+# HTTP 307 Temporary Redirect — Temporary redirect, method and body preserved
+echo "307 Temporary Redirect: The resource resides temporarily at a different URI. Unlike 302, the method and body are NOT changed."
+
+# HTTP 308 Permanent Redirect — Permanent redirect, method and body preserved
+echo "308 Permanent Redirect: The resource has been permanently moved. Unlike 301, the method and body are NOT changed."
+
+% http, status-codes, 4xx, client-error
+
+# HTTP 400 Bad Request — Malformed request syntax or invalid parameters
+echo "400 Bad Request: The server cannot process the request due to malformed syntax, invalid parameters, or deceptive routing."
+
+# HTTP 401 Unauthorized — Authentication required or credentials invalid
+echo "401 Unauthorized: Authentication is required. The client must provide valid credentials (e.g., Bearer token, Basic auth)."
+
+# HTTP 403 Forbidden — Server refuses to fulfill request (authorization failure)
+echo "403 Forbidden: The server understood the request but refuses to authorize it. Re-authenticating will not help."
+
+# HTTP 404 Not Found — Resource does not exist at the given URI
+echo "404 Not Found: The server cannot find the requested resource. The URI may be invalid or the resource may not exist."
+
+# HTTP 405 Method Not Allowed — HTTP method not supported for this resource
+echo "405 Method Not Allowed: The HTTP method is not allowed for the requested resource. Response must include Allow header listing valid methods."
+
+# HTTP 406 Not Acceptable — Resource cannot produce content matching Accept headers
+echo "406 Not Acceptable: The resource cannot generate content acceptable according to the Accept headers sent in the request."
+
+# HTTP 408 Request Timeout — Server timed out waiting for the request
+echo "408 Request Timeout: The server timed out waiting for the request. The client may repeat the request without modifications."
+
+# HTTP 409 Conflict — Request conflicts with current state of the resource
+echo "409 Conflict: The request could not be completed due to a conflict with the current state of the resource (e.g., edit conflict, duplicate)."
+
+# HTTP 410 Gone — Resource permanently removed, no forwarding address
+echo "410 Gone: The resource is no longer available and will not be available again. Unlike 404, this is permanent and intentional."
+
+# HTTP 411 Length Required — Content-Length header is required
+echo "411 Length Required: The server refuses the request because the Content-Length header is not defined and the server requires it."
+
+# HTTP 412 Precondition Failed — Precondition in headers evaluated to false
+echo "412 Precondition Failed: One or more conditions given in the request header fields evaluated to false (e.g., If-Match, If-Unmodified-Since)."
+
+# HTTP 413 Payload Too Large — Request body exceeds server limit
+echo "413 Payload Too Large: The request body is larger than the server is willing or able to process. May include Retry-After header."
+
+# HTTP 414 URI Too Long — Request URI exceeds server limit
+echo "414 URI Too Long: The URI provided was too long for the server to process. Often caused by excessive query string parameters."
+
+# HTTP 415 Unsupported Media Type — Content-Type or encoding not supported
+echo "415 Unsupported Media Type: The media format of the request is not supported by the server (e.g., sending XML when only JSON is accepted)."
+
+# HTTP 416 Range Not Satisfiable — Requested range cannot be served
+echo "416 Range Not Satisfiable: The range specified in the Range header cannot be fulfilled. The range may be outside the resource size."
+
+# HTTP 418 I'm a Teapot — RFC 2324 April Fools joke, server refuses to brew coffee
+echo "418 I'm a Teapot: The server refuses the attempt to brew coffee with a teapot (RFC 2324). An April Fools joke that became a real status code."
+
+# HTTP 422 Unprocessable Entity — Request well-formed but semantically invalid
+echo "422 Unprocessable Entity: The request is well-formed but contains semantic errors (e.g., validation failures). Common in REST APIs."
+
+# HTTP 423 Locked (WebDAV) — Resource is locked
+echo "423 Locked: The resource that is being accessed is locked (WebDAV)."
+
+# HTTP 425 Too Early — Server unwilling to process a request that might be replayed
+echo "425 Too Early: The server is unwilling to risk processing a request that might be replayed (related to TLS Early Data / 0-RTT)."
+
+# HTTP 426 Upgrade Required — Client should switch to a different protocol
+echo "426 Upgrade Required: The client should switch to a different protocol (specified in Upgrade header), e.g., TLS/1.0 or HTTP/2."
+
+# HTTP 428 Precondition Required — Request must be conditional (prevent lost updates)
+echo "428 Precondition Required: The server requires the request to be conditional (e.g., If-Match) to prevent lost update problems."
+
+# HTTP 429 Too Many Requests — Rate limit exceeded
+echo "429 Too Many Requests: The user has sent too many requests in a given time (rate limiting). Check Retry-After header."
+
+# HTTP 431 Request Header Fields Too Large — Headers exceed server limit
+echo "431 Request Header Fields Too Large: The server is unwilling to process the request because its header fields are too large."
+
+# HTTP 451 Unavailable For Legal Reasons — Blocked due to legal demand
+echo "451 Unavailable For Legal Reasons: The resource is unavailable due to legal demands (censorship, court order). Named after Fahrenheit 451."
+
+% http, status-codes, 5xx, server-error
+
+# HTTP 500 Internal Server Error — Generic server error, unhandled exception
+echo "500 Internal Server Error: A generic error when the server encounters an unexpected condition and no more specific message is suitable."
+
+# HTTP 501 Not Implemented — Server does not recognize the request method
+echo "501 Not Implemented: The server does not support the functionality required to fulfill the request (method not recognized)."
+
+# HTTP 502 Bad Gateway — Server received invalid response from upstream
+echo "502 Bad Gateway: The server, acting as a gateway or proxy, received an invalid response from an upstream server."
+
+# HTTP 503 Service Unavailable — Server temporarily overloaded or under maintenance
+echo "503 Service Unavailable: The server is temporarily unable to handle the request (overloaded or maintenance). Check Retry-After header."
+
+# HTTP 504 Gateway Timeout — Upstream server did not respond in time
+echo "504 Gateway Timeout: The server, acting as a gateway or proxy, did not receive a timely response from the upstream server."
+
+# HTTP 505 HTTP Version Not Supported — Server does not support the HTTP version
+echo "505 HTTP Version Not Supported: The server does not support the HTTP protocol version used in the request."
+
+# HTTP 507 Insufficient Storage (WebDAV) — Server unable to store representation
+echo "507 Insufficient Storage: The server is unable to store the representation needed to complete the request (WebDAV)."
+
+# HTTP 508 Loop Detected (WebDAV) — Infinite loop encountered processing request
+echo "508 Loop Detected: The server detected an infinite loop while processing the request (WebDAV)."
+
+# HTTP 511 Network Authentication Required — Client needs to authenticate for network access
+echo "511 Network Authentication Required: The client needs to authenticate to gain network access (e.g., captive portal)."
+
+% http, methods, reference
+
+# HTTP Methods — Show all standard HTTP methods with descriptions
+echo "GET     — Retrieve a resource (safe, idempotent, cacheable)
+POST    — Create a resource or trigger processing (not idempotent)
+PUT     — Replace a resource entirely (idempotent)
+PATCH   — Partially update a resource (not necessarily idempotent)
+DELETE  — Remove a resource (idempotent)
+HEAD    — Same as GET but returns only headers, no body (safe, idempotent)
+OPTIONS — Describe communication options for the target resource (safe)
+TRACE   — Echo back the received request for debugging (safe)"
+
+# HTTP GET — Retrieve resource, safe and idempotent
+echo "GET: Retrieves a representation of the specified resource. Safe (no side effects), idempotent, and cacheable. Should not have a request body."
+
+# HTTP POST — Create resource or trigger action, not idempotent
+echo "POST: Submit data to create a new resource or trigger server-side processing. Not idempotent — multiple identical requests may create duplicates."
+
+# HTTP PUT — Replace entire resource, idempotent
+echo "PUT: Replace the entire target resource with the request payload. Idempotent — multiple identical requests produce the same result."
+
+# HTTP PATCH — Partial update, not necessarily idempotent
+echo "PATCH: Apply partial modifications to a resource. Unlike PUT, only sends the changes. Not necessarily idempotent."
+
+# HTTP DELETE — Remove resource, idempotent
+echo "DELETE: Remove the specified resource. Idempotent — deleting an already-deleted resource should return 204 or 404."
+
+# HTTP HEAD — Headers only, no body
+echo "HEAD: Identical to GET but only returns headers, no response body. Used to check if a resource exists or has been modified."
+
+# HTTP OPTIONS — Describe allowed communication options
+echo "OPTIONS: Describes the communication options for the target resource. Used in CORS preflight requests. Returns Allow header."
+
+# HTTP TRACE — Echo request back for diagnostics
+echo "TRACE: Echoes back the received request so the client can see any modifications made by intermediate servers. Rarely used, security risk."
+
+% http, headers, reference
+
+# Common request headers reference
+echo "--- Common Request Headers ---
+Accept: application/json                    — Preferred response media types
+Accept-Encoding: gzip, deflate, br          — Accepted content encodings
+Accept-Language: en-US,en;q=0.9             — Preferred languages
+Authorization: Bearer <token>               — Authentication credentials
+Cache-Control: no-cache                     — Caching directives
+Content-Type: application/json              — Media type of request body
+Content-Length: 348                          — Size of request body in bytes
+Cookie: session=abc123                      — Previously stored cookies
+Host: example.com                           — Target host and port
+If-Match: \"etag-value\"                      — Conditional: only if ETag matches
+If-Modified-Since: Wed, 21 Oct 2015 07:28:00 GMT — Conditional: only if modified
+If-None-Match: \"etag-value\"                 — Conditional: only if ETag doesn't match
+Origin: https://example.com                 — Origin of cross-origin request
+Range: bytes=0-499                          — Request partial content
+Referer: https://example.com/page           — Previous page URL
+User-Agent: Mozilla/5.0 ...                 — Client identification
+X-Request-ID: uuid                          — Request tracking identifier"
+
+# Common response headers reference
+echo "--- Common Response Headers ---
+Access-Control-Allow-Origin: *              — CORS: allowed origins
+Access-Control-Allow-Methods: GET, POST     — CORS: allowed methods
+Access-Control-Allow-Headers: Content-Type  — CORS: allowed headers
+Access-Control-Max-Age: 86400               — CORS: preflight cache duration (seconds)
+Cache-Control: max-age=3600, public         — Caching directives
+Content-Type: application/json; charset=utf-8 — Response media type
+Content-Length: 1234                         — Response body size
+Content-Encoding: gzip                      — Content compression
+ETag: \"33a64df551425fcc55e4d42a148795d9f25f89d4\" — Resource version identifier
+Expires: Thu, 01 Dec 2025 16:00:00 GMT      — Response expiration date
+Last-Modified: Tue, 15 Nov 2024 12:45:26 GMT — Last modification date
+Location: https://example.com/new           — Redirect target URL
+Retry-After: 120                            — Seconds to wait before retry
+Set-Cookie: session=abc123; Path=/; HttpOnly — Set a cookie
+Strict-Transport-Security: max-age=31536000 — Enforce HTTPS
+Vary: Accept-Encoding, Origin               — Headers that affect caching
+WWW-Authenticate: Bearer realm=\"api\"        — Authentication method required
+X-Content-Type-Options: nosniff             — Prevent MIME sniffing
+X-Frame-Options: DENY                       — Prevent clickjacking"
+
+# CORS headers explained
+echo "--- CORS (Cross-Origin Resource Sharing) Headers ---
+Request:
+  Origin: https://app.example.com           — Where the request comes from
+  Access-Control-Request-Method: POST        — Preflight: intended method
+  Access-Control-Request-Headers: X-Custom   — Preflight: intended headers
+
+Response:
+  Access-Control-Allow-Origin: https://app.example.com  — Allowed origin (* for all)
+  Access-Control-Allow-Methods: GET, POST, PUT, DELETE  — Allowed methods
+  Access-Control-Allow-Headers: Content-Type, Authorization — Allowed headers
+  Access-Control-Expose-Headers: X-Custom    — Headers readable by client JS
+  Access-Control-Allow-Credentials: true     — Allow cookies/auth cross-origin
+  Access-Control-Max-Age: 86400              — Cache preflight for N seconds"
+
+% http, mime-types, content-type
+
+# Common MIME types reference
+echo "--- Common MIME Types ---
+Text:
+  text/plain                                — Plain text
+  text/html                                 — HTML document
+  text/css                                  — CSS stylesheet
+  text/javascript                           — JavaScript (legacy)
+  text/csv                                  — CSV data
+  text/xml                                  — XML document
+
+Application:
+  application/json                          — JSON data
+  application/xml                           — XML data
+  application/javascript                    — JavaScript
+  application/pdf                           — PDF document
+  application/zip                           — ZIP archive
+  application/gzip                          — Gzip archive
+  application/x-www-form-urlencoded         — Form data (default)
+  application/octet-stream                  — Binary data (generic)
+  application/ld+json                       — JSON-LD
+  application/graphql+json                  — GraphQL
+  application/x-protobuf                    — Protocol Buffers
+  application/msgpack                       — MessagePack
+
+Multipart:
+  multipart/form-data                       — File uploads, form data with files
+  multipart/byteranges                      — Multiple byte ranges
+
+Image:
+  image/jpeg                                — JPEG image
+  image/png                                 — PNG image
+  image/gif                                 — GIF image
+  image/svg+xml                             — SVG image
+  image/webp                                — WebP image
+  image/avif                                — AVIF image
+
+Audio/Video:
+  audio/mpeg                                — MP3 audio
+  audio/ogg                                 — OGG audio
+  video/mp4                                 — MP4 video
+  video/webm                                — WebM video
+
+Font:
+  font/woff                                 — WOFF font
+  font/woff2                                — WOFF2 font
+  font/ttf                                  — TrueType font
+  font/otf                                  — OpenType font"
+
+% http, curl, methods, testing
+
+# curl GET request
+curl -s -X GET "<url>"
+
+# curl GET with headers displayed
+curl -s -i -X GET "<url>"
+
+# curl GET with JSON Accept header
+curl -s -H "Accept: application/json" "<url>"
+
+# curl GET with authentication
+curl -s -H "Authorization: Bearer <token>" "<url>"
+
+# curl POST with JSON body
+curl -s -X POST -H "Content-Type: application/json" -d '<json_body>' "<url>"
+
+# curl POST with form data
+curl -s -X POST -d "key1=value1&key2=value2" "<url>"
+
+# curl POST with file upload (multipart)
+curl -s -X POST -F "file=@<file_path>" "<url>"
+
+# curl PUT replace resource
+curl -s -X PUT -H "Content-Type: application/json" -d '<json_body>' "<url>"
+
+# curl PATCH partial update
+curl -s -X PATCH -H "Content-Type: application/json" -d '<json_body>' "<url>"
+
+# curl DELETE resource
+curl -s -X DELETE "<url>"
+
+# curl HEAD — get headers only
+curl -s -I "<url>"
+
+# curl OPTIONS — check allowed methods (CORS preflight)
+curl -s -X OPTIONS -i "<url>"
+
+# curl TRACE (if server allows)
+curl -s -X TRACE "<url>"
+
+% http, curl, status-codes, debugging
+
+# curl — show only HTTP status code
+curl -s -o /dev/null -w "%{http_code}" "<url>"
+
+# curl — show status code and total time
+curl -s -o /dev/null -w "Status: %{http_code}\nTime: %{time_total}s\nSize: %{size_download} bytes\n" "<url>"
+
+# curl — verbose output with headers and SSL info
+curl -v "<url>"
+
+# curl — follow redirects and show all status codes
+curl -s -L -o /dev/null -w "%{http_code}" "<url>"
+
+# curl — follow redirects showing each hop
+curl -s -L -D - -o /dev/null "<url>"
+
+# curl — test with specific HTTP version (HTTP/2)
+curl -s --http2 -I "<url>"
+
+# curl — send request with custom headers
+curl -s -H "<header_name>: <header_value>" "<url>"
+
+# curl — send request with multiple custom headers
+curl -s -H "Accept: application/json" -H "Authorization: Bearer <token>" -H "X-Request-ID: <request_id>" "<url>"
+
+# curl — test endpoint with timeout
+curl -s --connect-timeout 5 --max-time 10 "<url>"
+
+# curl — send request through proxy
+curl -s -x "<proxy_url>" "<url>"
+
+# curl — test with cookie
+curl -s -b "session=<cookie_value>" "<url>"
+
+# curl — save and send cookies (session management)
+curl -s -c cookies.txt -b cookies.txt "<url>"
+
+# curl — test rate limiting (send N sequential requests)
+for i in $(seq 1 <count>); do echo "Request $i: $(curl -s -o /dev/null -w '%{http_code}' "<url>")"; done
+
+# curl — download file with progress bar
+curl -# -O "<url>"
+
+# curl — resume interrupted download
+curl -C - -O "<url>"
+
+# curl — test SSL/TLS certificate info
+curl -vI --stderr - "<url>" | grep -A6 'Server certificate'
+
+$ url: echo "https://httpbin.org/get"
+$ json_body: echo '{"key": "value"}'
+$ count: echo "10"
