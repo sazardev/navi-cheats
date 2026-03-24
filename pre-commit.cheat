@@ -1,0 +1,402 @@
+% pre-commit, install, setup
+
+# Install pre-commit (Python tool)
+pip install pre-commit
+pipx install pre-commit
+paru -S python-pre-commit
+
+# Install hooks in current repo (sets up .git/hooks/pre-commit)
+pre-commit install
+
+# Install all hook types
+pre-commit install --hook-type pre-commit
+pre-commit install --hook-type pre-push
+pre-commit install --hook-type commit-msg
+pre-commit install --hook-type post-commit
+pre-commit install --hook-type prepare-commit-msg
+
+# Install all hook types at once
+pre-commit install --install-hooks
+
+# Uninstall hooks from repo
+pre-commit uninstall
+
+# Show version
+pre-commit --version
+
+# Update all hooks to latest versions
+pre-commit autoupdate
+
+# Update specific hook repo
+pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks
+
+# Update and freeze to specific revision
+pre-commit autoupdate --freeze
+
+# Clean cache
+pre-commit clean
+
+# Show installed hook environments
+pre-commit gc
+
+% pre-commit, run, manual
+
+# Run all hooks on all files (ignores git staged status)
+pre-commit run --all-files
+
+# Run all hooks on staged files only (default)
+pre-commit run
+
+# Run specific hook on all files
+pre-commit run <hook_id> --all-files
+
+# Run specific hook on specific files
+pre-commit run <hook_id> --files <file1> <file2>
+
+# Run hooks on files from specific commit range
+pre-commit run --from-ref origin/main --to-ref HEAD
+
+# Run with verbose output
+pre-commit run --verbose --all-files
+
+# Run and show timing
+pre-commit run --show-diff-on-failure --all-files
+
+# Run in color mode
+pre-commit run --color always --all-files
+
+# Run skipping specific hooks
+SKIP=<hook_id> pre-commit run --all-files
+SKIP=gofmt,golangci-lint pre-commit run --all-files
+
+# Skip all hooks for a commit (emergency bypass)
+git commit --no-verify -m "message"
+SKIP=all git commit -m "message"
+
+# Run hooks on specific stage
+pre-commit run --hook-stage pre-push
+
+# Try hooks without triggering full run
+pre-commit try-repo <hook_repo_url>
+
+# Try specific hook from external repo
+pre-commit try-repo https://github.com/pre-commit/pre-commit-hooks --hook-id trailing-whitespace
+
+$ hook_id: pre-commit run --list-hooks 2>/dev/null || echo "" --- --header "Hook ID"
+
+% pre-commit, config, yaml, setup
+
+# Initialize a new .pre-commit-config.yaml
+pre-commit sample-config > .pre-commit-config.yaml
+
+# Minimal .pre-commit-config.yaml
+cat > .pre-commit-config.yaml << 'EOF'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+EOF
+
+# Install and run
+pre-commit install && pre-commit run --all-files
+
+# Full Go project .pre-commit-config.yaml
+cat > .pre-commit-config.yaml << 'EOF'
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  # General file hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+      - id: no-commit-to-branch
+        args: ['--branch', 'main', '--branch', 'master']
+
+  # Go formatting
+  - repo: https://github.com/dnephin/pre-commit-golang
+    rev: v0.5.1
+    hooks:
+      - id: go-fmt
+      - id: go-vet
+      - id: go-imports
+      - id: go-cyclo
+        args: [-over=20]
+      - id: go-build
+      - id: go-mod-tidy
+
+  # golangci-lint (fast, uses cache)
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v1.62.0
+    hooks:
+      - id: golangci-lint
+        args: ['--fix', '--timeout=5m']
+
+  # Conventional commits
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, test, chore, ci, build, perf]
+
+  # Secret detection
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+
+  # Shell scripts
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.8.0-1
+    hooks:
+      - id: shfmt
+        args: [-w, -s, -i, '4']
+EOF
+
+# Flutter/Dart project .pre-commit-config.yaml
+cat > .pre-commit-config.yaml << 'EOF'
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: no-commit-to-branch
+        args: [--branch, main]
+      - id: detect-private-key
+
+  # Dart/Flutter formatting and analysis
+  - repo: local
+    hooks:
+      - id: dart-format
+        name: dart format
+        entry: dart format --set-exit-if-changed .
+        language: system
+        types: [file]
+        files: \.dart$
+        pass_filenames: false
+
+      - id: flutter-analyze
+        name: flutter analyze
+        entry: flutter analyze --fatal-infos --fatal-warnings
+        language: system
+        types: [file]
+        files: \.dart$
+        pass_filenames: false
+
+      - id: flutter-test
+        name: flutter test
+        entry: flutter test
+        language: system
+        types: [file]
+        files: \.dart$
+        pass_filenames: false
+        stages: [pre-push]
+
+  # Conventional commits
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, test, chore, ci, build, perf]
+EOF
+
+% pre-commit, local-hooks, custom
+
+# Local hook (runs command from system PATH)
+cat >> .pre-commit-config.yaml << 'EOF'
+  - repo: local
+    hooks:
+      - id: my-custom-hook
+        name: My Custom Check
+        entry: ./scripts/check.sh
+        language: script
+        files: \.go$
+        pass_filenames: true
+EOF
+
+# Local hook language options:
+# system    — use system PATH (most common)
+# script    — run as shell script
+# python    — use Python from pre-commit env
+# node      — use Node from pre-commit env
+# golang    — use Go from pre-commit env
+# docker    — run in Docker container
+
+# Hook with arguments
+- id: golangci-lint
+  name: golangci-lint
+  entry: golangci-lint run --fix
+  language: system
+  types: [go]
+  pass_filenames: false
+
+# Hook that runs always (regardless of changed files)
+- id: go-mod-tidy
+  name: go mod tidy
+  entry: go mod tidy
+  language: system
+  pass_filenames: false
+  always_run: true
+
+# Hook running only on push stage
+- id: flutter-test
+  name: flutter test
+  entry: flutter test
+  language: system
+  stages: [pre-push]
+  pass_filenames: false
+
+# Hook with environment variables
+- id: my-hook
+  name: My Hook
+  entry: env MY_VAR=value ./script.sh
+  language: system
+
+# Hook that modifies files (must return 1 to trigger re-stage prompt)
+- id: go-fmt
+  name: go fmt
+  entry: gofmt -w
+  language: system
+  types: [go]
+
+# Conditional hook (only run if file exists)
+- id: flutter-test
+  name: flutter test
+  entry: bash -c '[ -f pubspec.yaml ] && flutter test || true'
+  language: system
+  pass_filenames: false
+
+# Hook with additional dependencies
+- id: my-python-hook
+  name: Python Check
+  entry: python scripts/check.py
+  language: python
+  additional_dependencies: [requests, pyyaml]
+
+% pre-commit, common-hooks, reference
+
+# pre-commit-hooks (general) — https://github.com/pre-commit/pre-commit-hooks
+# trailing-whitespace        — remove trailing whitespace
+# end-of-file-fixer          — ensure files end with newline
+# check-yaml                 — validate YAML syntax
+# check-json                 — validate JSON syntax
+# check-toml                 — validate TOML syntax
+# check-xml                  — validate XML syntax
+# check-merge-conflict       — detect unresolved merge conflicts
+# check-added-large-files    — prevent large files (--maxkb)
+# check-case-conflict        — detect case-insensitive filename conflicts
+# check-symlinks             — detect broken symlinks
+# check-executables-have-shebangs
+# check-shebang-scripts-are-executable
+# detect-private-key         — detect AWS/SSH/etc keys
+# no-commit-to-branch        — prevent direct commits to protected branches
+# mixed-line-ending          — normalize line endings
+# fix-byte-order-marker      — remove UTF-8 BOM
+# forbid-new-submodules      — prevent new submodules
+# pretty-format-json         — format JSON files
+
+# Security scanning hooks
+# detect-secrets             — Yelp's secret scanner
+# gitleaks                   — comprehensive secret scanner
+# trufflehog                 — deep secret scanning
+
+# Shell script hooks
+# shellcheck                 — shell script linter
+# shfmt                      — shell script formatter
+
+# Dockerfile hooks
+# hadolint                   — Dockerfile linter
+
+# YAML/JSON formatting
+# prettier                   — format JSON, YAML, Markdown, CSS, JS
+# yamllint                   — YAML linter
+
+# Commit message hooks
+# conventional-pre-commit    — enforce conventional commits format
+# commitlint                 — flexible commit message linting
+
+# Go hooks
+# golangci-lint              — Go linter
+# go-fmt, go-vet, go-build   — from dnephin/pre-commit-golang
+
+# Python hooks
+# black                      — Python formatter
+# isort                      — Python import sorter
+# flake8                     — Python linter
+# mypy                       — Python type checker
+
+% pre-commit, troubleshoot, tips
+
+# Run single hook in verbose mode (debug)
+pre-commit run <hook_id> --all-files --verbose
+
+# Check what files a hook would run on
+pre-commit run <hook_id> --all-files --dry-run 2>&1 | grep "Running hook"
+
+# View hook environment
+pre-commit run --show-diff-on-failure <hook_id> --all-files
+
+# Clear hook environments and reinstall
+pre-commit clean && pre-commit install --install-hooks
+
+# Force re-download hook repos
+pre-commit clean && pre-commit run --all-files
+
+# Check config file validity
+pre-commit validate-config
+
+# Check manifest of a hook repo
+pre-commit validate-manifest <path_to_hooks_repo>
+
+# Skip hooks in CI (if pre-commit is not configured for CI)
+PRE_COMMIT_ALLOW_NO_CONFIG=1 git commit -m "ci: message"
+
+# Run only on specific file types
+pre-commit run --all-files --files "*.go"
+
+# Debug why hook isn't matching files
+# Check: files pattern, types, exclude pattern
+pre-commit run <hook_id> --verbose --all-files 2>&1 | head -20
+
+# Show all configured hooks
+cat .pre-commit-config.yaml | grep "id:"
+
+# Common issues:
+# - hook not running: check `files` regex and `types` list
+# - hook slow: add `pass_filenames: false` and run whole project
+# - version mismatch: run `pre-commit autoupdate`
+# - cache issues: run `pre-commit clean` then reinstall

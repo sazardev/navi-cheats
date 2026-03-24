@@ -1,0 +1,387 @@
+% make, run, targets, basic
+
+# Run default target (first target or .DEFAULT_GOAL)
+make
+
+# Run specific target
+make <target>
+
+# Run multiple targets in sequence
+make <target1> <target2>
+
+# Run with specific Makefile
+make -f <Makefile> <target>
+
+# Run from specific directory
+make -C <directory> <target>
+
+# Dry run (show commands without executing)
+make -n <target>
+make --dry-run <target>
+
+# Run ignoring errors
+make -k <target>
+make --keep-going <target>
+
+# Run with N parallel jobs
+make -j <n> <target>
+
+# Run with max parallel jobs (auto)
+make -j <target>
+
+# Run silently (no command echo)
+make -s <target>
+make --silent <target>
+
+# Run with debug info
+make -d <target>
+
+# Run and always rebuild (ignore timestamps)
+make -B <target>
+make --always-make <target>
+
+# List all available targets (if .PHONY declared)
+make help
+
+# Show variables and their values
+make -p | grep -A1 "^<variable>"
+
+# Override variable from command line
+make <target> <VARIABLE>=<value>
+
+# Override multiple variables
+make <target> ENV=production DEBUG=false
+
+$ target: make -qp 2>/dev/null | awk -F':' '/^[a-zA-Z0-9][^$#\/\t=]*:([^=]|$)/ {split($1,A,/ /); for(i in A) print A[i]}' | sort -u --- --header "Target"
+
+% make, makefile, structure, syntax
+
+# Minimal Makefile structure
+cat > Makefile << 'EOF'
+.PHONY: all build test clean
+
+all: build
+
+build:
+	go build ./...
+
+test:
+	go test ./...
+
+clean:
+	rm -rf bin/
+EOF
+
+# Variable definition
+<VARIABLE> := <value>           # immediate assignment (evaluated now)
+<VARIABLE>  = <value>           # deferred assignment (evaluated at use)
+<VARIABLE> ?= <value>           # assign only if not already set
+<VARIABLE> += <value>           # append to existing value
+export <VARIABLE> := <value>    # export to shell environment
+
+# Automatic variables
+# $@  — target name
+# $<  — first prerequisite
+# $^  — all prerequisites
+# $*  — stem (matched by % in pattern rule)
+# $?  — prerequisites newer than target
+# $|  — order-only prerequisites
+# $(@D) — directory of target
+# $(@F) — filename of target
+
+# Pattern rules
+%.o: %.c
+	$(CC) -c $< -o $@
+
+# Static pattern rules
+$(OBJECTS): %.o: %.c
+	$(CC) -c $< -o $@
+
+# Phony targets (not real files)
+.PHONY: build test clean run lint fmt help
+
+# Default goal
+.DEFAULT_GOAL := help
+
+# Suppress command echo with @
+build:
+	@echo "Building..."
+	@go build ./...
+
+# Continue on error with -
+clean:
+	-rm -rf bin/
+	-rm -rf dist/
+
+# Multi-line recipe
+deploy:
+	@echo "Deploying..."
+	@docker build -t myapp . && \
+	 docker push myapp && \
+	 kubectl rollout restart deployment/myapp
+
+# Conditional
+ifeq ($(ENV), production)
+	FLAGS := -ldflags="-s -w"
+else
+	FLAGS :=
+endif
+
+# Include other Makefiles
+include .env.mk
+-include local.mk    # dash = don't error if missing
+
+# Check required variables
+check-%:
+	@: $(if $(value $*),,$(error Variable $* is required))
+
+build: check-VERSION
+
+% make, go-project, recipes
+
+# Complete Go project Makefile
+cat > Makefile << 'EOF'
+# Project metadata
+APP_NAME    := <app_name>
+MODULE      := $(shell go list -m)
+VERSION     := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+BUILD_TIME  := $(shell date -u +"%Y-%m-%dT%H:%M:%SZ")
+COMMIT_SHA  := $(shell git rev-parse --short HEAD 2>/dev/null || echo "none")
+GO_VERSION  := $(shell go version | awk '{print $$3}')
+
+# Directories
+BIN_DIR     := bin
+DIST_DIR    := dist
+CMD_DIR     := cmd/$(APP_NAME)
+
+# Build flags
+LDFLAGS     := -ldflags="\
+	-X main.Version=$(VERSION) \
+	-X main.BuildTime=$(BUILD_TIME) \
+	-X main.CommitSHA=$(COMMIT_SHA) \
+	-s -w"
+
+# Tools
+GOLANGCI    := golangci-lint
+AIR         := air
+
+.PHONY: all build run test lint fmt clean help \
+        build-linux build-darwin build-windows \
+        docker-build docker-push release
+
+.DEFAULT_GOAL := help
+
+## help: Show this help message
+help:
+	@echo "Usage: make [target]"
+	@echo ""
+	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*?##/ {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+## build: Build binary for current OS
+build:
+	@mkdir -p $(BIN_DIR)
+	go build $(LDFLAGS) -o $(BIN_DIR)/$(APP_NAME) ./$(CMD_DIR)/...
+
+## run: Run the application
+run:
+	go run ./$(CMD_DIR)/...
+
+## dev: Run with hot reload (air)
+dev:
+	$(AIR)
+
+## test: Run all tests
+test:
+	go test -v -race -count=1 ./...
+
+## test-cover: Run tests with coverage report
+test-cover:
+	go test -race -coverprofile=coverage.out ./...
+	go tool cover -html=coverage.out -o coverage.html
+	@echo "Coverage report: coverage.html"
+
+## lint: Run linters
+lint:
+	$(GOLANGCI) run ./...
+
+## fmt: Format code
+fmt:
+	go fmt ./...
+	goimports -w .
+
+## tidy: Tidy go modules
+tidy:
+	go mod tidy
+	go mod verify
+
+## vet: Run go vet
+vet:
+	go vet ./...
+
+## generate: Run code generation
+generate:
+	go generate ./...
+
+## clean: Remove build artifacts
+clean:
+	@rm -rf $(BIN_DIR) $(DIST_DIR) coverage.out coverage.html
+
+## build-linux: Build for Linux amd64
+build-linux:
+	GOOS=linux GOARCH=amd64 go build $(LDFLAGS) -o $(DIST_DIR)/$(APP_NAME)-linux-amd64 ./$(CMD_DIR)/...
+
+## build-darwin: Build for macOS arm64
+build-darwin:
+	GOOS=darwin GOARCH=arm64 go build $(LDFLAGS) -o $(DIST_DIR)/$(APP_NAME)-darwin-arm64 ./$(CMD_DIR)/...
+
+## build-windows: Build for Windows amd64
+build-windows:
+	GOOS=windows GOARCH=amd64 go build $(LDFLAGS) -o $(DIST_DIR)/$(APP_NAME)-windows-amd64.exe ./$(CMD_DIR)/...
+
+## release: Build all platforms
+release: clean build-linux build-darwin build-windows
+	@echo "Binaries in $(DIST_DIR)/"
+
+## docker-build: Build Docker image
+docker-build:
+	docker build -t $(APP_NAME):$(VERSION) .
+
+## docker-push: Push Docker image
+docker-push:
+	docker push $(APP_NAME):$(VERSION)
+
+## ci: Run full CI pipeline
+ci: tidy vet lint test build
+EOF
+
+# Run the help target (shows all documented targets)
+make help
+
+# Inject version info into binary at build time
+go build -ldflags="-X main.Version=$(git describe --tags)" -o bin/app ./cmd/app
+
+# Run tests with coverage threshold
+go test -coverprofile=coverage.out ./... && \
+  go tool cover -func=coverage.out | grep total | awk '{if ($3+0 < 80) {print "Coverage below 80%"; exit 1}}'
+
+% make, variables, functions
+
+# Built-in functions
+$(shell <command>)              # run shell command
+$(wildcard *.go)                # glob pattern matching
+$(patsubst %.go,%.o,$(FILES))  # pattern substitution
+$(subst from,to,text)          # string substitution
+$(filter %.go,$(FILES))        # filter matching words
+$(filter-out %.go,$(FILES))    # filter out matching words
+$(sort $(LIST))                 # sort and deduplicate
+$(word n,$(LIST))               # nth word
+$(words $(LIST))                # word count
+$(firstword $(LIST))            # first word
+$(lastword $(LIST))             # last word
+$(dir <path>)                   # directory part
+$(notdir <path>)                # filename part
+$(basename <path>)              # strip extension
+$(suffix <path>)                # extension
+$(addprefix prefix,$(LIST))     # add prefix to each
+$(addsuffix suffix,$(LIST))     # add suffix to each
+$(join $(LIST1),$(LIST2))       # join two lists
+$(abspath <path>)               # absolute path
+$(realpath <path>)              # real path (resolves symlinks)
+$(error message)                # abort with error
+$(warning message)              # print warning
+$(info message)                 # print info
+$(call func,arg1,arg2)          # call user-defined function
+$(origin VAR)                   # where variable came from
+$(flavor VAR)                   # recursive or simple
+$(foreach var,list,text)        # iterate over list
+
+# User-defined function
+define greet
+    @echo "Hello, $(1)! You are $(2) years old."
+endef
+
+say-hello:
+    $(call greet,World,42)
+
+# Foreach example
+PLATFORMS := linux darwin windows
+build-all:
+    $(foreach p,$(PLATFORMS),GOOS=$(p) go build -o bin/app-$(p) ./...;)
+
+# Conditional functions
+$(if condition,then,else)
+$(or cond1,cond2,cond3)
+$(and cond1,cond2)
+
+% make, flutter-project, recipes
+
+# Flutter project Makefile
+cat > Makefile << 'EOF'
+.PHONY: get clean build-apk build-aab build-ios build-web run test lint fmt help
+
+APP_NAME    := <app_name>
+FLAVOR      ?= dev
+ENV_FILE    ?= .env.$(FLAVOR)
+
+.DEFAULT_GOAL := help
+
+help:
+	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*?##/ {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+## get: Install dependencies
+get:
+	flutter pub get
+
+## gen: Run code generation
+gen:
+	dart run build_runner build --delete-conflicting-outputs
+
+## gen-watch: Watch and generate code
+gen-watch:
+	dart run build_runner watch --delete-conflicting-outputs
+
+## run: Run on connected device
+run:
+	flutter run --flavor $(FLAVOR) -t lib/main_$(FLAVOR).dart --dart-define-from-file=$(ENV_FILE)
+
+## run-web: Run on Chrome
+run-web:
+	flutter run -d chrome --dart-define-from-file=$(ENV_FILE)
+
+## test: Run all tests
+test:
+	flutter test --coverage
+
+## lint: Analyze code
+lint:
+	flutter analyze --fatal-infos --fatal-warnings
+
+## fmt: Format code
+fmt:
+	dart format .
+
+## clean: Clean build artifacts
+clean:
+	flutter clean
+	rm -rf .dart_tool/ coverage/
+
+## build-apk: Build APK
+build-apk:
+	flutter build apk --flavor $(FLAVOR) -t lib/main_$(FLAVOR).dart \
+	  --dart-define-from-file=$(ENV_FILE) \
+	  --obfuscate --split-debug-info=debug/
+
+## build-aab: Build App Bundle
+build-aab:
+	flutter build appbundle --flavor $(FLAVOR) -t lib/main_$(FLAVOR).dart \
+	  --dart-define-from-file=$(ENV_FILE) \
+	  --obfuscate --split-debug-info=debug/
+
+## build-web: Build web
+build-web:
+	flutter build web --dart-define-from-file=$(ENV_FILE) \
+	  --web-renderer=canvaskit --release
+
+## ci: Full CI pipeline
+ci: get lint test build-apk
+EOF

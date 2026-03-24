@@ -1,0 +1,530 @@
+% task, run, basic, taskfile
+
+# Run default task
+task
+
+# Run specific task
+task <task_name>
+
+# Run multiple tasks
+task <task1> <task2>
+
+# List all available tasks
+task --list
+task -l
+
+# List all tasks including private (prefixed with _)
+task --list-all
+task -a
+
+# Run task with variable override
+task <task_name> VAR=<value>
+
+# Dry run (show commands without executing)
+task --dry <task_name>
+task -n <task_name>
+
+# Run task from specific directory
+task --dir <directory> <task_name>
+
+# Run task from specific Taskfile
+task --taskfile <Taskfile.yml> <task_name>
+
+# Run with verbose output
+task --verbose <task_name>
+task -v <task_name>
+
+# Force run (ignore up-to-date checks)
+task --force <task_name>
+task -f <task_name>
+
+# Run with N parallel goroutines
+task --concurrency <n> <task_name>
+
+# Watch task (re-run on file changes)
+task --watch <task_name>
+task -w <task_name>
+
+# Watch with specific interval
+task --watch --interval 2s <task_name>
+
+# Output mode
+task --output interleaved <task_name>
+task --output group <task_name>
+task --output prefixed <task_name>
+
+# Show task summary
+task --summary <task_name>
+
+# Run silently
+task --silent <task_name>
+task -s <task_name>
+
+# Install task (go-task)
+go install github.com/go-task/task/v3/cmd/task@latest
+
+# Install task via package manager
+paru -S go-task-bin
+
+# Show task version
+task --version
+
+$ task_name: task --list 2>/dev/null | tail -n +2 | awk '{print $2}' --- --header "Task"
+
+% task, taskfile, structure, syntax
+
+# Initialize a new Taskfile
+task --init
+
+# Minimal Taskfile.yml
+cat > Taskfile.yml << 'EOF'
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task: build
+
+  build:
+    desc: Build the application
+    cmds:
+      - go build ./...
+
+  test:
+    desc: Run tests
+    cmds:
+      - go test ./...
+
+  clean:
+    desc: Clean artifacts
+    cmds:
+      - rm -rf bin/ dist/
+EOF
+
+# Task with dependencies
+build:
+  desc: Build binary
+  deps: [fmt, lint]
+  cmds:
+    - go build -o bin/app ./cmd/app
+
+# Task with parallel dependencies
+build:
+  deps:
+    - task: generate
+    - task: lint
+  cmds:
+    - go build ./...
+
+# Task variables (local scope)
+build:
+  vars:
+    OUTPUT: bin/app
+    FLAGS: -ldflags="-s -w"
+  cmds:
+    - go build {{.FLAGS}} -o {{.OUTPUT}} ./...
+
+# Global variables
+vars:
+  APP_NAME: myapp
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo "dev"
+  BUILD_TIME:
+    sh: date -u +"%Y-%m-%dT%H:%M:%SZ"
+  COMMIT_SHA:
+    sh: git rev-parse --short HEAD 2>/dev/null || echo "none"
+  GO_VERSION:
+    sh: go version | awk '{print $3}'
+
+# Environment variables
+env:
+  CGO_ENABLED: "0"
+  GOPROXY: "https://proxy.golang.org,direct"
+
+# Task with environment variables
+build:
+  env:
+    GOOS: linux
+    GOARCH: amd64
+  cmds:
+    - go build -o bin/app-linux-amd64 ./...
+
+# Environment from .env file
+dotenv: ['.env', '.env.local']
+
+# Silent task (no command echo)
+fmt:
+  silent: true
+  cmds:
+    - go fmt ./...
+
+# Internal task (not shown in list, use _ prefix or internal: true)
+_check-deps:
+  internal: true
+  cmds:
+    - which golangci-lint || (echo "golangci-lint not installed" && exit 1)
+
+# Task with preconditions
+deploy:
+  preconditions:
+    - sh: "[ -f bin/app ]"
+      msg: "Binary not found, run 'task build' first"
+    - sh: "git diff --quiet"
+      msg: "Working tree is dirty, commit changes first"
+  cmds:
+    - ./scripts/deploy.sh
+
+# Task with status check (up-to-date detection)
+build:
+  sources:
+    - '**/*.go'
+    - go.mod
+    - go.sum
+  generates:
+    - bin/app
+  cmds:
+    - go build -o bin/app ./...
+
+# Task with method (checksum, timestamp, none)
+build:
+  method: checksum
+  sources:
+    - '**/*.go'
+  generates:
+    - bin/app
+  cmds:
+    - go build -o bin/app ./...
+
+# Task with prompt (interactive confirmation)
+deploy:
+  prompt: "Deploy to production?"
+  cmds:
+    - ./deploy.sh prod
+
+# Task aliases
+build:
+  aliases: [b, compile]
+  cmds:
+    - go build ./...
+
+# Run commands in specific directory
+build:
+  dir: ./backend
+  cmds:
+    - go build ./...
+
+# Platform-specific tasks
+build:
+  platforms: [linux, darwin]
+  cmds:
+    - go build ./...
+
+build-windows:
+  platforms: [windows]
+  cmds:
+    - go build ./...
+
+# Ignore errors
+clean:
+  cmds:
+    - cmd: rm -rf bin/
+      ignore_error: true
+
+# Task with label (for output grouping)
+build:
+  label: "build-{{.OS}}"
+  cmds:
+    - go build ./...
+
+# Looping over items
+test:
+  cmds:
+    - for: ['unit', 'integration', 'e2e']
+      cmd: go test ./tests/{{.ITEM}}/...
+
+# Looping over files
+fmt:
+  cmds:
+    - for:
+        glob: '**/*.go'
+      cmd: gofmt -w {{.ITEM}}
+
+# Include other Taskfiles
+includes:
+  docker:
+    taskfile: ./docker/Taskfile.yml
+    dir: ./docker
+  infra:
+    taskfile: ./infra/Taskfile.yml
+    optional: true
+
+% task, go-project, complete-taskfile
+
+# Complete Go project Taskfile
+cat > Taskfile.yml << 'EOF'
+version: '3'
+
+vars:
+  APP_NAME: <app_name>
+  CMD_DIR: cmd/{{.APP_NAME}}
+  BIN_DIR: bin
+  DIST_DIR: dist
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo "dev"
+  BUILD_TIME:
+    sh: date -u +"%Y-%m-%dT%H:%M:%SZ"
+  COMMIT_SHA:
+    sh: git rev-parse --short HEAD 2>/dev/null || echo "none"
+  LDFLAGS: >-
+    -ldflags="-X main.Version={{.VERSION}}
+    -X main.BuildTime={{.BUILD_TIME}}
+    -X main.CommitSHA={{.COMMIT_SHA}}
+    -s -w"
+
+env:
+  CGO_ENABLED: "0"
+
+tasks:
+  default:
+    desc: Show available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  # ── Development ─────────────────────────────────────────────
+  run:
+    desc: Run application
+    cmds:
+      - go run ./{{.CMD_DIR}}/...
+
+  dev:
+    desc: Run with hot reload (air)
+    cmds:
+      - air
+
+  # ── Build ────────────────────────────────────────────────────
+  build:
+    desc: Build binary for current OS
+    deps: [tidy]
+    sources:
+      - '**/*.go'
+      - go.mod
+    generates:
+      - '{{.BIN_DIR}}/{{.APP_NAME}}'
+    cmds:
+      - mkdir -p {{.BIN_DIR}}
+      - go build {{.LDFLAGS}} -o {{.BIN_DIR}}/{{.APP_NAME}} ./{{.CMD_DIR}}/...
+
+  build:linux:
+    desc: Build for Linux amd64
+    env:
+      GOOS: linux
+      GOARCH: amd64
+    cmds:
+      - mkdir -p {{.DIST_DIR}}
+      - go build {{.LDFLAGS}} -o {{.DIST_DIR}}/{{.APP_NAME}}-linux-amd64 ./{{.CMD_DIR}}/...
+
+  build:darwin:
+    desc: Build for macOS arm64
+    env:
+      GOOS: darwin
+      GOARCH: arm64
+    cmds:
+      - mkdir -p {{.DIST_DIR}}
+      - go build {{.LDFLAGS}} -o {{.DIST_DIR}}/{{.APP_NAME}}-darwin-arm64 ./{{.CMD_DIR}}/...
+
+  build:windows:
+    desc: Build for Windows amd64
+    env:
+      GOOS: windows
+      GOARCH: amd64
+    cmds:
+      - mkdir -p {{.DIST_DIR}}
+      - go build {{.LDFLAGS}} -o {{.DIST_DIR}}/{{.APP_NAME}}-windows-amd64.exe ./{{.CMD_DIR}}/...
+
+  release:
+    desc: Build all platforms
+    deps: [build:linux, build:darwin, build:windows]
+    cmds:
+      - ls -lh {{.DIST_DIR}}/
+
+  # ── Quality ──────────────────────────────────────────────────
+  fmt:
+    desc: Format code
+    cmds:
+      - go fmt ./...
+      - goimports -w . 2>/dev/null || true
+
+  lint:
+    desc: Run linters
+    cmds:
+      - golangci-lint run ./...
+
+  vet:
+    desc: Run go vet
+    cmds:
+      - go vet ./...
+
+  # ── Testing ──────────────────────────────────────────────────
+  test:
+    desc: Run all tests
+    cmds:
+      - go test -v -race -count=1 ./...
+
+  test:cover:
+    desc: Run tests with coverage
+    cmds:
+      - go test -race -coverprofile=coverage.out ./...
+      - go tool cover -html=coverage.out -o coverage.html
+      - go tool cover -func=coverage.out | tail -1
+
+  test:unit:
+    desc: Run unit tests only
+    cmds:
+      - go test -short ./...
+
+  test:integration:
+    desc: Run integration tests
+    cmds:
+      - go test -run Integration ./...
+
+  # ── Module ───────────────────────────────────────────────────
+  tidy:
+    desc: Tidy go modules
+    cmds:
+      - go mod tidy
+      - go mod verify
+
+  generate:
+    desc: Run go generate
+    cmds:
+      - go generate ./...
+
+  # ── Docker ───────────────────────────────────────────────────
+  docker:build:
+    desc: Build Docker image
+    cmds:
+      - docker build -t {{.APP_NAME}}:{{.VERSION}} .
+
+  docker:run:
+    desc: Run Docker container
+    cmds:
+      - docker run --rm -p 8080:8080 {{.APP_NAME}}:{{.VERSION}}
+
+  # ── Clean ────────────────────────────────────────────────────
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf {{.BIN_DIR}} {{.DIST_DIR}} coverage.out coverage.html
+
+  # ── CI ───────────────────────────────────────────────────────
+  ci:
+    desc: Full CI pipeline
+    cmds:
+      - task: tidy
+      - task: vet
+      - task: lint
+      - task: test
+      - task: build
+EOF
+
+% task, flutter-project, taskfile
+
+# Flutter project Taskfile
+cat > Taskfile.yml << 'EOF'
+version: '3'
+
+vars:
+  FLAVOR: '{{.FLAVOR | default "dev"}}'
+  ENV_FILE: .env.{{.FLAVOR}}
+
+tasks:
+  get:
+    desc: Install dependencies
+    cmds:
+      - flutter pub get
+
+  gen:
+    desc: Run code generation
+    cmds:
+      - dart run build_runner build --delete-conflicting-outputs
+
+  gen:watch:
+    desc: Watch and generate code
+    cmds:
+      - dart run build_runner watch --delete-conflicting-outputs
+
+  run:
+    desc: Run on device (FLAVOR=dev|staging|prod)
+    cmds:
+      - flutter run --flavor {{.FLAVOR}} -t lib/main_{{.FLAVOR}}.dart
+          --dart-define-from-file={{.ENV_FILE}}
+
+  run:web:
+    desc: Run on Chrome
+    cmds:
+      - flutter run -d chrome --dart-define-from-file={{.ENV_FILE}}
+
+  run:android:
+    desc: Run on Android device
+    cmds:
+      - flutter run -d $(flutter devices --machine | jq -r '.[] | select(.targetPlatform | contains("android")) | .id' | head -1)
+          --flavor {{.FLAVOR}} -t lib/main_{{.FLAVOR}}.dart
+
+  test:
+    desc: Run all tests
+    cmds:
+      - flutter test --coverage
+
+  lint:
+    desc: Analyze code
+    cmds:
+      - flutter analyze --fatal-infos --fatal-warnings
+
+  fmt:
+    desc: Format code
+    cmds:
+      - dart format .
+
+  clean:
+    desc: Clean build artifacts
+    cmds:
+      - flutter clean
+      - cmd: rm -rf .dart_tool/ coverage/
+        ignore_error: true
+
+  build:apk:
+    desc: Build APK (FLAVOR=dev|staging|prod)
+    cmds:
+      - flutter build apk --flavor {{.FLAVOR}} -t lib/main_{{.FLAVOR}}.dart
+          --dart-define-from-file={{.ENV_FILE}}
+          --obfuscate --split-debug-info=debug/
+
+  build:aab:
+    desc: Build App Bundle
+    cmds:
+      - flutter build appbundle --flavor {{.FLAVOR}} -t lib/main_{{.FLAVOR}}.dart
+          --dart-define-from-file={{.ENV_FILE}}
+          --obfuscate --split-debug-info=debug/
+
+  build:web:
+    desc: Build web
+    cmds:
+      - flutter build web --dart-define-from-file={{.ENV_FILE}}
+          --web-renderer=canvaskit --release
+
+  build:ios:
+    desc: Build iOS
+    cmds:
+      - flutter build ipa --flavor {{.FLAVOR}} -t lib/main_{{.FLAVOR}}.dart
+          --dart-define-from-file={{.ENV_FILE}}
+          --obfuscate --split-debug-info=debug/
+
+  ci:
+    desc: Full CI pipeline
+    cmds:
+      - task: get
+      - task: lint
+      - task: test
+      - task: build:apk
+EOF

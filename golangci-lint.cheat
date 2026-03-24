@@ -1,0 +1,379 @@
+% golangci-lint, run, basic
+
+# Run linter on current package and all subpackages
+golangci-lint run
+
+# Run on specific path
+golangci-lint run <path>/...
+
+# Run on specific files
+golangci-lint run <file1.go> <file2.go>
+
+# Run with verbose output
+golangci-lint run -v
+
+# Run and show statistics
+golangci-lint run --show-stats
+
+# Run with specific timeout (default 1m)
+golangci-lint run --timeout <timeout>
+
+# Run without cache
+golangci-lint run --no-config
+
+# Run disabling all linters then enabling specific ones
+golangci-lint run --disable-all --enable=<linter1>,<linter2>
+
+# Run enabling additional linters (on top of defaults)
+golangci-lint run --enable=<linter>
+
+# Run disabling specific linters
+golangci-lint run --disable=<linter>
+
+# Run only on new code (changed since branch)
+golangci-lint run --new-from-rev=<branch>
+
+# Run only on new code (changed since last commit)
+golangci-lint run --new-from-rev=HEAD~1
+
+# Run only on files changed vs main
+golangci-lint run --new-from-rev=origin/main
+
+# Run only on new code (since last git push)
+golangci-lint run --new
+
+# Run with specific output format
+golangci-lint run --out-format=colored-line-number
+golangci-lint run --out-format=json
+golangci-lint run --out-format=checkstyle
+golangci-lint run --out-format=github-actions
+golangci-lint run --out-format=junit-xml
+
+# Fix auto-fixable issues
+golangci-lint run --fix
+
+# Run in parallel with N workers
+golangci-lint run --concurrency <n>
+
+# Run with max issues shown (0 = unlimited)
+golangci-lint run --max-issues-per-linter 0 --max-same-issues 0
+
+# Show only errors (no warnings)
+golangci-lint run --severity=error
+
+# Run and output to file
+golangci-lint run --out-format=json > lint-report.json
+
+# Run with memory limit
+golangci-lint run --memory-limit-mb <mb>
+
+# Show version
+golangci-lint version
+
+# Show help
+golangci-lint help linters
+
+$ linter: golangci-lint linters 2>/dev/null | grep -E "^\s+\w+" | awk '{print $1}' | head -40 --- --header "Linter"
+$ timeout: echo -e "1m\n2m\n5m\n10m" --- --header "Timeout"
+$ branch: git branch -r 2>/dev/null | sed 's/origin\///' | grep -v HEAD --- --header "Branch"
+$ n: echo -e "1\n2\n4\n8" --- --header "Workers"
+$ mb: echo -e "512\n1024\n2048\n4096" --- --header "Memory (MB)"
+
+% golangci-lint, linters, available
+
+# List all available linters
+golangci-lint linters
+
+# List enabled linters
+golangci-lint linters --enable-all 2>/dev/null | grep "enabled"
+
+# List disabled linters
+golangci-lint linters | grep "disabled"
+
+# Essential linters by category:
+
+# Bugs / Correctness
+# errcheck       — check unchecked errors
+# gosimple       — simplify code suggestions
+# govet          — go vet (official)
+# ineffassign    — detect unused assignments
+# staticcheck    — static analysis (SA, S, ST, QF checks)
+# unused         — find unused code
+# bodyclose      — check http response body is closed
+# contextcheck   — check context is passed correctly
+# nilerr         — check nil error returns
+
+# Style / Formatting
+# gofmt          — go fmt
+# goimports      — gofmt + import management
+# gofumpt        — stricter gofmt
+# revive         — fast, configurable go linter
+# godot          — check comment periods
+# godox          — check TODO/FIXME/BUG comments
+# misspell       — spell check in comments/strings
+# whitespace     — whitespace checks
+
+# Complexity
+# cyclop         — cyclomatic complexity
+# funlen         — function length
+# gocognit       — cognitive complexity
+# gocyclo        — cyclomatic complexity
+# maintidx       — maintainability index
+# nestif         — deeply nested ifs
+
+# Performance
+# prealloc       — find slice declarations that could be preallocated
+# perfsprint     — check fmt.Sprintf that can be replaced
+# noctx          — find http requests without context
+
+# Security
+# gosec          — security problems (G101-G601)
+# exhaustive     — check exhaustiveness of enum switches
+
+# Testing
+# thelper        — test helper functions
+# testifylint    — testify assertions
+# tparallel      — detect missing t.Parallel()
+
+# Go idioms
+# errorlint      — find error wrapping issues
+# wrapcheck      — check that errors are wrapped
+# goerr113       — check error definitions
+# nolintlint     — check nolint directives are correct
+# exhaustruct    — check struct field initialization
+# ireturn        — accept interfaces, return concrete types
+
+% golangci-lint, config, setup
+
+# Initialize config file
+golangci-lint init
+
+# Show effective config
+golangci-lint config path
+
+# Minimal .golangci.yml
+cat > .golangci.yml << 'EOF'
+run:
+  timeout: 5m
+  go: '1.21'
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gofmt
+    - goimports
+    - revive
+    - bodyclose
+    - contextcheck
+    - errorlint
+    - gosec
+    - misspell
+    - prealloc
+    - noctx
+
+linters-settings:
+  govet:
+    enable-all: true
+  revive:
+    rules:
+      - name: exported
+        severity: warning
+  misspell:
+    locale: US
+  gosec:
+    excludes:
+      - G104  # unhandled errors (covered by errcheck)
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec
+    - path: main\.go
+      linters:
+        - exhaustruct
+EOF
+
+# Complete production .golangci.yml
+cat > .golangci.yml << 'EOF'
+run:
+  timeout: 10m
+  go: '1.22'
+  tests: true
+  build-tags:
+    - integration
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+  sort-results: true
+
+linters:
+  disable-all: true
+  enable:
+    # default (always good)
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    # formatting
+    - gofmt
+    - goimports
+    - whitespace
+    # bugs
+    - bodyclose
+    - contextcheck
+    - nilerr
+    - noctx
+    - errorlint
+    # style
+    - revive
+    - misspell
+    - godot
+    # performance
+    - prealloc
+    - perfsprint
+    # security
+    - gosec
+    # complexity (optional)
+    - gocognit
+    - cyclop
+
+linters-settings:
+  gocognit:
+    min-complexity: 20
+  cyclop:
+    max-complexity: 15
+  gosec:
+    excludes: [G104]
+  revive:
+    rules:
+      - name: exported
+      - name: var-naming
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: if-return
+      - name: increment-decrement
+      - name: var-declaration
+      - name: package-comments
+      - name: range
+      - name: time-naming
+      - name: indent-error-flow
+      - name: errorf
+      - name: empty-block
+      - name: superfluous-else
+      - name: struct-tag
+      - name: unreachable-code
+  misspell:
+    locale: US
+  errcheck:
+    check-type-assertions: true
+    check-blank: false
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-use-default: false
+  exclude-rules:
+    # relax rules for tests
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec
+        - gocognit
+        - cyclop
+    # relax rules for main.go
+    - path: main\.go
+      linters:
+        - gocognit
+    # common false positives
+    - text: "should have a package comment"
+      linters: [revive]
+EOF
+
+# Nolint directive (suppress specific issue on a line)
+result, err := riskyFunction() //nolint:errcheck
+
+# Nolint with reason (required by nolintlint linter)
+result, err := riskyFunction() //nolint:errcheck // reason: handled separately
+
+# Nolint entire file
+//go:build ignore
+
+# Nolint block
+//nolint:govet,staticcheck
+func legacyFunction() {
+    // ...
+}
+
+% golangci-lint, ci, github-actions
+
+# GitHub Actions step for golangci-lint
+cat > .github/workflows/lint.yml << 'EOF'
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=5m
+EOF
+
+# Only lint changed code in PRs
+golangci-lint run --new-from-rev=origin/main --out-format=github-actions
+
+# Cache golangci-lint binary
+export GOPATH=$HOME/go
+export PATH=$PATH:$GOPATH/bin
+
+# Install specific version
+curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \
+  | sh -s -- -b $(go env GOPATH)/bin v1.62.0
+
+# Update to latest
+go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
+# Run and fail CI if issues found (non-zero exit code)
+golangci-lint run ./... || exit 1
+
+# Run and output JUnit XML (for CI reporting)
+golangci-lint run --out-format=junit-xml ./... > lint-report.xml
+
+# Run and output Checkstyle (Jenkins/SonarQube)
+golangci-lint run --out-format=checkstyle ./... > checkstyle.xml
+
+# Run on specific packages only (e.g. not vendor)
+golangci-lint run $(go list ./... | grep -v vendor | grep -v generated)

@@ -1,0 +1,303 @@
+% direnv, install, setup
+
+# Install direnv
+paru -S direnv
+sudo pacman -S direnv
+
+# Hook into fish shell (add to ~/.config/fish/config.fish)
+direnv hook fish | source
+
+# Hook into bash
+eval "$(direnv hook bash)"
+
+# Hook into zsh
+eval "$(direnv hook zsh)"
+
+# Show version
+direnv version
+
+# Show help
+direnv help
+
+# Show status in current directory
+direnv status
+
+# Show current environment
+direnv export bash
+
+# Show what direnv would load
+direnv exec . env
+
+% direnv, allow, block, manage
+
+# Allow .envrc in current directory
+direnv allow
+
+# Allow specific .envrc file
+direnv allow <path/.envrc>
+
+# Deny (block) .envrc in current directory
+direnv deny
+
+# Deny specific .envrc
+direnv deny <path/.envrc>
+
+# Reload current .envrc (after editing)
+direnv reload
+
+# Edit .envrc in $EDITOR and reload on save
+direnv edit .
+
+# Edit specific .envrc
+direnv edit <path>
+
+# Show list of allowed/denied directories
+direnv status
+
+# Check if current .envrc is allowed
+direnv status | grep "Found RC"
+
+# Revoke all allowed .envrc files
+direnv prune
+
+% direnv, envrc, patterns, recipes
+
+# Create basic .envrc
+cat > .envrc << 'EOF'
+export APP_ENV=development
+export DEBUG=true
+export PORT=8080
+EOF
+direnv allow
+
+# Load from .env file
+cat > .envrc << 'EOF'
+dotenv
+EOF
+
+# Load from specific .env file
+cat > .envrc << 'EOF'
+dotenv .env.local
+dotenv_if_exists .env.override
+EOF
+
+# Load .env file (manual parse, most compatible)
+cat > .envrc << 'EOF'
+set -a
+source .env
+set +a
+EOF
+
+# Go project .envrc
+cat > .envrc << 'EOF'
+export GOPATH=$HOME/go
+export GOBIN=$HOME/go/bin
+export CGO_ENABLED=0
+export GOPROXY=https://proxy.golang.org,direct
+export APP_ENV=development
+export DATABASE_URL=postgres://user:pass@localhost:5432/myapp_dev
+export REDIS_URL=redis://localhost:6379/0
+export SECRET_KEY=dev-secret-key-change-in-prod
+export PORT=8080
+export LOG_LEVEL=debug
+PATH_add bin
+EOF
+
+# Flutter project .envrc
+cat > .envrc << 'EOF'
+export FLUTTER_ROOT=$HOME/flutter
+export ANDROID_SDK_ROOT=$HOME/Android/Sdk
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export APP_FLAVOR=dev
+export API_BASE_URL=https://dev-api.example.com
+export FIREBASE_PROJECT_ID=myapp-dev
+PATH_add $FLUTTER_ROOT/bin
+PATH_add $ANDROID_SDK_ROOT/platform-tools
+PATH_add $ANDROID_SDK_ROOT/tools/bin
+EOF
+
+# Node.js project .envrc
+cat > .envrc << 'EOF'
+export NODE_ENV=development
+export PORT=3000
+export DATABASE_URL=postgres://user:pass@localhost:5432/myapp
+export JWT_SECRET=dev-jwt-secret
+export NEXT_PUBLIC_API_URL=http://localhost:8080
+dotenv
+use node 20
+EOF
+
+# Astro project .envrc
+cat > .envrc << 'EOF'
+export NODE_ENV=development
+export PUBLIC_API_URL=http://localhost:8080
+export SECRET_API_KEY=dev-key
+dotenv .env.local
+use node 20
+EOF
+
+# Python project .envrc
+cat > .envrc << 'EOF'
+layout python3
+export PYTHONPATH=$PWD
+export FLASK_ENV=development
+export FLASK_DEBUG=1
+dotenv
+EOF
+
+# Multi-environment with override
+cat > .envrc << 'EOF'
+# Base environment
+export APP_ENV=development
+export LOG_LEVEL=debug
+
+# Load shared env
+dotenv_if_exists .env
+
+# Load local overrides (gitignored)
+dotenv_if_exists .env.local
+dotenv_if_exists .env.development.local
+EOF
+
+% direnv, stdlib, built-in-functions
+
+# PATH management
+PATH_add <path>             # prepend path to PATH
+PATH_rm <path>              # remove path from PATH
+path_add <varname> <path>   # prepend to any PATH-like variable
+
+# Load .env files
+dotenv                      # load .env
+dotenv <file>               # load specific file
+dotenv_if_exists <file>     # load if exists (no error if missing)
+
+# Layout helpers (set up language-specific environments)
+layout go                   # set GOPATH, add go/bin to PATH
+layout python               # create and activate virtualenv
+layout python3              # python3 virtualenv
+layout node                 # set NODE_PATH
+layout ruby                 # set GEM_HOME, GEM_PATH
+
+# Use version manager versions
+use node <version>          # use specific Node version (nvm/mise)
+use ruby <version>          # use specific Ruby version
+use python <version>        # use specific Python version
+use go <version>            # use specific Go version (via goenv/mise)
+
+# Source other files
+source_env <path/.envrc>    # load another .envrc
+source_env_if_exists <path> # load if exists
+source_up                   # load .envrc from parent directories
+source_up_if_exists         # load parent .envrc if exists
+
+# Utilities
+has <command>               # check if command exists
+log_status "<message>"      # print status message
+log_error "<message>"       # print error and exit 1
+direnv_load <command>       # load env from command output
+watch_file <file>           # reload when file changes
+watch_dir <dir>             # reload when directory changes
+
+# Expand PATH from environment variable
+expand_path() { cd $1; echo $PWD; }
+
+% direnv, advanced, tips, patterns
+
+# Inherit from parent directory .envrc
+source_up_if_exists
+
+# Load secrets from password manager (pass)
+export DB_PASSWORD=$(pass show myapp/database/password)
+export API_KEY=$(pass show myapp/api-key)
+
+# Load secrets from 1Password CLI
+export DB_PASSWORD=$(op read "op://vault/database/password")
+
+# Conditional loading by hostname
+if [[ "$(hostname)" == "myserver" ]]; then
+    export PRODUCTION=true
+else
+    export PRODUCTION=false
+fi
+
+# Load environment based on git branch
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "main")
+if [[ "$BRANCH" == "main" ]]; then
+    dotenv .env.production
+else
+    dotenv .env.development
+fi
+
+# Use mise for tool versions
+cat > .envrc << 'EOF'
+eval "$(mise hook-env -s bash)"
+dotenv_if_exists .env
+EOF
+
+# Watch additional files for changes
+watch_file .env
+watch_file .tool-versions
+watch_file go.mod
+
+# Add local bin to PATH (project scripts)
+PATH_add scripts
+PATH_add bin
+PATH_add .bin
+
+# Set KUBECONFIG per project
+export KUBECONFIG=$PWD/.kube/config
+
+# Load terraform variables
+export TF_VAR_region=us-east-1
+export TF_VAR_environment=dev
+
+# Per-project Docker settings
+export DOCKER_BUILDKIT=1
+export COMPOSE_PROJECT_NAME=myapp_dev
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+
+# AWS profile per project
+export AWS_PROFILE=myapp-dev
+export AWS_DEFAULT_REGION=us-east-1
+
+# Override editor per project
+export EDITOR=nvim
+export VISUAL=nvim
+
+# Set project-specific aliases via functions
+run_server() { go run ./cmd/server/... "$@"; }
+export -f run_server
+
+# .gitignore .envrc? No. Gitignore .env files with secrets instead:
+echo '.env.local' >> .gitignore
+echo '.env.*.local' >> .gitignore
+echo '.env.secrets' >> .gitignore
+
+# Template .envrc for new projects (safe to commit)
+cat > .envrc << 'EOF'
+# Copy .env.example to .env and fill in values
+dotenv_if_exists .env
+
+# Project defaults (safe to commit)
+export APP_NAME=myapp
+export APP_ENV=development
+export PORT=8080
+export LOG_LEVEL=debug
+EOF
+
+# Corresponding .env.example (safe to commit, no real secrets)
+cat > .env.example << 'EOF'
+DATABASE_URL=postgres://user:password@localhost:5432/myapp_dev
+REDIS_URL=redis://localhost:6379/0
+SECRET_KEY=change-me-in-production
+API_KEY=your-api-key-here
+EOF
+
+# Verify direnv is working
+direnv status
+
+# Debug: show what env vars would be loaded
+direnv exec . env | grep MY_VAR
+
+# Force reload after manual edit
+touch .envrc && direnv reload

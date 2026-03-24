@@ -1,0 +1,379 @@
+% air, run, basic, hot-reload
+
+# Run with hot reload in current directory
+air
+
+# Run with specific main file
+air -main <main.go>
+
+# Run with specific config file
+air -c <.air.toml>
+
+# Run with specific root directory
+air -root <directory>
+
+# Run with build command override
+air --build.cmd "go build -o bin/app ./cmd/app"
+
+# Run with specific binary path
+air --build.bin "./bin/app"
+
+# Run and pass arguments to the binary
+air -- --port 8080 --env development
+
+# Run in specific directory
+cd <project_dir> && air
+
+# Show air version
+air version
+
+# Install air
+go install github.com/air-verse/air@latest
+
+# Install air (specific version)
+go install github.com/air-verse/air@v1.61.1
+
+# Install via paru (AUR)
+paru -S air
+
+# Initialize air config in current directory
+air init
+
+# Show help
+air help
+
+% air, config, toml, setup
+
+# Initialize default .air.toml
+air init
+
+# Minimal .air.toml for any Go project
+cat > .air.toml << 'EOF'
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/main ."
+  bin = "./tmp/main"
+  delay = 1000
+  exclude_dir = ["assets", "tmp", "vendor"]
+  include_ext = ["go", "tpl", "tmpl", "html"]
+  kill_delay = "0s"
+  send_interrupt = false
+
+[log]
+  time = false
+
+[color]
+  main = "magenta"
+  watcher = "cyan"
+  build = "yellow"
+  runner = "green"
+
+[misc]
+  clean_on_exit = true
+EOF
+
+# Full .air.toml — Go API/Backend server
+cat > .air.toml << 'EOF'
+root = "."
+testdata_dir = "testdata"
+tmp_dir = "tmp"
+
+[build]
+  # Command to build the app
+  cmd = "go build -race -o ./tmp/main ./cmd/server/"
+
+  # Path to built binary
+  bin = "./tmp/main"
+
+  # Arguments to pass to binary
+  args_bin = ["--config", "config.dev.yaml"]
+
+  # Delay before rebuild after change (ms)
+  delay = 500
+
+  # Kill delay after sending interrupt
+  kill_delay = "0s"
+
+  # Send interrupt signal before kill (true = graceful shutdown)
+  send_interrupt = true
+
+  # Files/dirs to exclude from watching
+  exclude_dir = [
+    "assets",
+    "tmp",
+    "vendor",
+    "node_modules",
+    "dist",
+    "testdata",
+    ".git",
+  ]
+
+  # Files/dirs to include in watching (overrides exclude)
+  include_dir = []
+
+  # File extensions to watch
+  include_ext = ["go", "tpl", "tmpl", "html", "yaml", "yml", "toml", "env"]
+
+  # Files to exclude (regex)
+  exclude_regex = ["_test\\.go$", "\\.pb\\.go$", "_mock\\.go$"]
+
+  # Exclude unchanged files
+  exclude_unchanged = true
+
+  # Follow symlinks
+  follow_symlink = true
+
+  # Log filename
+  log = "build-errors.log"
+
+  # Stop running on build error
+  stop_on_error = true
+
+  # Rerun after each build (always restart even if no changes)
+  rerun = false
+
+  # Rerun delay (ms)
+  rerun_delay = 500
+
+[log]
+  # Show timestamp in log
+  time = true
+
+  # Only show main log (suppress watcher/build/runner logs)
+  main_only = false
+
+[color]
+  main = "magenta"
+  watcher = "cyan"
+  build = "yellow"
+  runner = "green"
+
+[screen]
+  # Clear screen on rebuild
+  clear_on_rebuild = true
+
+  # Keep scroll back on rebuild
+  keep_scroll = true
+
+[misc]
+  # Delete tmp directory on exit
+  clean_on_exit = true
+EOF
+
+# .air.toml for Go with CGO and SQLite
+cat > .air.toml << 'EOF'
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "CGO_ENABLED=1 go build -race -o ./tmp/main ./cmd/server/"
+  bin = "./tmp/main"
+  delay = 500
+  include_ext = ["go", "yaml", "sql", "html", "tmpl"]
+  exclude_dir = ["tmp", "vendor", ".git", "assets"]
+  stop_on_error = true
+  send_interrupt = true
+
+[misc]
+  clean_on_exit = true
+EOF
+
+# .air.toml for gRPC server
+cat > .air.toml << 'EOF'
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/server ./cmd/grpc-server/"
+  bin = "./tmp/server"
+  delay = 1000
+  include_ext = ["go", "proto", "yaml"]
+  exclude_dir = ["tmp", "vendor", ".git", "pb", "gen"]
+  exclude_regex = ["\\.pb\\.go$", "\\.pb\\.gw\\.go$"]
+  stop_on_error = true
+  send_interrupt = true
+
+[misc]
+  clean_on_exit = true
+EOF
+
+# .air.toml for HTTP + template server
+cat > .air.toml << 'EOF'
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/server ./cmd/web/"
+  bin = "./tmp/server"
+  delay = 300
+  include_ext = ["go", "html", "css", "js", "yaml", "json"]
+  exclude_dir = ["tmp", "vendor", ".git", "node_modules", "static/dist"]
+  stop_on_error = true
+  send_interrupt = true
+  kill_delay = "2s"
+
+[misc]
+  clean_on_exit = true
+EOF
+
+% air, with-taskfile, make, workflow
+
+# Use air in Taskfile.yml
+cat >> Taskfile.yml << 'EOF'
+  dev:
+    desc: Run with hot reload
+    cmds:
+      - air
+    env:
+      APP_ENV: development
+      DEBUG: "true"
+EOF
+
+# Use air in Makefile
+cat >> Makefile << 'EOF'
+.PHONY: dev
+## dev: Run with hot reload
+dev:
+	@air
+EOF
+
+# Run air with environment from .env file
+dotenv run -- air
+
+# Run air with direnv environment
+direnv exec . air
+
+# Run air with custom build including ldflags
+cat > .air.toml << 'EOF'
+[build]
+  cmd = "go build -ldflags='-X main.Version=dev -X main.Debug=true' -race -o ./tmp/main ./cmd/app/"
+  bin = "./tmp/main"
+  delay = 500
+  include_ext = ["go", "yaml", "env"]
+  exclude_dir = ["tmp", "vendor", ".git"]
+  send_interrupt = true
+EOF
+
+# Run air with pre/post build commands
+cat > .air.toml << 'EOF'
+[build]
+  pre_cmd = ["echo 'Building...'", "go generate ./..."]
+  cmd = "go build -o ./tmp/main ./cmd/app/"
+  post_cmd = ["echo 'Build complete'"]
+  bin = "./tmp/main"
+  delay = 500
+  include_ext = ["go"]
+  exclude_dir = ["tmp"]
+EOF
+
+# Watch .proto files and regenerate before build
+cat > .air.toml << 'EOF'
+[build]
+  pre_cmd = ["buf generate"]
+  cmd = "go build -o ./tmp/server ./cmd/server/"
+  bin = "./tmp/server"
+  delay = 1000
+  include_ext = ["go", "proto"]
+  exclude_dir = ["tmp", "gen"]
+  exclude_regex = ["\\.pb\\.go$"]
+EOF
+
+# Full dev workflow: direnv + air + taskfile
+# 1. cd into project (direnv loads .envrc automatically)
+# 2. task dev (runs air with hot reload)
+
+% air, tips, patterns, debug
+
+# Air reloads on: Go file changes by default
+# Add more: include_ext = ["go", "yaml", "html", "sql", "env"]
+
+# Air does NOT watch: .gitignored files (check exclude_dir)
+
+# See what air is watching (verbose)
+air -v
+
+# Check if air is installed
+which air && air version
+
+# Kill running air process
+pkill air
+pkill -f "air"
+
+# Air process + app process tree
+pstree $(pgrep air)
+
+# Check air tmp directory
+ls -la tmp/
+
+# Remove air tmp files
+rm -rf tmp/
+
+# Run multiple air instances (different configs)
+air -c .air.api.toml &
+air -c .air.worker.toml &
+
+# Air with proxy (requires air 1.41+)
+cat > .air.toml << 'EOF'
+[build]
+  cmd = "go build -o ./tmp/main ./cmd/app/"
+  bin = "./tmp/main"
+  delay = 500
+  include_ext = ["go"]
+  exclude_dir = ["tmp"]
+
+[proxy]
+  enabled = true
+  proxy_port = 8090    # air listens here
+  app_port = 8080      # your app listens here
+EOF
+
+# This allows air to inject a reconnect script in HTML pages
+# Browser auto-reloads when app restarts
+
+# Graceful shutdown pattern in Go (works with air send_interrupt=true)
+# In main.go:
+# quit := make(chan os.Signal, 1)
+# signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+# <-quit
+# // cleanup...
+
+# Air with race detector (find race conditions during dev)
+cat > .air.toml << 'EOF'
+[build]
+  cmd = "go build -race -o ./tmp/main ./cmd/app/"
+  bin = "./tmp/main"
+  delay = 500
+  include_ext = ["go"]
+  exclude_dir = ["tmp"]
+EOF
+
+# Exclude generated files from triggering rebuild
+cat > .air.toml << 'EOF'
+[build]
+  include_ext = ["go"]
+  exclude_regex = [
+    "_test\\.go$",
+    "\\.pb\\.go$",
+    "\\.pb\\.gw\\.go$",
+    "_gen\\.go$",
+    "mock_.*\\.go$",
+  ]
+  exclude_dir = ["tmp", "vendor", "gen", "mock"]
+EOF
+
+# Common directory structure with air
+# project/
+# ├── .air.toml
+# ├── .env
+# ├── .envrc
+# ├── Taskfile.yml
+# ├── cmd/
+# │   └── server/
+# │       └── main.go
+# ├── internal/
+# └── tmp/         ← air builds here (gitignore this)
+
+# Add tmp/ to .gitignore
+echo "tmp/" >> .gitignore
