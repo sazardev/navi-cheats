@@ -1,0 +1,1142 @@
+% files, copy, cp
+
+# Copy file
+cp <source> <destination>
+
+# Copy file (prompt before overwrite)
+cp -i <source> <destination>
+
+# Copy file (never overwrite)
+cp -n <source> <destination>
+
+# Copy file (only if source is newer)
+cp -u <source> <destination>
+
+# Copy file preserving timestamps and permissions
+cp -p <source> <destination>
+
+# Copy file preserving all attributes (owner, perms, timestamps, links)
+cp -a <source> <destination>
+
+# Copy directory recursively
+cp -r <source_dir> <destination_dir>
+
+# Copy directory preserving all attributes
+cp -a <source_dir> <destination_dir>
+
+# Copy directory contents into existing dir
+cp -r <source_dir>/. <destination_dir>/
+
+# Copy multiple files to directory
+cp <file1> <file2> <file3> <destination_dir>/
+
+# Copy with verbose output
+cp -rv <source_dir> <destination_dir>
+
+# Copy only if destination doesn't exist or is older
+cp -u <source> <destination>
+
+# Copy and follow symlinks (copy actual file, not link)
+cp -L <source> <destination>
+
+# Copy and preserve symlinks as symlinks
+cp -P <source> <destination>
+
+# Copy sparse files efficiently
+cp --sparse=auto <source> <destination>
+
+# Copy with progress (using rsync)
+rsync -ah --progress <source> <destination>
+
+# Copy with checksum verification
+rsync -ahc <source> <destination>
+
+# Copy to multiple destinations at once
+tee <dest1> < <source> > <dest2>
+
+# Duplicate a file with new name in same directory
+cp <file> <file>.bak
+
+# Copy all files matching pattern
+cp *.txt <destination_dir>/
+
+# Copy all files except a pattern
+cp -r --exclude='*.log' <source_dir>/ <destination_dir>/
+
+$ source: find . -maxdepth 2 -not -path './.git/*' 2>/dev/null | head -50 --- --header "Source"
+$ destination: find . -maxdepth 2 -type d 2>/dev/null --- --header "Destination"
+
+% files, move, rename, mv
+
+# Move file or directory
+mv <source> <destination>
+
+# Move with prompt before overwrite
+mv -i <source> <destination>
+
+# Move without overwriting
+mv -n <source> <destination>
+
+# Move only if source is newer
+mv -u <source> <destination>
+
+# Move with verbose output
+mv -v <source> <destination>
+
+# Rename a file (same as move)
+mv <old_name> <new_name>
+
+# Rename keeping a backup of destination
+mv -b <source> <destination>
+
+# Rename with backup suffix
+mv --suffix=.bak <source> <destination>
+
+# Move multiple files to directory
+mv <file1> <file2> <file3> <destination_dir>/
+
+# Move all files of a type to directory
+mv *.mp4 <destination_dir>/
+
+# Rename all files adding prefix
+for f in *.txt; do mv "$f" "prefix_$f"; done
+
+# Rename all files replacing string
+for f in *old*; do mv "$f" "${f/old/new}"; done
+
+# Rename all files to lowercase
+for f in *; do mv "$f" "$(echo "$f" | tr '[:upper:]' '[:lower:]')"; done
+
+# Rename all files to uppercase
+for f in *; do mv "$f" "$(echo "$f" | tr '[:lower:]' '[:upper:]')"; done
+
+# Rename file extension (single)
+mv <file.old_ext> <file.new_ext>
+
+# Rename all files with specific extension
+for f in *.jpeg; do mv "$f" "${f%.jpeg}.jpg"; done
+
+# Add timestamp to filename
+mv <file> "<file>_$(date +%Y%m%d_%H%M%S)"
+
+# Numbered rename (add sequence)
+i=1; for f in *.jpg; do mv "$f" "$(printf '%03d' $i)_$f"; ((i++)); done
+
+# Move with conflict resolution (auto-rename)
+mv --backup=numbered <source> <destination>
+
+# Batch rename with mmv (if installed)
+mmv '*.jpeg' '#1.jpg'
+
+% files, delete, remove, rm
+
+# Delete a file
+rm <file>
+
+# Delete with confirmation prompt
+rm -i <file>
+
+# Delete multiple files
+rm <file1> <file2> <file3>
+
+# Delete all files matching pattern
+rm *.log
+rm *.tmp
+
+# Delete directory and all contents (CAREFUL)
+rm -rf <directory>
+
+# Delete directory interactively
+rm -ri <directory>
+
+# Delete with verbose output
+rm -rv <directory>
+
+# Delete file preserving parent directory
+rm -f <file>
+
+# Delete empty directory
+rmdir <directory>
+
+# Delete empty directories recursively
+find <path> -type d -empty -delete
+
+# Delete files older than N days
+find <path> -mtime +<days> -type f -delete
+
+# Delete files larger than N MB
+find <path> -size +<size>M -type f -delete
+
+# Delete files by extension
+find <path> -name "*.<ext>" -type f -delete
+
+# Delete files by extension (verbose)
+find <path> -name "*.<ext>" -type f -print -delete
+
+# Delete all log files recursively
+find . -name "*.log" -type f -delete
+
+# Delete all __pycache__ directories
+find . -type d -name "__pycache__" -exec rm -rf {} +
+
+# Delete all node_modules
+find . -type d -name "node_modules" -exec rm -rf {} +
+
+# Delete all .DS_Store files (macOS leftovers)
+find . -name ".DS_Store" -type f -delete
+
+# Delete all empty files
+find . -empty -type f -delete
+
+# Delete duplicate files (using fdupes if installed)
+fdupes -r -d <directory>
+
+# Soft delete — move to trash (using trash-cli)
+trash <file>
+
+# Soft delete — move to trash directory manually
+mkdir -p ~/.local/share/Trash/files && mv <file> ~/.local/share/Trash/files/
+
+# Restore from trash (using trash-cli)
+trash-restore
+
+# List trash contents
+trash-list
+
+# Empty trash
+trash-empty
+
+# Secure delete (overwrite before deleting)
+shred -vzu -n 3 <file>
+
+# Secure delete directory contents
+find <directory> -type f -exec shred -vzu {} \;
+
+# Wipe free space on disk
+shred -vz /dev/zero 2>/dev/null || dd if=/dev/zero of=<mount>/zero.tmp bs=4M; rm <mount>/zero.tmp
+
+# Delete with no preserve-root protection disabled (NEVER run rm -rf /)
+# NEVER: rm -rf /  or  rm -rf /*
+
+$ path: echo "." --- --header "Search Path"
+$ days: echo -e "7\n14\n30\n60\n90" --- --header "Days"
+$ size: echo -e "10\n50\n100\n500\n1000" --- --header "Size (MB)"
+$ ext: echo -e "log\ntmp\nbak\ncache\npyc" --- --header "Extension"
+
+% files, create, touch, mkdir
+
+# Create empty file
+touch <filename>
+
+# Create multiple empty files
+touch <file1> <file2> <file3>
+
+# Create file with content
+echo '<content>' > <filename>
+
+# Create file with multiline content
+cat > <filename> << 'EOF'
+line one
+line two
+line three
+EOF
+
+# Create file only if it doesn't exist
+[ -f <filename> ] || touch <filename>
+
+# Update file timestamp to now
+touch <filename>
+
+# Update only access time
+touch -a <filename>
+
+# Update only modification time
+touch -m <filename>
+
+# Set specific timestamp
+touch -t 202401151200 <filename>
+
+# Set timestamp from another file
+touch -r <reference_file> <target_file>
+
+# Create directory
+mkdir <directory>
+
+# Create nested directories (parents too)
+mkdir -p <path>/<nested>/<dir>
+
+# Create directory with specific permissions
+mkdir -m 755 <directory>
+
+# Create temp directory
+mktemp -d
+
+# Create temp directory with prefix
+mktemp -d myapp.XXXXXX
+
+# Create temp file
+mktemp
+
+# Create temp file with suffix
+mktemp --suffix=.json
+
+# Create directory structure for a project
+mkdir -p <project>/{src,tests,docs,scripts,.github/workflows}
+
+# Create files from a list
+while IFS= read -r filename; do touch "$filename"; done < filelist.txt
+
+% files, find, search, locate
+
+# Find files by name
+find <path> -name "<filename>"
+
+# Find files by name (case-insensitive)
+find <path> -iname "<filename>"
+
+# Find files by extension
+find <path> -name "*.<ext>"
+
+# Find files by type (f=file, d=dir, l=symlink, b=block, c=char, p=pipe, s=socket)
+find <path> -type f
+find <path> -type d
+find <path> -type l
+
+# Find files modified in last N days
+find <path> -mtime -<days> -type f
+
+# Find files modified more than N days ago
+find <path> -mtime +<days> -type f
+
+# Find files modified exactly N days ago
+find <path> -mtime <days> -type f
+
+# Find files accessed in last N minutes
+find <path> -amin -<minutes> -type f
+
+# Find files changed in last N minutes
+find <path> -cmin -<minutes> -type f
+
+# Find files larger than N size
+find <path> -size +<n>M -type f
+find <path> -size +<n>k -type f
+find <path> -size +<n>G -type f
+
+# Find files smaller than N size
+find <path> -size -<n>M -type f
+
+# Find files with specific permissions
+find <path> -perm 644 -type f
+find <path> -perm /222 -type f   -- any write bit set
+find <path> -perm -u+x -type f  -- user executable
+
+# Find files owned by user
+find <path> -user <username> -type f
+
+# Find files owned by group
+find <path> -group <groupname> -type f
+
+# Find SUID files (security audit)
+find / -perm /4000 -type f 2>/dev/null
+
+# Find SGID files
+find / -perm /2000 -type f 2>/dev/null
+
+# Find world-writable files
+find <path> -perm -o+w -type f
+
+# Find empty files
+find <path> -empty -type f
+
+# Find empty directories
+find <path> -empty -type d
+
+# Find broken symlinks
+find <path> -type l ! -e
+
+# Find and execute command on results
+find <path> -name "<pattern>" -exec <command> {} \;
+
+# Find and execute on all results at once (faster)
+find <path> -name "<pattern>" -exec <command> {} +
+
+# Find and delete
+find <path> -name "<pattern>" -delete
+
+# Find and move to directory
+find <path> -name "<pattern>" -exec mv {} <destination>/ \;
+
+# Find and copy to directory
+find <path> -name "<pattern>" -exec cp {} <destination>/ \;
+
+# Find with multiple conditions (AND)
+find <path> -name "*.txt" -mtime -7 -type f
+
+# Find with OR condition
+find <path> \( -name "*.txt" -o -name "*.md" \) -type f
+
+# Find with NOT condition
+find <path> ! -name "*.git" -type f
+
+# Find excluding directory
+find <path> -not -path "*/.git/*" -type f
+
+# Find excluding multiple directories
+find <path> \( -path "*/node_modules" -o -path "*/.git" \) -prune -o -type f -print
+
+# Find with max depth
+find <path> -maxdepth 2 -type f
+
+# Find only in current directory (no recursion)
+find <path> -maxdepth 1 -type f
+
+# Fast find by name (uses locate database)
+locate <filename>
+
+# Update locate database
+sudo updatedb
+
+# Find with modern fd tool (much faster)
+fd <pattern>
+fd <pattern> <path>
+fd --extension <ext>
+fd --type f <pattern>
+fd --type d <pattern>
+fd --hidden <pattern>
+fd --no-ignore <pattern>
+fd --exclude <dir> <pattern>
+
+# Count files found
+find <path> -type f | wc -l
+
+# Show sizes of found files
+find <path> -type f -exec du -sh {} \; | sort -h
+
+$ path: echo -e ".\n~\n/tmp\n/var/log" --- --header "Search Path"
+$ minutes: echo -e "5\n10\n30\n60" --- --header "Minutes"
+$ n: echo -e "1\n10\n50\n100\n500" --- --header "Size Value"
+$ username: id -un --- --header "Username"
+
+% files, permissions, chmod, chown
+
+# Show file permissions
+ls -la <file>
+
+# Show permissions as octal
+stat -c "%a %n" <file>
+
+# Show all file info
+stat <file>
+
+# Change permissions (symbolic)
+chmod u+x <file>           -- add execute for owner
+chmod g+w <file>           -- add write for group
+chmod o-r <file>           -- remove read for others
+chmod a+x <file>           -- add execute for all
+chmod u=rwx,g=rx,o=r <file>
+
+# Change permissions (octal)
+chmod 644 <file>           -- rw-r--r--
+chmod 755 <file>           -- rwxr-xr-x
+chmod 700 <file>           -- rwx------
+chmod 600 <file>           -- rw-------
+chmod 777 <file>           -- rwxrwxrwx  (avoid)
+chmod 750 <file>           -- rwxr-x---
+chmod 664 <file>           -- rw-rw-r--
+
+# Common permission patterns
+chmod 644 <file>           -- regular file (readable by all, writable by owner)
+chmod 755 <dir>            -- directory/executable
+chmod 600 ~/.ssh/id_rsa    -- SSH private key
+chmod 700 ~/.ssh           -- SSH directory
+chmod 400 <file>           -- read-only for owner
+chmod 000 <file>           -- no permissions
+
+# Change permissions recursively
+chmod -R 755 <directory>
+
+# Change permissions recursively (files only)
+find <directory> -type f -exec chmod 644 {} \;
+
+# Change permissions recursively (directories only)
+find <directory> -type d -exec chmod 755 {} \;
+
+# Change permissions recursively (smart: 644 files, 755 dirs)
+chmod -R u=rw,go=r,a+X <directory>
+
+# Make file executable
+chmod +x <file>
+
+# Remove execute from all
+chmod -x <file>
+
+# Make script executable and run
+chmod +x <script.sh> && ./<script.sh>
+
+# Change owner
+chown <user> <file>
+
+# Change owner and group
+chown <user>:<group> <file>
+
+# Change group only
+chgrp <group> <file>
+chown :<group> <file>
+
+# Change owner recursively
+chown -R <user>:<group> <directory>
+
+# Change owner to current user recursively
+chown -R $USER:$USER <directory>
+
+# Change owner (from reference file)
+chown --reference=<ref_file> <target>
+
+# Show effective permissions for current user
+namei -l <path>
+
+# Set SUID bit (run as owner)
+chmod u+s <file>
+chmod 4755 <file>
+
+# Set SGID bit (run as group / inherit group in dir)
+chmod g+s <directory>
+chmod 2755 <directory>
+
+# Set sticky bit (only owner can delete in dir)
+chmod +t <directory>
+chmod 1755 <directory>
+
+# Show sticky/SUID/SGID files
+ls -la <path>     -- shown as s, S, t, T in permissions string
+
+# Set default permissions for new files (umask)
+umask              -- show current umask
+umask 022          -- new files: 644, new dirs: 755
+umask 027          -- new files: 640, new dirs: 750
+
+# ACL — show access control list
+getfacl <file>
+
+# ACL — set ACL for specific user
+setfacl -m u:<user>:rwx <file>
+
+# ACL — set ACL for specific group
+setfacl -m g:<group>:rx <file>
+
+# ACL — set default ACL on directory (inherited)
+setfacl -d -m u:<user>:rwx <directory>
+
+# ACL — remove ACL entry
+setfacl -x u:<user> <file>
+
+# ACL — remove all ACL entries
+setfacl -b <file>
+
+# ACL — copy ACL from one file to another
+getfacl <source> | setfacl --set-file=- <destination>
+
+$ file: find . -maxdepth 2 -not -path './.git/*' 2>/dev/null | head -30 --- --header "File"
+$ user: id -un --- --header "User"
+$ group: id -gn --- --header "Group"
+
+% files, attributes, chattr, xattr
+
+# Show file attributes
+lsattr <file>
+
+# Show attributes recursively
+lsattr -R <directory>
+
+# Make file immutable (cannot be modified or deleted even as root)
+sudo chattr +i <file>
+
+# Remove immutable attribute
+sudo chattr -i <file>
+
+# Make file append-only (can only add data, not overwrite)
+sudo chattr +a <file>
+
+# Remove append-only attribute
+sudo chattr -a <file>
+
+# Set no-dump attribute (exclude from backups)
+chattr +d <file>
+
+# Set no-atime-update attribute (speed optimization)
+chattr +A <file>
+
+# Set synchronous updates attribute
+chattr +S <file>
+
+# Remove all special attributes
+sudo chattr -ia <file>
+
+# Extended attributes — show
+getfattr <file>
+getfattr -n user.<attr_name> <file>
+
+# Extended attributes — set
+setfattr -n user.<attr_name> -v '<value>' <file>
+
+# Extended attributes — remove
+setfattr -x user.<attr_name> <file>
+
+# macOS extended attributes — show
+xattr <file>
+
+# macOS extended attributes — remove all
+xattr -c <file>
+
+# macOS quarantine attribute (remove 'downloaded from internet' flag)
+xattr -d com.apple.quarantine <file>
+
+% files, symlinks, hardlinks
+
+# Create symlink (symbolic link)
+ln -s <target> <link_name>
+
+# Create symlink to directory
+ln -s <target_dir> <link_name>
+
+# Create symlink with absolute path
+ln -s /absolute/path/to/<target> <link_name>
+
+# Create symlink, overwrite if exists
+ln -sf <target> <link_name>
+
+# Create symlink with verbose output
+ln -sv <target> <link_name>
+
+# Create hard link (same inode, no target path dependency)
+ln <source> <link_name>
+
+# Show symlink target
+readlink <link_name>
+
+# Show symlink target (resolve all levels)
+readlink -f <link_name>
+
+# Show symlink target (canonicalize)
+realpath <link_name>
+
+# Check if file is a symlink
+[ -L <file> ] && echo "symlink" || echo "not symlink"
+
+# List all symlinks in directory
+find <path> -type l
+
+# Find broken symlinks
+find <path> -type l ! -e
+
+# Delete broken symlinks
+find <path> -type l ! -e -delete
+
+# Show what symlink points to
+ls -la <link_name>
+
+# Show hardlink count (second column in ls -l)
+ls -la <file>
+
+# Find all hard links to a file (same inode)
+find <path> -inum $(stat -c %i <file>)
+
+# Show inode number
+stat -c %i <file>
+ls -i <file>
+
+# Recreate symlink to new target
+ln -sfn <new_target> <link_name>
+
+# Create relative symlink
+ln -sr <target> <link_name>
+
+% files, disk-usage, space
+
+# Show disk usage of a file or directory
+du -sh <path>
+
+# Show disk usage of all items in directory
+du -sh <directory>/*
+
+# Show disk usage sorted (largest first)
+du -sh * | sort -rh
+
+# Show disk usage (human readable, all levels)
+du -h <directory>
+
+# Show disk usage with max depth
+du -h --max-depth=1 <directory> | sort -rh
+
+# Show disk usage of specific depth
+du -h --max-depth=2 <directory>
+
+# Show only total
+du -sh <directory>
+
+# Show disk usage excluding pattern
+du -sh --exclude=<pattern> <directory>
+
+# Show disk usage excluding node_modules and .git
+du -sh --exclude=node_modules --exclude=.git <directory>
+
+# Show free disk space on all filesystems
+df -h
+
+# Show free space on specific filesystem
+df -h <path>
+
+# Show inode usage
+df -i
+
+# Show filesystem type
+df -T
+
+# Show total size, used, available
+df -h --output=source,size,used,avail,pcent <path>
+
+# Find largest files in directory tree
+find <path> -type f -printf '%s\t%p\n' | sort -rn | head -20
+
+# Find largest files (human readable, using du)
+find <path> -type f -exec du -sh {} \; 2>/dev/null | sort -rh | head -20
+
+# Find largest directories
+du -h <path> | sort -rh | head -20
+
+# Interactive disk usage (ncdu)
+ncdu <path>
+
+# Interactive disk usage in current directory
+ncdu .
+
+# Show all open files on a filesystem
+lsof <mountpoint>
+
+# Show disk read/write speed
+iostat -h 1
+
+# Find files consuming most space by type
+find <path> -type f -printf '%s %p\n' | sort -rn | awk '{sum[$NF]+=1} END{for(e in sum) print sum[e], e}' | sort -rn | head -20
+
+# Show /tmp size
+du -sh /tmp
+
+# Show home directory usage by subdirectory
+du -sh ~/* | sort -rh
+
+$ path: echo -e ".\n~\n/var\n/tmp" --- --header "Path"
+
+% files, view, read, inspect
+
+# View file content
+cat <file>
+
+# View file with line numbers
+cat -n <file>
+
+# View file (show non-printing chars)
+cat -A <file>
+
+# View file with pager
+less <file>
+
+# View file with better pager (bat)
+bat <file>
+
+# View file with syntax highlighting and line numbers
+bat -n <file>
+
+# View file tail (last N lines)
+tail -n <n> <file>
+
+# Follow file in real-time (logs)
+tail -f <file>
+
+# Follow multiple files
+tail -f <file1> <file2>
+
+# Follow and show filename
+tail -f --verbose <file1> <file2>
+
+# View file head (first N lines)
+head -n <n> <file>
+
+# View first and last N lines
+(head -n 5 <file>; echo "..."; tail -n 5 <file>)
+
+# View specific lines (line N to M)
+sed -n '<n>,<m>p' <file>
+awk 'NR>=<n> && NR<=<m>' <file>
+
+# View with line count
+wc -l <file>
+
+# View word count
+wc -w <file>
+
+# View character count
+wc -c <file>
+
+# View file type
+file <file>
+
+# View file info (size, permissions, timestamps, inode)
+stat <file>
+
+# View file in hex
+xxd <file>
+xxd <file> | head -20
+
+# View file in hex with offset
+xxd -s <offset> -l <length> <file>
+
+# View binary file
+hexdump -C <file>
+
+# View file as octal
+od -c <file>
+
+# Compare two files
+diff <file1> <file2>
+
+# Compare side by side
+diff -y <file1> <file2>
+diff --side-by-side <file1> <file2>
+
+# Compare with color (using colordiff)
+colordiff <file1> <file2>
+
+# Compare ignoring whitespace
+diff -w <file1> <file2>
+
+# Compare ignoring blank lines
+diff -B <file1> <file2>
+
+# Compare ignoring case
+diff -i <file1> <file2>
+
+# Show only whether files differ (exit code)
+diff -q <file1> <file2>
+
+# Check if two files are identical
+cmp -s <file1> <file2> && echo "identical" || echo "different"
+
+# Show first difference between two files
+cmp <file1> <file2>
+
+# Unified diff (git-style)
+diff -u <file1> <file2>
+
+# Recursive directory diff
+diff -r <dir1> <dir2>
+
+# View image in terminal (if sixel or kitty protocol supported)
+# Use viewers.cheat — you already have that covered
+
+$ n: echo -e "10\n20\n50\n100" --- --header "Lines"
+$ m: echo -e "20\n50\n100\n200" --- --header "End Line"
+$ offset: echo -e "0\n16\n32\n64" --- --header "Hex Offset"
+
+% files, search-content, grep
+
+# Search for pattern in file
+grep '<pattern>' <file>
+
+# Search case-insensitive
+grep -i '<pattern>' <file>
+
+# Search recursively in directory
+grep -r '<pattern>' <path>
+
+# Search recursively, case-insensitive
+grep -ri '<pattern>' <path>
+
+# Show line numbers
+grep -n '<pattern>' <file>
+
+# Show only filenames with matches
+grep -rl '<pattern>' <path>
+
+# Show files without matches
+grep -rL '<pattern>' <path>
+
+# Count matches per file
+grep -rc '<pattern>' <path>
+
+# Show N lines before match
+grep -B <n> '<pattern>' <file>
+
+# Show N lines after match
+grep -A <n> '<pattern>' <file>
+
+# Show N lines around match
+grep -C <n> '<pattern>' <file>
+
+# Invert match (show non-matching lines)
+grep -v '<pattern>' <file>
+
+# Show only the matching part
+grep -o '<pattern>' <file>
+
+# Use extended regex
+grep -E '<pattern>' <file>
+
+# Use Perl regex
+grep -P '<pattern>' <file>
+
+# Exclude files by pattern
+grep -r '<pattern>' <path> --exclude='*.log'
+
+# Exclude directories
+grep -r '<pattern>' <path> --exclude-dir='.git' --exclude-dir='node_modules'
+
+# Search for whole word only
+grep -w '<word>' <file>
+
+# Search for exact line
+grep -x '<exact_line>' <file>
+
+# Search binary files as text
+grep -a '<pattern>' <binary_file>
+
+# Search multiple patterns (OR)
+grep -E '<pattern1>|<pattern2>' <file>
+
+# Use ripgrep (modern, much faster)
+rg '<pattern>'
+rg '<pattern>' <path>
+rg -i '<pattern>'
+rg -l '<pattern>'
+rg -n '<pattern>'
+rg --type dart '<pattern>'
+rg --type go '<pattern>'
+rg --hidden '<pattern>'
+rg --no-ignore '<pattern>'
+rg -C <n> '<pattern>'
+
+# Search and replace in file (using sed)
+sed -i 's/<old>/<new>/g' <file>
+
+# Search and replace, dry run (print only)
+sed 's/<old>/<new>/g' <file>
+
+# Search and replace in all files of type
+find <path> -name '*.<ext>' -exec sed -i 's/<old>/<new>/g' {} \;
+
+# Search and replace across multiple files (rg + sed)
+rg -l '<pattern>' | xargs sed -i 's/<old>/<new>/g'
+
+$ path: echo -e ".\n~\n/etc" --- --header "Search Path"
+$ n: echo -e "2\n3\n5\n10" --- --header "Context Lines"
+
+% files, monitor, watch, inotify
+
+# Watch directory for changes
+inotifywait -m <directory>
+
+# Watch for specific events
+inotifywait -m -e create,modify,delete,move <directory>
+
+# Watch recursively
+inotifywait -mr <directory>
+
+# Watch and run command on change
+while inotifywait -e modify <file>; do <command>; done
+
+# Watch directory and run command on any change
+inotifywait -mr -e modify,create,delete <directory> --format '%w%f' | while read file; do echo "Changed: $file"; done
+
+# Watch file for changes (tail-style)
+tail -f <file>
+
+# Watch command output every N seconds
+watch -n <seconds> '<command>'
+
+# Watch with differences highlighted
+watch -d -n <seconds> '<command>'
+
+# Watch disk usage
+watch -n 5 'df -h'
+
+# Watch directory listing
+watch -n 2 'ls -la <directory>'
+
+# Watch process
+watch -n 1 'ps aux | grep <process>'
+
+# Monitor file system events (systemd)
+journalctl -f
+
+# Monitor specific service logs
+journalctl -fu <service>
+
+# Check if file exists and wait for it
+while [ ! -f <file> ]; do sleep 1; done && echo "File appeared"
+
+# Watch file modification time
+while true; do stat -c "%y %n" <file>; sleep 2; done
+
+$ seconds: echo -e "1\n2\n5\n10\n30" --- --header "Interval (seconds)"
+
+% files, sort, unique, process
+
+# Sort file lines alphabetically
+sort <file>
+
+# Sort in reverse
+sort -r <file>
+
+# Sort numerically
+sort -n <file>
+
+# Sort by specific field (column N, delimiter D)
+sort -t'<delimiter>' -k<n> <file>
+
+# Sort by field, numeric, reverse
+sort -t',' -k2 -nr <file>
+
+# Sort and remove duplicates
+sort -u <file>
+
+# Sort human-readable sizes (1K, 2M, 3G)
+sort -h <file>
+
+# Sort by file size
+ls -la | sort -k5 -n
+
+# Sort randomly (shuffle)
+sort -R <file>
+
+# Show unique lines only
+uniq <file>
+
+# Count occurrences of each unique line
+sort <file> | uniq -c | sort -rn
+
+# Show only duplicate lines
+sort <file> | uniq -d
+
+# Show only unique (non-duplicate) lines
+sort <file> | uniq -u
+
+# Show line count, word count, char count
+wc <file>
+
+# Count specific string occurrences in file
+grep -c '<pattern>' <file>
+
+# Get Nth line of file
+sed -n '<n>p' <file>
+awk 'NR==<n>' <file>
+
+# Remove blank lines from file
+sed '/^$/d' <file>
+
+# Remove leading whitespace
+sed 's/^[[:space:]]*//' <file>
+
+# Remove trailing whitespace
+sed 's/[[:space:]]*$//' <file>
+
+# Remove Windows line endings (CRLF to LF)
+sed -i 's/\r//' <file>
+dos2unix <file>
+
+# Convert Unix to Windows line endings
+unix2dos <file>
+
+# Print specific columns
+awk '{print $1, $3}' <file>
+cut -d'<delimiter>' -f<n> <file>
+
+# Print column N (comma-separated)
+cut -d',' -f<n> <file>
+
+# Join two files on common field
+join -t',' -1 1 -2 1 <sorted_file1> <sorted_file2>
+
+# Paste files side by side
+paste <file1> <file2>
+
+# Paste with delimiter
+paste -d',' <file1> <file2>
+
+# Show only first N characters per line
+cut -c1-<n> <file>
+
+# Reverse lines of file
+tac <file>
+
+# Reverse characters of each line
+rev <file>
+
+$ n: echo -e "1\n2\n3\n5\n10" --- --header "Column/Line Number"
+$ delimiter: echo -e ",\t|: " --- --header "Delimiter"
+
+% files, copy-advanced, bulk, mass
+
+# Copy preserving directory structure
+cp --parents <relative/path/to/file> <destination>/
+
+# Copy only newer files
+cp -u <source>/* <destination>/
+
+# Bulk copy files from list
+cat filelist.txt | xargs -I{} cp {} <destination>/
+
+# Copy files modified in last 24 hours
+find . -mtime -1 -type f -exec cp {} <destination>/ \;
+
+# Copy with progress bar (pv)
+pv <source> > <destination>
+
+# Copy large file with progress
+pv -s $(du -sb <source> | awk '{print $1}') <source> > <destination>
+
+# Copy with verification (md5 check)
+cp <source> <destination> && md5sum <source> <destination>
+
+# Synchronize two directories (one-way)
+rsync -av --delete <source>/ <destination>/
+
+# Synchronize (dry run first)
+rsync -avn --delete <source>/ <destination>/
+
+# Mirror directory with exclusions
+rsync -av --delete --exclude='.git/' --exclude='node_modules/' <source>/ <destination>/
+
+# Copy only files not in destination
+rsync -av --ignore-existing <source>/ <destination>/
+
+# Move files by date (organize by year/month)
+find <source> -type f -name "*.jpg" | while read f; do
+    year=$(stat -c %y "$f" | cut -d'-' -f1)
+    month=$(stat -c %y "$f" | cut -d'-' -f2)
+    mkdir -p "<destination>/$year/$month"
+    mv "$f" "<destination>/$year/$month/"
+done
+
+# Split large file into chunks
+split -b <size>M <large_file> <prefix>_
+
+# Split by number of lines
+split -l <lines> <file> <prefix>_
+
+# Rejoin split files
+cat <prefix>_* > <reconstructed_file>
+
+# Deduplicate files (hardlink identical files)
+hardlink -v <directory>
+
+# Find and handle duplicate files
+fdupes -r <directory>
+
+# List duplicates without deleting
+fdupes -r -n <directory>
+
+# Delete all but first duplicate
+fdupes -r -d -N <directory>
+
+$ size: echo -e "10\n50\n100\n500\n1000" --- --header "Chunk Size (MB)"
+$ lines: echo -e "100\n1000\n10000" --- --header "Lines per Chunk"

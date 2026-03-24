@@ -1,0 +1,558 @@
+% archive, tar, create, extract
+
+# Create tar archive (no compression)
+tar -cf <archive.tar> <files_or_dir>
+
+# Create tar with gzip compression (.tar.gz / .tgz)
+tar -czf <archive.tar.gz> <files_or_dir>
+
+# Create tar with bzip2 compression (.tar.bz2) — smaller, slower
+tar -cjf <archive.tar.bz2> <files_or_dir>
+
+# Create tar with xz compression (.tar.xz) — smallest, slowest
+tar -cJf <archive.tar.xz> <files_or_dir>
+
+# Create tar with zstd compression (.tar.zst) — fast + small (recommended)
+tar -c --zstd -f <archive.tar.zst> <files_or_dir>
+
+# Create tar with lz4 compression (.tar.lz4) — fastest
+tar -c --lz4 -f <archive.tar.lz4> <files_or_dir>
+
+# Create tar with verbose output (show files being added)
+tar -czvf <archive.tar.gz> <files_or_dir>
+
+# Create tar from directory contents (not the dir itself)
+tar -czf <archive.tar.gz> -C <directory> .
+
+# Create tar excluding pattern
+tar -czf <archive.tar.gz> --exclude='*.log' --exclude='.git' <directory>
+
+# Create tar excluding node_modules and .git
+tar -czf <archive.tar.gz> --exclude='node_modules' --exclude='.git' --exclude='build' <directory>
+
+# Create tar of multiple directories
+tar -czf <archive.tar.gz> <dir1> <dir2> <dir3>
+
+# Create tar and split into chunks
+tar -czf - <directory> | split -b <size>M - <archive_prefix>.tar.gz.
+
+# Create encrypted tar (with openssl)
+tar -czf - <directory> | openssl enc -aes-256-cbc -e -salt -pbkdf2 -out <archive.tar.gz.enc>
+
+# Create tar with checksum verification
+tar -czf <archive.tar.gz> <directory> && sha256sum <archive.tar.gz> > <archive.tar.gz>.sha256
+
+# Create tar preserving permissions and extended attributes
+tar -czf <archive.tar.gz> --xattrs --acls <directory>
+
+# Create incremental backup tar
+tar -czf <archive.tar.gz> -g <snapshot_file> <directory>
+
+# Create tar with timestamp in name
+tar -czf "backup_$(date +%Y%m%d_%H%M%S).tar.gz" <directory>
+
+# Extract tar archive
+tar -xf <archive.tar>
+
+# Extract tar.gz
+tar -xzf <archive.tar.gz>
+
+# Extract tar.bz2
+tar -xjf <archive.tar.bz2>
+
+# Extract tar.xz
+tar -xJf <archive.tar.xz>
+
+# Extract tar.zst
+tar -x --zstd -f <archive.tar.zst>
+
+# Extract with verbose output
+tar -xzvf <archive.tar.gz>
+
+# Extract to specific directory
+tar -xzf <archive.tar.gz> -C <destination>
+
+# Extract specific files from archive
+tar -xzf <archive.tar.gz> <path/in/archive>
+
+# Extract files matching pattern
+tar -xzf <archive.tar.gz> --wildcards '*.txt'
+
+# Extract without preserving paths (flat extract)
+tar -xzf <archive.tar.gz> --strip-components=<n>
+
+# Extract keeping permissions
+tar -xzf <archive.tar.gz> -p
+
+# Extract preserving extended attributes
+tar -xzf <archive.tar.gz> --xattrs --acls
+
+# Extract encrypted tar
+openssl enc -aes-256-cbc -d -pbkdf2 -in <archive.tar.gz.enc> | tar -xzf -
+
+# List archive contents without extracting
+tar -tf <archive.tar>
+tar -tzf <archive.tar.gz>
+tar -tjf <archive.tar.bz2>
+tar -tJf <archive.tar.xz>
+
+# List archive contents with details
+tar -tvf <archive.tar.gz>
+
+# Add files to existing tar (not compressed)
+tar -rf <archive.tar> <new_file>
+
+# Update files in existing tar (newer than archive)
+tar -uf <archive.tar> <file>
+
+# Delete file from tar archive
+tar --delete -f <archive.tar> <file_to_remove>
+
+# Compare archive with filesystem
+tar --diff -f <archive.tar.gz> -C <directory>
+
+# Test archive integrity
+tar -tzf <archive.tar.gz> > /dev/null && echo "OK" || echo "Corrupted"
+
+# Auto-detect compression format
+tar -xaf <archive>
+
+$ archive.tar.gz: find . -maxdepth 2 \( -name "*.tar.gz" -o -name "*.tgz" -o -name "*.tar.bz2" -o -name "*.tar.xz" -o -name "*.tar.zst" -o -name "*.tar" \) 2>/dev/null --- --header "Archive"
+$ files_or_dir: find . -maxdepth 1 -not -name "." 2>/dev/null --- --header "Files or Directory"
+$ destination: find . -maxdepth 2 -type d 2>/dev/null --- --header "Destination"
+$ size: echo -e "10\n50\n100\n500" --- --header "Chunk Size (MB)"
+$ n: echo -e "1\n2\n3" --- --header "Strip Components"
+
+% archive, zip, create, extract
+
+# Create zip archive
+zip <archive.zip> <files>
+
+# Create zip from directory
+zip -r <archive.zip> <directory>
+
+# Create zip with specific compression level (0=store, 9=max)
+zip -<level> -r <archive.zip> <directory>
+
+# Create zip excluding patterns
+zip -r <archive.zip> <directory> --exclude '*.log' --exclude '.git/*'
+
+# Create zip preserving directory structure
+zip -r <archive.zip> <directory>/
+
+# Create zip with password
+zip -e <archive.zip> <files>
+zip -P '<password>' -r <archive.zip> <directory>
+
+# Create zip with AES-256 encryption
+zip -er --encrypt <archive.zip> <files>
+
+# Create zip splitting into parts (N MB per part)
+zip -r -s <size>m <archive.zip> <directory>
+
+# Update existing zip (add/replace files)
+zip -u <archive.zip> <new_file>
+
+# Delete file from zip
+zip -d <archive.zip> <file_to_remove>
+
+# Freshen zip (update only existing files)
+zip -f <archive.zip>
+
+# Create zip to stdout (pipe)
+zip -r - <directory> > <archive.zip>
+
+# Create self-extracting zip
+zip -r <archive.zip> <directory>
+
+# Extract zip archive
+unzip <archive.zip>
+
+# Extract to specific directory
+unzip <archive.zip> -d <destination>
+
+# Extract with verbose output
+unzip -v <archive.zip>
+
+# Extract specific file from zip
+unzip <archive.zip> <path/in/archive>
+
+# Extract files matching pattern
+unzip <archive.zip> '*.txt' -d <destination>
+
+# Extract without overwriting
+unzip -n <archive.zip>
+
+# Extract and overwrite all
+unzip -o <archive.zip>
+
+# Extract with password
+unzip -P '<password>' <archive.zip>
+
+# Extract preserving case
+unzip -C <archive.zip>
+
+# List zip contents
+unzip -l <archive.zip>
+
+# List with details
+unzip -v <archive.zip>
+
+# Test zip integrity
+unzip -t <archive.zip>
+
+# Show zip comment
+unzip -z <archive.zip>
+
+# Extract only newer files
+unzip -o <archive.zip>
+
+# Merge multiple zips
+zipmerge <output.zip> <archive1.zip> <archive2.zip>
+
+$ archive.zip: find . -maxdepth 2 -name "*.zip" 2>/dev/null --- --header "ZIP Archive"
+$ level: echo -e "0\n1\n3\n6\n9" --- --header "Compression Level"
+$ password: echo "" --- --header "Password"
+
+% archive, gzip, bzip2, xz, lz4
+
+# Compress file with gzip (replaces original)
+gzip <file>
+
+# Compress keeping original
+gzip -k <file>
+
+# Compress with best compression
+gzip -9 <file>
+
+# Compress with fastest speed
+gzip -1 <file>
+
+# Compress multiple files
+gzip <file1> <file2> <file3>
+
+# Compress with verbose output
+gzip -v <file>
+
+# Decompress gzip file
+gzip -d <file.gz>
+gunzip <file.gz>
+
+# Decompress keeping archive
+gunzip -k <file.gz>
+
+# Decompress to stdout
+gunzip -c <file.gz>
+zcat <file.gz>
+
+# Test gzip integrity
+gzip -t <file.gz>
+
+# Show compression ratio
+gzip -l <file.gz>
+
+# View compressed text without extracting
+zcat <file.gz>
+zless <file.gz>
+zgrep '<pattern>' <file.gz>
+zdiff <file1.gz> <file2.gz>
+
+# Compress file with bzip2
+bzip2 <file>
+
+# Compress keeping original
+bzip2 -k <file>
+
+# Decompress bzip2
+bzip2 -d <file.bz2>
+bunzip2 <file.bz2>
+
+# Decompress to stdout
+bunzip2 -c <file.bz2>
+bzcat <file.bz2>
+
+# Test bzip2 integrity
+bzip2 -t <file.bz2>
+
+# View bzip2 compressed text
+bzcat <file.bz2>
+bzgrep '<pattern>' <file.bz2>
+
+# Compress file with xz (best compression)
+xz <file>
+
+# Compress keeping original
+xz -k <file>
+
+# Compress with specific level (0-9, or -e for extreme)
+xz -<level> <file>
+xz -e <file>
+
+# Decompress xz
+xz -d <file.xz>
+unxz <file.xz>
+
+# Decompress to stdout
+xz -dc <file.xz>
+xzcat <file.xz>
+
+# Test xz integrity
+xz -t <file.xz>
+
+# View xz compressed text
+xzcat <file.xz>
+xzgrep '<pattern>' <file.xz>
+
+# Parallel gzip (much faster, same format)
+pigz <file>
+pigz -k <file>
+pigz -d <file.gz>
+
+# Parallel xz
+pixz <file>
+
+# LZ4 compression (fastest)
+lz4 <file>
+lz4 -k <file>
+lz4 -d <file.lz4>
+
+# LZ4 with best compression
+lz4 -9 <file>
+
+# Zstandard (best speed/ratio balance, recommended)
+zstd <file>
+zstd -k <file>
+zstd -d <file.zst>
+
+# Zstd with compression level (1-22, default 3)
+zstd -<level> <file>
+zstd -19 <file>    -- high compression
+zstd --ultra -22 <file>  -- maximum compression
+
+# Zstd with multiple threads
+zstd -T<threads> <file>
+
+# Zstd with verbose + stats
+zstd -v <file>
+
+# Zstd decompress to stdout
+zstd -dc <file.zst>
+
+# Zstd test integrity
+zstd -t <file.zst>
+
+$ file: find . -maxdepth 2 -type f -not -path './.git/*' 2>/dev/null | head -30 --- --header "File"
+$ level: echo -e "1\n3\n6\n9" --- --header "Compression Level"
+$ threads: echo -e "2\n4\n8\n0" --- --header "Threads (0=auto)"
+
+% archive, 7zip, rar
+
+# Create 7z archive
+7z a <archive.7z> <files>
+
+# Create 7z archive (maximum compression)
+7z a -mx=9 <archive.7z> <files>
+
+# Create 7z archive with password
+7z a -p'<password>' <archive.7z> <files>
+
+# Create 7z with AES-256 encryption (encrypt filenames too)
+7z a -p'<password>' -mhe=on <archive.7z> <files>
+
+# Create 7z with specific compression method
+7z a -m0=lzma2 -mx=9 <archive.7z> <files>
+
+# Create 7z splitting into parts (MB)
+7z a -v<size>m <archive.7z> <files>
+
+# Create 7z from directory
+7z a -r <archive.7z> <directory>
+
+# Create 7z excluding patterns
+7z a -xr!'*.log' -xr!'.git' <archive.7z> <directory>
+
+# Create 7z in zip format (widely compatible)
+7z a -tzip <archive.zip> <files>
+
+# Create 7z in tar format
+7z a -ttar <archive.tar> <files>
+
+# Extract 7z archive
+7z x <archive.7z>
+
+# Extract to specific directory
+7z x <archive.7z> -o<destination>
+
+# Extract with password
+7z x -p'<password>' <archive.7z>
+
+# Extract without directory structure
+7z e <archive.7z>
+
+# Extract specific file
+7z x <archive.7z> <specific_file>
+
+# List archive contents
+7z l <archive.7z>
+
+# List with technical details
+7z l -slt <archive.7z>
+
+# Test archive integrity
+7z t <archive.7z>
+
+# Test with password
+7z t -p'<password>' <archive.7z>
+
+# Add files to existing archive
+7z a <archive.7z> <new_file>
+
+# Delete file from archive
+7z d <archive.7z> <file_to_remove>
+
+# Update archive (only newer files)
+7z u <archive.7z> <directory>
+
+# Rename file in archive
+7z rn <archive.7z> <old_name> <new_name>
+
+# Extract RAR archive
+unrar x <archive.rar>
+
+# Extract RAR to directory
+unrar x <archive.rar> <destination>/
+
+# Extract RAR with password
+unrar x -p'<password>' <archive.rar>
+
+# List RAR contents
+unrar l <archive.rar>
+
+# Test RAR integrity
+unrar t <archive.rar>
+
+# View RAR without extracting
+unrar v <archive.rar>
+
+$ archive.7z: find . -maxdepth 2 \( -name "*.7z" -o -name "*.rar" \) 2>/dev/null --- --header "Archive"
+$ size: echo -e "10\n50\n100\n500" --- --header "Split Size (MB)"
+
+% archive, strategies, best-practices
+
+# Best for sharing (most compatible)
+zip -r <archive.zip> <directory>
+
+# Best for Linux backups (preserves permissions + symlinks)
+tar -czf <archive.tar.gz> <directory>
+
+# Best for speed (fast compression with good ratio)
+tar -c --zstd -f <archive.tar.zst> <directory>
+
+# Best compression (slowest, smallest)
+tar -cJf <archive.tar.xz> <directory>
+
+# Best for maximum compression (7z)
+7z a -mx=9 <archive.7z> <directory>
+
+# Best for security (encrypted)
+tar -czf - <directory> | openssl enc -aes-256-cbc -e -salt -pbkdf2 -out <archive.tar.gz.enc>
+
+# Quick backup with timestamp
+tar -czf "backup_$(date +%Y%m%d_%H%M%S).tar.gz" <directory>
+
+# Backup excluding common junk
+tar -czf <archive.tar.gz> \
+    --exclude='.git' \
+    --exclude='node_modules' \
+    --exclude='build' \
+    --exclude='dist' \
+    --exclude='.dart_tool' \
+    --exclude='*.log' \
+    <directory>
+
+# Create and verify archive
+tar -czf <archive.tar.gz> <directory> && \
+tar -tzf <archive.tar.gz> > /dev/null && echo "Archive OK" || echo "Archive FAILED"
+
+# Create with checksum file
+tar -czf <archive.tar.gz> <directory> && \
+sha256sum <archive.tar.gz> > <archive.tar.gz>.sha256
+
+# Verify checksum before extract
+sha256sum -c <archive.tar.gz>.sha256 && \
+tar -xzf <archive.tar.gz>
+
+# Compress directory in place, then replace
+tar -czf <directory>.tar.gz <directory> && rm -rf <directory>
+
+# Decompress and delete archive
+tar -xzf <archive.tar.gz> && rm <archive.tar.gz>
+
+# Show compression ratio comparison
+for fmt in gz bz2 xz; do
+  cp /tmp/test_file /tmp/test.$fmt
+  case $fmt in gz) gzip /tmp/test.gz;; bz2) bzip2 /tmp/test.bz2;; xz) xz /tmp/test.xz;; esac
+  ls -lh /tmp/test.$fmt
+done
+
+# Re-compress from one format to another (gz → xz)
+gunzip -c <archive.tar.gz> | xz > <archive.tar.xz>
+
+# Re-compress from gz to zstd
+gunzip -c <archive.tar.gz> | zstd > <archive.tar.zst>
+
+# Compress multiple files in parallel (using xargs)
+find . -name "*.log" | xargs -P 4 -I{} gzip {}
+
+# Decompress multiple files in parallel
+find . -name "*.gz" | xargs -P 4 -I{} gunzip {}
+
+# List contents of any archive (auto-detect)
+# tar: tar -tf <archive>
+# zip: unzip -l <archive>
+# 7z: 7z l <archive>
+# rar: unrar l <archive>
+
+# Show uncompressed size before extracting
+gzip -l <file.gz>
+xz -l <file.xz>
+zstd -l <file.zst>
+7z l <archive.7z> | grep -E "files|Size"
+
+% archive, compare, formats
+
+# Format comparison (use as reference)
+# Format      | Ratio | Speed  | Compatibility   | Use case
+# gzip(.gz)   | Good  | Fast   | Universal       | General purpose
+# bzip2(.bz2) | Better| Slow   | Very Good       | Better compression than gz
+# xz(.xz)    | Best  | Slow   | Good            | Distribution, archiving
+# zstd(.zst)  | Great | Fastest| Growing         | Modern default (CachyOS pkgs)
+# lz4(.lz4)  | Basic | Fastest| Limited         | Real-time / high I/O
+# zip(.zip)   | Good  | Fast   | Universal       | Windows/sharing
+# 7z(.7z)    | Best  | Slow   | Good (7-zip)    | Maximum compression
+
+# Show which compression is available
+which gzip bzip2 xz zstd lz4 pigz 7z unrar unzip
+
+# Decompress any format (auto-detect with file command)
+file <archive>
+
+# Universal decompress command
+decomp() {
+  case "$1" in
+    *.tar.gz|*.tgz)   tar -xzf "$1"  ;;
+    *.tar.bz2|*.tbz)  tar -xjf "$1"  ;;
+    *.tar.xz|*.txz)   tar -xJf "$1"  ;;
+    *.tar.zst)         tar -x --zstd -f "$1" ;;
+    *.tar)             tar -xf "$1"   ;;
+    *.gz)              gunzip "$1"    ;;
+    *.bz2)             bunzip2 "$1"   ;;
+    *.xz)              unxz "$1"      ;;
+    *.zst)             zstd -d "$1"   ;;
+    *.zip)             unzip "$1"     ;;
+    *.7z)              7z x "$1"      ;;
+    *.rar)             unrar x "$1"   ;;
+    *.lz4)             lz4 -d "$1"    ;;
+    *)                 echo "Unknown format: $1" ;;
+  esac
+}

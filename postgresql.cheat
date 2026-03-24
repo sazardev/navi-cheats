@@ -1,0 +1,869 @@
+% postgresql, psql, connect, login
+
+# Connect to local PostgreSQL (default user)
+psql
+
+# Connect to a specific database
+psql <database>
+
+# Connect with specific user
+psql -U <user> <database>
+
+# Connect to remote host
+psql -h <host> -p <port> -U <user> <database>
+
+# Connect using connection string (URI)
+psql 'postgresql://<user>:<password>@<host>:<port>/<database>'
+
+# Connect using connection string (keyword)
+psql "host=<host> port=<port> dbname=<database> user=<user> password=<password>"
+
+# Connect and run a single query
+psql -U <user> -d <database> -c '<sql_query>'
+
+# Connect and run a SQL file
+psql -U <user> -d <database> -f <file.sql>
+
+# Connect with no password prompt (use .pgpass or PGPASSWORD)
+PGPASSWORD=<password> psql -U <user> -h <host> <database>
+
+# Connect with .pgpass file (format: host:port:dbname:user:password)
+echo '<host>:<port>:<database>:<user>:<password>' >> ~/.pgpass && chmod 600 ~/.pgpass
+
+# Connect with SSL
+psql "postgresql://<user>@<host>/<database>?sslmode=require"
+
+# Connect with SSL certificate
+psql "postgresql://<user>@<host>/<database>?sslmode=verify-full&sslrootcert=<ca.crt>"
+
+# Switch database inside psql
+\c <database>
+
+# Switch database and user
+\c <database> <user>
+
+# Quit psql
+\q
+
+$ user: psql -Atc "SELECT usename FROM pg_user" 2>/dev/null --- --header "PostgreSQL User"
+$ database: psql -Atc "SELECT datname FROM pg_database WHERE datistemplate = false" 2>/dev/null --- --header "Database"
+$ host: echo -e "localhost\n127.0.0.1" --- --header "Host"
+$ port: echo "5432" --- --header "Port"
+
+% postgresql, psql, meta-commands, info
+
+# List all databases
+\l
+\l+
+
+# List all tables in current schema
+\dt
+
+# List all tables with extra info
+\dt+
+
+# List tables in specific schema
+\dt <schema>.*
+
+# List all schemas
+\dn
+\dn+
+
+# List all views
+\dv
+
+# List all materialized views
+\dm
+
+# List all sequences
+\ds
+
+# List all indexes
+\di
+
+# List all functions
+\df
+
+# List all triggers
+\dT
+
+# Describe a table (columns, types, constraints)
+\d <table>
+
+# Describe a table with extra info (size, indexes)
+\d+ <table>
+
+# Describe a view
+\d <view>
+
+# Describe a function
+\df+ <function>
+
+# List all roles/users
+\du
+
+# List all roles with more info
+\du+
+
+# Show current connection info
+\conninfo
+
+# Show current database
+SELECT current_database();
+
+# Show current user
+SELECT current_user;
+
+# Show PostgreSQL version
+SELECT version();
+
+# Show all settings
+SHOW ALL;
+
+# Show specific setting
+SHOW <setting_name>;
+
+# Show server time
+SELECT now();
+
+# List extensions installed
+\dx
+
+# List available extensions
+SELECT * FROM pg_available_extensions;
+
+# Enable pager (for long output)
+\pset pager on
+
+# Disable pager
+\pset pager off
+
+# Set output format
+\pset format aligned
+\pset format unaligned
+\pset format csv
+\pset format json
+
+# Toggle expanded display (useful for wide tables)
+\x
+\x auto
+
+# Show command history
+\s
+
+# Save command history to file
+\s <filename>
+
+# Execute last command from shell history
+\!<command>
+
+# Open editor for current query buffer
+\e
+
+# Read and execute SQL from file
+\i <file.sql>
+
+# Include file with relative path support
+\ir <file.sql>
+
+# Time queries
+\timing on
+\timing off
+
+% postgresql, databases, manage
+
+# Create a database
+CREATE DATABASE <database>;
+
+# Create database with options
+CREATE DATABASE <database> OWNER <user> ENCODING 'UTF8' LC_COLLATE 'en_US.UTF-8' LC_CTYPE 'en_US.UTF-8' TEMPLATE template0;
+
+# Create database from command line
+createdb -U <user> -h <host> <database>
+
+# Drop a database
+DROP DATABASE <database>;
+
+# Drop database if exists
+DROP DATABASE IF EXISTS <database>;
+
+# Drop database from command line
+dropdb -U <user> -h <host> <database>
+
+# Rename a database
+ALTER DATABASE <database> RENAME TO <new_name>;
+
+# Change database owner
+ALTER DATABASE <database> OWNER TO <user>;
+
+# Set connection limit
+ALTER DATABASE <database> CONNECTION LIMIT <n>;
+
+# Show database size
+SELECT pg_size_pretty(pg_database_size('<database>'));
+
+# Show all databases with sizes
+SELECT datname, pg_size_pretty(pg_database_size(datname)) AS size FROM pg_database ORDER BY pg_database_size(datname) DESC;
+
+# Copy a database
+CREATE DATABASE <new_database> TEMPLATE <source_database>;
+
+# List connections to a database
+SELECT pid, usename, application_name, client_addr, state, query FROM pg_stat_activity WHERE datname = '<database>';
+
+# Kill all connections to a database
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '<database>' AND pid <> pg_backend_pid();
+
+% postgresql, tables, schemas, ddl
+
+# Create a schema
+CREATE SCHEMA <schema>;
+
+# Create schema if not exists
+CREATE SCHEMA IF NOT EXISTS <schema>;
+
+# Create schema with owner
+CREATE SCHEMA <schema> AUTHORIZATION <user>;
+
+# Drop schema
+DROP SCHEMA <schema> CASCADE;
+
+# Set search path
+SET search_path TO <schema>, public;
+
+# Set search path permanently
+ALTER DATABASE <database> SET search_path TO <schema>, public;
+
+# Create a basic table
+CREATE TABLE <table> (
+    id SERIAL PRIMARY KEY,
+    <column> <type> NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+# Create table with UUID primary key
+CREATE TABLE <table> (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    <column> <type>,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+# Create table if not exists
+CREATE TABLE IF NOT EXISTS <table> (<column> <type>);
+
+# Create table from another table
+CREATE TABLE <new_table> AS SELECT * FROM <source_table>;
+
+# Create table from another table (structure only)
+CREATE TABLE <new_table> AS SELECT * FROM <source_table> WHERE false;
+
+# Drop a table
+DROP TABLE <table>;
+
+# Drop table if exists
+DROP TABLE IF EXISTS <table>;
+
+# Drop table and all dependents
+DROP TABLE <table> CASCADE;
+
+# Add a column
+ALTER TABLE <table> ADD COLUMN <column> <type>;
+
+# Add column with default
+ALTER TABLE <table> ADD COLUMN <column> <type> DEFAULT <value>;
+
+# Drop a column
+ALTER TABLE <table> DROP COLUMN <column>;
+
+# Drop column if exists
+ALTER TABLE <table> DROP COLUMN IF EXISTS <column>;
+
+# Rename a column
+ALTER TABLE <table> RENAME COLUMN <old_name> TO <new_name>;
+
+# Change column type
+ALTER TABLE <table> ALTER COLUMN <column> TYPE <new_type>;
+
+# Change column type with conversion
+ALTER TABLE <table> ALTER COLUMN <column> TYPE <new_type> USING <column>::<new_type>;
+
+# Set column default
+ALTER TABLE <table> ALTER COLUMN <column> SET DEFAULT <value>;
+
+# Drop column default
+ALTER TABLE <table> ALTER COLUMN <column> DROP DEFAULT;
+
+# Set NOT NULL constraint
+ALTER TABLE <table> ALTER COLUMN <column> SET NOT NULL;
+
+# Drop NOT NULL constraint
+ALTER TABLE <table> ALTER COLUMN <column> DROP NOT NULL;
+
+# Add primary key
+ALTER TABLE <table> ADD PRIMARY KEY (<column>);
+
+# Add unique constraint
+ALTER TABLE <table> ADD CONSTRAINT <constraint_name> UNIQUE (<column>);
+
+# Add foreign key
+ALTER TABLE <table> ADD CONSTRAINT <constraint_name> FOREIGN KEY (<column>) REFERENCES <ref_table>(<ref_column>);
+
+# Add check constraint
+ALTER TABLE <table> ADD CONSTRAINT <constraint_name> CHECK (<condition>);
+
+# Drop constraint
+ALTER TABLE <table> DROP CONSTRAINT <constraint_name>;
+
+# Rename a table
+ALTER TABLE <table> RENAME TO <new_name>;
+
+# Move table to different schema
+ALTER TABLE <table> SET SCHEMA <schema>;
+
+# Truncate table (fast delete all rows)
+TRUNCATE TABLE <table>;
+
+# Truncate and reset sequences
+TRUNCATE TABLE <table> RESTART IDENTITY;
+
+# Show table size
+SELECT pg_size_pretty(pg_total_relation_size('<table>'));
+
+# Show table size without indexes
+SELECT pg_size_pretty(pg_relation_size('<table>'));
+
+# Show all tables with sizes
+SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) AS total_size FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC;
+
+# Show table definition (generate DDL)
+\d+ <table>
+
+$ type: echo -e "TEXT\nVARCHAR(255)\nINTEGER\nBIGINT\nSERIAL\nBIGSERIAL\nUUID\nBOOLEAN\nTIMESTAMPTZ\nDATE\nNUMERIC(10,2)\nJSONB\nJSON\nARRAY" --- --header "Data Type"
+
+% postgresql, queries, dql, dml
+
+# Basic SELECT
+SELECT * FROM <table>;
+
+# Select specific columns
+SELECT <col1>, <col2> FROM <table>;
+
+# Select with alias
+SELECT <col1> AS alias1, <col2> AS alias2 FROM <table>;
+
+# Select with WHERE
+SELECT * FROM <table> WHERE <condition>;
+
+# Select with multiple conditions
+SELECT * FROM <table> WHERE <col1> = '<value>' AND <col2> > <number>;
+
+# Select with IN
+SELECT * FROM <table> WHERE <column> IN ('<val1>', '<val2>', '<val3>');
+
+# Select with BETWEEN
+SELECT * FROM <table> WHERE <column> BETWEEN <min> AND <max>;
+
+# Select with LIKE (case sensitive)
+SELECT * FROM <table> WHERE <column> LIKE '%<pattern>%';
+
+# Select with ILIKE (case insensitive)
+SELECT * FROM <table> WHERE <column> ILIKE '%<pattern>%';
+
+# Select with IS NULL
+SELECT * FROM <table> WHERE <column> IS NULL;
+
+# Select with IS NOT NULL
+SELECT * FROM <table> WHERE <column> IS NOT NULL;
+
+# Select with ORDER BY
+SELECT * FROM <table> ORDER BY <column> ASC;
+SELECT * FROM <table> ORDER BY <column> DESC;
+
+# Select with LIMIT and OFFSET (pagination)
+SELECT * FROM <table> ORDER BY <column> LIMIT <limit> OFFSET <offset>;
+
+# Select with COUNT
+SELECT COUNT(*) FROM <table>;
+SELECT COUNT(*) FROM <table> WHERE <condition>;
+
+# Select with GROUP BY
+SELECT <column>, COUNT(*) FROM <table> GROUP BY <column>;
+
+# Select with GROUP BY and HAVING
+SELECT <column>, COUNT(*) FROM <table> GROUP BY <column> HAVING COUNT(*) > <n>;
+
+# Select with aggregate functions
+SELECT MIN(<column>), MAX(<column>), AVG(<column>), SUM(<column>) FROM <table>;
+
+# Select DISTINCT values
+SELECT DISTINCT <column> FROM <table>;
+
+# Select with DISTINCT ON (PostgreSQL specific)
+SELECT DISTINCT ON (<column>) * FROM <table> ORDER BY <column>, <sort_col> DESC;
+
+# JOIN - INNER JOIN
+SELECT a.*, b.* FROM <table1> a INNER JOIN <table2> b ON a.<col> = b.<col>;
+
+# JOIN - LEFT OUTER JOIN
+SELECT a.*, b.* FROM <table1> a LEFT JOIN <table2> b ON a.<col> = b.<col>;
+
+# JOIN - RIGHT OUTER JOIN
+SELECT a.*, b.* FROM <table1> a RIGHT JOIN <table2> b ON a.<col> = b.<col>;
+
+# JOIN - FULL OUTER JOIN
+SELECT a.*, b.* FROM <table1> a FULL OUTER JOIN <table2> b ON a.<col> = b.<col>;
+
+# Subquery
+SELECT * FROM <table> WHERE <column> = (SELECT <column> FROM <other_table> WHERE <condition>);
+
+# CTE (Common Table Expression)
+WITH cte AS (
+    SELECT * FROM <table> WHERE <condition>
+)
+SELECT * FROM cte;
+
+# Recursive CTE
+WITH RECURSIVE cte AS (
+    SELECT <column> FROM <table> WHERE <base_condition>
+    UNION ALL
+    SELECT t.<column> FROM <table> t INNER JOIN cte ON t.<parent_col> = cte.<col>
+)
+SELECT * FROM cte;
+
+# Window functions
+SELECT *, ROW_NUMBER() OVER (PARTITION BY <column> ORDER BY <sort_col>) AS rn FROM <table>;
+SELECT *, RANK() OVER (ORDER BY <column> DESC) AS rank FROM <table>;
+SELECT *, LAG(<column>) OVER (ORDER BY <sort_col>) AS prev_val FROM <table>;
+SELECT *, LEAD(<column>) OVER (ORDER BY <sort_col>) AS next_val FROM <table>;
+SELECT *, SUM(<column>) OVER (PARTITION BY <col> ORDER BY <sort_col>) AS running_total FROM <table>;
+
+# UPSERT (INSERT or UPDATE)
+INSERT INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>')
+ON CONFLICT (<unique_col>) DO UPDATE SET <col2> = EXCLUDED.<col2>;
+
+# UPSERT - do nothing on conflict
+INSERT INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>')
+ON CONFLICT DO NOTHING;
+
+# INSERT with RETURNING
+INSERT INTO <table> (<column>) VALUES ('<value>') RETURNING *;
+
+# UPDATE with RETURNING
+UPDATE <table> SET <column> = '<value>' WHERE <condition> RETURNING *;
+
+# DELETE with RETURNING
+DELETE FROM <table> WHERE <condition> RETURNING *;
+
+# INSERT from SELECT
+INSERT INTO <table> (<col1>, <col2>) SELECT <col1>, <col2> FROM <source_table> WHERE <condition>;
+
+# JSON query (JSONB)
+SELECT <json_column>->>'<key>' FROM <table>;
+SELECT <json_column>#>>'{<key1>,<key2>}' FROM <table>;
+SELECT * FROM <table> WHERE <json_column> @> '{"<key>": "<value>"}';
+
+# Array operations
+SELECT * FROM <table> WHERE '<value>' = ANY(<array_column>);
+SELECT unnest(<array_column>) FROM <table>;
+SELECT array_agg(<column>) FROM <table>;
+
+% postgresql, indexes, performance
+
+# Create a basic index
+CREATE INDEX <index_name> ON <table>(<column>);
+
+# Create unique index
+CREATE UNIQUE INDEX <index_name> ON <table>(<column>);
+
+# Create composite index
+CREATE INDEX <index_name> ON <table>(<col1>, <col2>);
+
+# Create partial index
+CREATE INDEX <index_name> ON <table>(<column>) WHERE <condition>;
+
+# Create index concurrently (no table lock)
+CREATE INDEX CONCURRENTLY <index_name> ON <table>(<column>);
+
+# Create GIN index (for JSONB, arrays, full-text)
+CREATE INDEX <index_name> ON <table> USING GIN(<column>);
+
+# Create GiST index (for geometric types, ranges)
+CREATE INDEX <index_name> ON <table> USING GiST(<column>);
+
+# Create BRIN index (for large sequential data)
+CREATE INDEX <index_name> ON <table> USING BRIN(<column>);
+
+# Create text search index
+CREATE INDEX <index_name> ON <table> USING GIN(to_tsvector('english', <column>));
+
+# Drop an index
+DROP INDEX <index_name>;
+
+# Drop index concurrently (no table lock)
+DROP INDEX CONCURRENTLY <index_name>;
+
+# List indexes for a table
+\di+ <table>
+
+# List all indexes
+SELECT indexname, tablename, indexdef FROM pg_indexes WHERE tablename = '<table>';
+
+# Rebuild an index (REINDEX)
+REINDEX INDEX <index_name>;
+
+# Reindex entire table
+REINDEX TABLE <table>;
+
+# Reindex entire database
+REINDEX DATABASE <database>;
+
+# Reindex concurrently (PostgreSQL 12+)
+REINDEX INDEX CONCURRENTLY <index_name>;
+
+# Explain a query (show query plan)
+EXPLAIN SELECT * FROM <table> WHERE <condition>;
+
+# Explain with actual execution stats
+EXPLAIN ANALYZE SELECT * FROM <table> WHERE <condition>;
+
+# Explain with all options (verbose, buffers, timing)
+EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT TEXT) SELECT * FROM <table> WHERE <condition>;
+
+# Explain as JSON (for tools like explain.depesz.com)
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM <table> WHERE <condition>;
+
+# Update statistics for query planner
+ANALYZE <table>;
+
+# Analyze entire database
+ANALYZE;
+
+# Vacuum a table (reclaim space)
+VACUUM <table>;
+
+# Full vacuum (rewrites table, locks it)
+VACUUM FULL <table>;
+
+# Vacuum with analyze
+VACUUM ANALYZE <table>;
+
+# Vacuum verbose output
+VACUUM VERBOSE ANALYZE <table>;
+
+# Show running queries
+SELECT pid, now() - pg_stat_activity.query_start AS duration, query, state FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC;
+
+# Show slow queries (requires pg_stat_statements extension)
+SELECT query, calls, total_exec_time, mean_exec_time, rows FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 20;
+
+# Show table bloat (dead rows)
+SELECT schemaname, relname, n_live_tup, n_dead_tup, last_autovacuum FROM pg_stat_user_tables ORDER BY n_dead_tup DESC;
+
+# Show index usage
+SELECT indexrelname, idx_scan, idx_tup_read, idx_tup_fetch FROM pg_stat_user_indexes ORDER BY idx_scan DESC;
+
+# Show unused indexes
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0;
+
+# Show cache hit ratio (should be > 99%)
+SELECT round(blks_hit * 100.0 / (blks_hit + blks_read), 2) AS cache_hit_ratio FROM pg_stat_database WHERE datname = current_database();
+
+# Show connection counts
+SELECT count(*), state FROM pg_stat_activity GROUP BY state;
+
+# Show long running queries (over 5 minutes)
+SELECT pid, query, state, query_start FROM pg_stat_activity WHERE state != 'idle' AND query_start < now() - interval '5 minutes';
+
+# Kill a slow query
+SELECT pg_cancel_backend(<pid>);
+
+# Force kill a query (if cancel doesn't work)
+SELECT pg_terminate_backend(<pid>);
+
+# Enable pg_stat_statements extension
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+
+# Reset query stats
+SELECT pg_stat_reset();
+SELECT pg_stat_statements_reset();
+
+% postgresql, users, roles, permissions
+
+# Create a user
+CREATE USER <user> WITH PASSWORD '<password>';
+
+# Create a role
+CREATE ROLE <role>;
+
+# Create superuser
+CREATE USER <user> WITH SUPERUSER PASSWORD '<password>';
+
+# Create user that can create databases
+CREATE USER <user> WITH CREATEDB PASSWORD '<password>';
+
+# Create user with expiry
+CREATE USER <user> WITH PASSWORD '<password>' VALID UNTIL '<date>';
+
+# Drop a user
+DROP USER <user>;
+
+# Drop role
+DROP ROLE <role>;
+
+# Change user password
+ALTER USER <user> WITH PASSWORD '<new_password>';
+
+# Rename user
+ALTER USER <user> RENAME TO <new_name>;
+
+# Grant database access
+GRANT CONNECT ON DATABASE <database> TO <user>;
+
+# Grant schema usage
+GRANT USAGE ON SCHEMA <schema> TO <user>;
+
+# Grant table privileges
+GRANT SELECT ON <table> TO <user>;
+GRANT INSERT ON <table> TO <user>;
+GRANT UPDATE ON <table> TO <user>;
+GRANT DELETE ON <table> TO <user>;
+GRANT ALL PRIVILEGES ON <table> TO <user>;
+
+# Grant on all tables in schema
+GRANT SELECT ON ALL TABLES IN SCHEMA <schema> TO <user>;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA <schema> TO <user>;
+
+# Grant on future tables
+ALTER DEFAULT PRIVILEGES IN SCHEMA <schema> GRANT SELECT ON TABLES TO <user>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA <schema> GRANT ALL PRIVILEGES ON TABLES TO <user>;
+
+# Grant sequence privileges (for SERIAL/BIGSERIAL inserts)
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA <schema> TO <user>;
+
+# Grant role to user
+GRANT <role> TO <user>;
+
+# Revoke privileges
+REVOKE ALL PRIVILEGES ON <table> FROM <user>;
+REVOKE CONNECT ON DATABASE <database> FROM <user>;
+
+# Show user privileges
+\du <user>
+SELECT * FROM information_schema.role_table_grants WHERE grantee = '<user>';
+
+# Create read-only user (common pattern)
+CREATE USER <user> WITH PASSWORD '<password>';
+GRANT CONNECT ON DATABASE <database> TO <user>;
+GRANT USAGE ON SCHEMA public TO <user>;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO <user>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO <user>;
+
+# Create app user with standard access
+CREATE USER <user> WITH PASSWORD '<password>';
+GRANT CONNECT ON DATABASE <database> TO <user>;
+GRANT USAGE ON SCHEMA public TO <user>;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO <user>;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO <user>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO <user>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO <user>;
+
+% postgresql, backup, restore
+
+# Backup a database to SQL file
+pg_dump -U <user> -h <host> <database> > <backup.sql>
+
+# Backup in custom format (compressed, recommended)
+pg_dump -U <user> -h <host> -Fc <database> > <backup.dump>
+
+# Backup in directory format (parallel restore)
+pg_dump -U <user> -h <host> -Fd -j <jobs> <database> -f <backup_dir>
+
+# Backup specific tables only
+pg_dump -U <user> -h <host> -t <table1> -t <table2> <database> > <backup.sql>
+
+# Backup schema only (no data)
+pg_dump -U <user> -h <host> --schema-only <database> > <schema.sql>
+
+# Backup data only (no schema)
+pg_dump -U <user> -h <host> --data-only <database> > <data.sql>
+
+# Backup with compression
+pg_dump -U <user> -h <host> <database> | gzip > <backup.sql.gz>
+
+# Backup all databases
+pg_dumpall -U <user> -h <host> > <all_databases.sql>
+
+# Backup globals only (users, roles)
+pg_dumpall -U <user> -h <host> --globals-only > <globals.sql>
+
+# Restore from SQL file
+psql -U <user> -h <host> -d <database> < <backup.sql>
+
+# Restore from custom format
+pg_restore -U <user> -h <host> -d <database> <backup.dump>
+
+# Restore custom format, create database
+pg_restore -U <user> -h <host> -C -d postgres <backup.dump>
+
+# Restore with parallel jobs
+pg_restore -U <user> -h <host> -d <database> -j <jobs> <backup.dump>
+
+# Restore specific tables only
+pg_restore -U <user> -h <host> -d <database> -t <table> <backup.dump>
+
+# Restore schema only
+pg_restore -U <user> -h <host> -d <database> --schema-only <backup.dump>
+
+# Restore data only
+pg_restore -U <user> -h <host> -d <database> --data-only <backup.dump>
+
+# Restore with verbose output
+pg_restore -U <user> -h <host> -d <database> -v <backup.dump>
+
+# Restore from compressed SQL
+gunzip -c <backup.sql.gz> | psql -U <user> -h <host> -d <database>
+
+# Copy table between databases (pg_dump + restore pipe)
+pg_dump -U <user> -h <src_host> -t <table> <src_db> | psql -U <user> -h <dst_host> <dst_db>
+
+# Backup with COPY (fast, CSV)
+psql -U <user> -d <database> -c "\COPY <table> TO '<output.csv>' WITH CSV HEADER"
+
+# Restore from CSV with COPY
+psql -U <user> -d <database> -c "\COPY <table> FROM '<input.csv>' WITH CSV HEADER"
+
+# List contents of a dump file
+pg_restore --list <backup.dump>
+
+# Scheduled backup script
+echo "PGPASSWORD=<password> pg_dump -U <user> -h <host> -Fc <database> > /backups/<database>-\$(date +%Y%m%d).dump" > ~/pg_backup.sh
+
+% postgresql, transactions, concurrency
+
+# Begin a transaction
+BEGIN;
+
+# Commit a transaction
+COMMIT;
+
+# Rollback a transaction
+ROLLBACK;
+
+# Savepoint within transaction
+SAVEPOINT <savepoint_name>;
+
+# Rollback to savepoint
+ROLLBACK TO SAVEPOINT <savepoint_name>;
+
+# Release savepoint
+RELEASE SAVEPOINT <savepoint_name>;
+
+# Set transaction isolation level
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+# Lock a table explicitly
+LOCK TABLE <table> IN SHARE MODE;
+LOCK TABLE <table> IN EXCLUSIVE MODE;
+LOCK TABLE <table> IN ACCESS EXCLUSIVE MODE;
+
+# Select with row-level lock (SELECT FOR UPDATE)
+SELECT * FROM <table> WHERE <condition> FOR UPDATE;
+
+# Select with shared lock
+SELECT * FROM <table> WHERE <condition> FOR SHARE;
+
+# Skip locked rows (non-blocking)
+SELECT * FROM <table> WHERE <condition> FOR UPDATE SKIP LOCKED;
+
+# Show current locks
+SELECT pid, relation::regclass, mode, granted FROM pg_locks WHERE relation IS NOT NULL;
+
+# Show lock conflicts
+SELECT blocked.pid, blocked.query, blocking.pid AS blocking_pid, blocking.query AS blocking_query
+FROM pg_stat_activity blocked
+JOIN pg_stat_activity blocking ON blocking.pid = ANY(pg_blocking_pids(blocked.pid))
+WHERE blocked.wait_event_type = 'Lock';
+
+% postgresql, extensions, features
+
+# List installed extensions
+\dx
+
+# List available extensions
+SELECT * FROM pg_available_extensions ORDER BY name;
+
+# Install an extension
+CREATE EXTENSION IF NOT EXISTS <extension>;
+
+# Common extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";        -- UUID generation
+CREATE EXTENSION IF NOT EXISTS pgcrypto;            -- Encryption functions
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;  -- Query statistics
+CREATE EXTENSION IF NOT EXISTS postgis;             -- Geographic objects
+CREATE EXTENSION IF NOT EXISTS hstore;              -- Key-value store
+CREATE EXTENSION IF NOT EXISTS pg_trgm;             -- Trigram fuzzy search
+CREATE EXTENSION IF NOT EXISTS unaccent;            -- Remove accents from text
+CREATE EXTENSION IF NOT EXISTS btree_gist;          -- GiST indexing for B-Tree
+CREATE EXTENSION IF NOT EXISTS ltree;               -- Hierarchical label trees
+CREATE EXTENSION IF NOT EXISTS tablefunc;           -- Crosstab/pivot tables
+
+# Generate UUID
+SELECT gen_random_uuid();          -- pgcrypto / PostgreSQL 13+
+SELECT uuid_generate_v4();         -- uuid-ossp
+
+# Full text search
+SELECT to_tsvector('english', '<text>') @@ to_tsquery('english', '<query>');
+SELECT ts_rank(to_tsvector('english', <column>), to_tsquery('<query>')) AS rank FROM <table> ORDER BY rank DESC;
+
+# Trigram similarity (fuzzy search)
+SELECT *, similarity(<column>, '<search_term>') AS sim FROM <table> WHERE <column> % '<search_term>' ORDER BY sim DESC;
+
+# Fuzzy search threshold
+SET pg_trgm.similarity_threshold = 0.3;
+
+% postgresql, maintenance, monitoring
+
+# Show PostgreSQL config file location
+SHOW config_file;
+
+# Show data directory
+SHOW data_directory;
+
+# Reload config without restart
+SELECT pg_reload_conf();
+
+# Show current settings
+SELECT name, setting, unit, context FROM pg_settings WHERE name LIKE '%<setting>%';
+
+# Autovacuum status per table
+SELECT relname, last_autovacuum, last_autoanalyze, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC;
+
+# Check replication lag (on replica)
+SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;
+
+# Check if server is in recovery (replica)
+SELECT pg_is_in_recovery();
+
+# Show uptime
+SELECT date_trunc('second', now() - pg_postmaster_start_time()) AS uptime;
+
+# Show max connections
+SHOW max_connections;
+
+# Count current connections
+SELECT count(*) FROM pg_stat_activity;
+
+# Table bloat check
+SELECT schemaname, tablename, pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) AS total, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;
+
+# Check checkpoint frequency
+SELECT checkpoints_timed, checkpoints_req FROM pg_stat_bgwriter;
+
+# Show WAL directory size
+SELECT pg_size_pretty(sum(size)) FROM pg_ls_waldir();
+
+# List log files
+SELECT * FROM pg_ls_logdir();

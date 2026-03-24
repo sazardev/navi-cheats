@@ -1,0 +1,906 @@
+% redis, connect, cli, server
+
+# Connect to local Redis
+redis-cli
+
+# Connect to specific host and port
+redis-cli -h <host> -p <port>
+
+# Connect with password
+redis-cli -h <host> -p <port> -a <password>
+
+# Connect to specific database (0-15)
+redis-cli -n <db_index>
+
+# Connect using URL
+redis-cli -u redis://:<password>@<host>:<port>/<db>
+
+# Connect with TLS
+redis-cli --tls -h <host> -p <port>
+
+# Connect with TLS and cert verification
+redis-cli --tls --cacert <ca.crt> -h <host> -p <port>
+
+# Run single command without interactive mode
+redis-cli <command>
+
+# Run command on remote server
+redis-cli -h <host> -p <port> -a <password> <command>
+
+# Pipe mode (mass insertion)
+redis-cli --pipe < <commands.txt>
+
+# Benchmark tool
+redis-benchmark -h <host> -p <port> -n <requests> -c <clients>
+
+# Monitor server (show all commands in real-time)
+redis-cli MONITOR
+
+# Check if Redis is running
+redis-cli PING
+
+# Get Redis version
+redis-cli INFO server | grep redis_version
+
+# Shutdown Redis server
+redis-cli SHUTDOWN
+
+# Shutdown and save
+redis-cli SHUTDOWN SAVE
+
+# Switch to different database inside CLI
+SELECT <db_index>
+
+# Authenticate
+AUTH <password>
+
+$ host: echo -e "localhost\n127.0.0.1" --- --header "Host"
+$ port: echo "6379" --- --header "Port"
+$ db_index: echo -e "0\n1\n2\n3\n4\n5" --- --header "Database"
+
+% redis, strings, get-set
+
+# Set a key
+SET <key> <value>
+
+# Set with expiration (seconds)
+SET <key> <value> EX <seconds>
+
+# Set with expiration (milliseconds)
+SET <key> <value> PX <milliseconds>
+
+# Set only if key does NOT exist
+SET <key> <value> NX
+
+# Set only if key EXISTS
+SET <key> <value> XX
+
+# Set and return old value (Redis 6.2+)
+SET <key> <value> GET
+
+# Get a key
+GET <key>
+
+# Get multiple keys
+MGET <key1> <key2> <key3>
+
+# Set multiple keys
+MSET <key1> <val1> <key2> <val2>
+
+# Set multiple keys only if none exist
+MSETNX <key1> <val1> <key2> <val2>
+
+# Delete a key
+DEL <key>
+
+# Delete multiple keys
+DEL <key1> <key2> <key3>
+
+# Check if key exists
+EXISTS <key>
+
+# Get remaining TTL (seconds)
+TTL <key>
+
+# Get remaining TTL (milliseconds)
+PTTL <key>
+
+# Append to string value
+APPEND <key> <value>
+
+# Get string length
+STRLEN <key>
+
+# Get substring
+GETRANGE <key> <start> <end>
+
+# Set substring
+SETRANGE <key> <offset> <value>
+
+# Increment integer by 1
+INCR <key>
+
+# Decrement integer by 1
+DECR <key>
+
+# Increment by specific amount
+INCRBY <key> <amount>
+
+# Decrement by specific amount
+DECRBY <key> <amount>
+
+# Increment float
+INCRBYFLOAT <key> <amount>
+
+# Get and set (atomic)
+GETSET <key> <new_value>
+
+# Get and delete (atomic, Redis 6.2+)
+GETDEL <key>
+
+# Get and set expiry (atomic, Redis 6.2+)
+GETEX <key> EX <seconds>
+
+% redis, keys, ttl, expiry
+
+# List all keys (dangerous in production)
+KEYS *
+
+# List keys matching pattern
+KEYS <pattern>
+
+# Scan keys safely (use in production instead of KEYS)
+SCAN 0 MATCH <pattern> COUNT <count>
+
+# Scan all keys (iterate)
+SCAN 0
+
+# Continue scan from cursor
+SCAN <cursor>
+
+# Scan with type filter
+SCAN 0 MATCH * TYPE string
+
+# Delete keys matching pattern (safe, uses SCAN)
+redis-cli --scan --pattern '<pattern>' | xargs redis-cli DEL
+
+# Get key type
+TYPE <key>
+
+# Get key encoding
+OBJECT ENCODING <key>
+
+# Set expiration (seconds)
+EXPIRE <key> <seconds>
+
+# Set expiration (milliseconds)
+PEXPIRE <key> <milliseconds>
+
+# Set expiration at Unix timestamp
+EXPIREAT <key> <unix_timestamp>
+
+# Set expiration at Unix timestamp in ms
+PEXPIREAT <key> <unix_timestamp_ms>
+
+# Remove expiration (make key permanent)
+PERSIST <key>
+
+# Rename a key
+RENAME <key> <new_key>
+
+# Rename only if new key doesn't exist
+RENAMENX <key> <new_key>
+
+# Move key to another database
+MOVE <key> <db_index>
+
+# Copy key to another database (Redis 6.2+)
+COPY <key> <destination>
+
+# Dump key (serialize)
+DUMP <key>
+
+# Restore key from dump
+RESTORE <key> <ttl_ms> <dump_value>
+
+# Touch keys (update LRU)
+TOUCH <key1> <key2>
+
+# Unlink key (async delete)
+UNLINK <key>
+
+# Count all keys in current database
+DBSIZE
+
+# Flush current database (DELETE ALL KEYS)
+FLUSHDB
+
+# Flush all databases (DELETE ALL KEYS)
+FLUSHALL
+
+# Flush asynchronously (non-blocking)
+FLUSHDB ASYNC
+FLUSHALL ASYNC
+
+# Sort a list/set/sorted-set
+SORT <key>
+SORT <key> DESC
+SORT <key> LIMIT <offset> <count>
+SORT <key> ALPHA
+
+% redis, lists, queues
+
+# Push element to left (head) of list
+LPUSH <key> <value>
+
+# Push element to right (tail) of list
+RPUSH <key> <value>
+
+# Push multiple elements
+LPUSH <key> <val1> <val2> <val3>
+
+# Push only if key exists
+LPUSHX <key> <value>
+RPUSHX <key> <value>
+
+# Pop element from left (head)
+LPOP <key>
+
+# Pop element from right (tail)
+RPOP <key>
+
+# Pop N elements (Redis 6.2+)
+LPOP <key> <count>
+RPOP <key> <count>
+
+# Get element at index
+LINDEX <key> <index>
+
+# Get range of elements
+LRANGE <key> <start> <stop>
+
+# Get all elements
+LRANGE <key> 0 -1
+
+# Get list length
+LLEN <key>
+
+# Set element at index
+LSET <key> <index> <value>
+
+# Insert before/after element
+LINSERT <key> BEFORE <pivot> <value>
+LINSERT <key> AFTER <pivot> <value>
+
+# Remove elements by value
+LREM <key> <count> <value>
+
+# Trim list (keep only range)
+LTRIM <key> <start> <stop>
+
+# Move element from one list to another (atomic)
+LMOVE <source> <destination> LEFT RIGHT
+LMOVE <source> <destination> RIGHT LEFT
+
+# Blocking pop (wait for element)
+BLPOP <key> <timeout>
+BRPOP <key> <timeout>
+
+# Blocking pop from multiple lists
+BLPOP <key1> <key2> <timeout>
+
+# Blocking move (Redis 6.2+)
+BLMOVE <source> <destination> LEFT RIGHT <timeout>
+
+# Implement queue (FIFO)
+RPUSH <queue_key> <value>
+LPOP <queue_key>
+
+# Implement stack (LIFO)
+LPUSH <stack_key> <value>
+LPOP <stack_key>
+
+# Reliable queue pattern (move to processing list)
+LMOVE <queue> <processing> LEFT RIGHT
+# After processing: LREM <processing> 1 <value>
+
+% redis, hashes, objects
+
+# Set a hash field
+HSET <key> <field> <value>
+
+# Set multiple hash fields
+HSET <key> <field1> <val1> <field2> <val2>
+
+# Get a hash field
+HGET <key> <field>
+
+# Get multiple hash fields
+HMGET <key> <field1> <field2>
+
+# Get all fields and values
+HGETALL <key>
+
+# Get all fields
+HKEYS <key>
+
+# Get all values
+HVALS <key>
+
+# Get number of fields
+HLEN <key>
+
+# Check if field exists
+HEXISTS <key> <field>
+
+# Delete a field
+HDEL <key> <field>
+
+# Delete multiple fields
+HDEL <key> <field1> <field2>
+
+# Set field only if it doesn't exist
+HSETNX <key> <field> <value>
+
+# Increment integer field
+HINCRBY <key> <field> <amount>
+
+# Increment float field
+HINCRBYFLOAT <key> <field> <amount>
+
+# Scan hash fields
+HSCAN <key> 0 MATCH <pattern>
+
+# Get random field
+HRANDFIELD <key>
+
+# Get N random fields
+HRANDFIELD <key> <count>
+
+# Get random field with value
+HRANDFIELD <key> 1 WITHVALUES
+
+# Store object as hash (common pattern)
+HSET user:1001 name "John" email "john@example.com" age 30 role "admin"
+
+# Get full object
+HGETALL user:1001
+
+# Update single field of object
+HSET user:1001 email "newemail@example.com"
+
+% redis, sets, unique-collections
+
+# Add members to set
+SADD <key> <member>
+
+# Add multiple members
+SADD <key> <member1> <member2> <member3>
+
+# Remove a member
+SREM <key> <member>
+
+# Get all members
+SMEMBERS <key>
+
+# Check if member exists
+SISMEMBER <key> <member>
+
+# Check multiple memberships (Redis 6.2+)
+SMISMEMBER <key> <member1> <member2>
+
+# Get set cardinality (size)
+SCARD <key>
+
+# Get random member
+SRANDMEMBER <key>
+
+# Get N random members
+SRANDMEMBER <key> <count>
+
+# Pop random member
+SPOP <key>
+
+# Pop N random members
+SPOP <key> <count>
+
+# Move member between sets (atomic)
+SMOVE <source> <destination> <member>
+
+# Set intersection (members in all sets)
+SINTER <key1> <key2>
+
+# Store intersection result
+SINTERSTORE <destination> <key1> <key2>
+
+# Set union (all members from all sets)
+SUNION <key1> <key2>
+
+# Store union result
+SUNIONSTORE <destination> <key1> <key2>
+
+# Set difference (members in first but not others)
+SDIFF <key1> <key2>
+
+# Store difference result
+SDIFFSTORE <destination> <key1> <key2>
+
+# Scan set members
+SSCAN <key> 0 MATCH <pattern>
+
+# Intersection cardinality (without computing full set)
+SINTERCARD <numkeys> <key1> <key2>
+
+% redis, sorted-sets, leaderboards
+
+# Add member with score
+ZADD <key> <score> <member>
+
+# Add multiple members
+ZADD <key> <score1> <member1> <score2> <member2>
+
+# Add only if not exists (NX)
+ZADD <key> NX <score> <member>
+
+# Update only if exists (XX)
+ZADD <key> XX <score> <member>
+
+# Increment score only
+ZADD <key> INCR <amount> <member>
+
+# Remove a member
+ZREM <key> <member>
+
+# Get member score
+ZSCORE <key> <member>
+
+# Get member rank (0-based, ascending)
+ZRANK <key> <member>
+
+# Get member rank (0-based, descending)
+ZREVRANK <key> <member>
+
+# Get set size
+ZCARD <key>
+
+# Count members in score range
+ZCOUNT <key> <min> <max>
+ZCOUNT <key> -inf +inf
+
+# Increment a member's score
+ZINCRBY <key> <amount> <member>
+
+# Get range by rank (ascending)
+ZRANGE <key> <start> <stop>
+
+# Get range with scores
+ZRANGE <key> <start> <stop> WITHSCORES
+
+# Get range by score
+ZRANGEBYSCORE <key> <min> <max>
+
+# Get range by score with limit
+ZRANGEBYSCORE <key> <min> <max> LIMIT <offset> <count>
+
+# Get range descending
+ZREVRANGE <key> <start> <stop>
+ZREVRANGEBYSCORE <key> <max> <min>
+
+# Get range by rank (Redis 6.2+ unified syntax)
+ZRANGE <key> <start> <stop> BYSCORE
+ZRANGE <key> <start> <stop> BYSCORE WITHSCORES LIMIT <offset> <count>
+ZRANGE <key> <start> <stop> REV
+
+# Remove by rank
+ZREMRANGEBYRANK <key> <start> <stop>
+
+# Remove by score
+ZREMRANGEBYSCORE <key> <min> <max>
+
+# Get random member with score
+ZRANDMEMBER <key> 1 WITHSCORES
+
+# Leaderboard: add/update player score
+ZADD leaderboard <score> <player_name>
+
+# Get top 10 players
+ZREVRANGE leaderboard 0 9 WITHSCORES
+
+# Get player ranking
+ZREVRANK leaderboard <player_name>
+
+# Get players in score range
+ZRANGEBYSCORE leaderboard <min_score> <max_score> WITHSCORES
+
+# Union of sorted sets
+ZUNIONSTORE <destination> <numkeys> <key1> <key2>
+
+# Intersection of sorted sets
+ZINTERSTORE <destination> <numkeys> <key1> <key2>
+
+# Scan sorted set members
+ZSCAN <key> 0 MATCH <pattern>
+
+# Pop lowest score member
+ZPOPMIN <key>
+
+# Pop highest score member
+ZPOPMAX <key>
+
+# Blocking pop lowest score
+BZPOPMIN <key> <timeout>
+
+# Blocking pop highest score
+BZPOPMAX <key> <timeout>
+
+% redis, pub-sub, messaging
+
+# Subscribe to a channel
+SUBSCRIBE <channel>
+
+# Subscribe to multiple channels
+SUBSCRIBE <channel1> <channel2>
+
+# Subscribe to pattern (glob-style)
+PSUBSCRIBE <pattern>
+PSUBSCRIBE news.*
+PSUBSCRIBE user:*
+
+# Publish a message to a channel
+PUBLISH <channel> <message>
+
+# Unsubscribe from a channel
+UNSUBSCRIBE <channel>
+
+# Unsubscribe from all channels
+UNSUBSCRIBE
+
+# Unsubscribe from pattern
+PUNSUBSCRIBE <pattern>
+
+# List active channels
+PUBSUB CHANNELS
+
+# List active channels matching pattern
+PUBSUB CHANNELS <pattern>
+
+# Count subscribers for channels
+PUBSUB NUMSUB <channel1> <channel2>
+
+# Count pattern subscribers
+PUBSUB NUMPAT
+
+# Publish from command line (testing)
+redis-cli PUBLISH <channel> "<message>"
+
+# Subscribe and watch from command line (testing)
+redis-cli SUBSCRIBE <channel>
+
+% redis, streams, event-sourcing
+
+# Add event to stream
+XADD <stream> * <field1> <value1> <field2> <value2>
+
+# Add with specific ID
+XADD <stream> <id> <field> <value>
+
+# Add with max length (capped stream)
+XADD <stream> MAXLEN ~ <max_len> * <field> <value>
+
+# Get stream length
+XLEN <stream>
+
+# Read stream entries (range)
+XRANGE <stream> - +
+
+# Read last N entries
+XRANGE <stream> - + COUNT <n>
+
+# Read entries from ID onwards
+XRANGE <stream> <start_id> +
+
+# Read entries in reverse
+XREVRANGE <stream> + -
+
+# Read new entries (blocking, consumer)
+XREAD COUNT <count> BLOCK <ms> STREAMS <stream> <last_id>
+
+# Read from beginning
+XREAD COUNT <count> STREAMS <stream> 0
+
+# Create consumer group
+XGROUP CREATE <stream> <group> $ MKSTREAM
+
+# Create consumer group from beginning
+XGROUP CREATE <stream> <group> 0
+
+# Read as consumer group
+XREADGROUP GROUP <group> <consumer> COUNT <count> STREAMS <stream> >
+
+# Acknowledge processed message
+XACK <stream> <group> <id>
+
+# Get pending messages
+XPENDING <stream> <group>
+
+# Get pending details
+XPENDING <stream> <group> - + <count>
+
+# Claim old pending message (if consumer died)
+XCLAIM <stream> <group> <new_consumer> <min_idle_ms> <id>
+
+# Auto-claim pending messages (Redis 6.2+)
+XAUTOCLAIM <stream> <group> <consumer> <min_idle_ms> 0-0
+
+# Show stream info
+XINFO STREAM <stream>
+
+# Show consumer groups
+XINFO GROUPS <stream>
+
+# Show consumers in group
+XINFO CONSUMERS <stream> <group>
+
+# Trim stream to max length
+XTRIM <stream> MAXLEN <max_len>
+
+# Delete specific entry
+XDEL <stream> <id>
+
+% redis, persistence, backup, rdb-aof
+
+# Check persistence config
+redis-cli CONFIG GET save
+redis-cli CONFIG GET appendonly
+
+# Trigger RDB snapshot immediately
+BGSAVE
+
+# Save synchronously (blocks server)
+SAVE
+
+# Check last save time
+LASTSAVE
+
+# Show last save as human readable
+redis-cli LASTSAVE | xargs -I{} date -d @{}
+
+# Enable AOF persistence at runtime
+redis-cli CONFIG SET appendonly yes
+
+# Set AOF fsync policy
+redis-cli CONFIG SET appendfsync always
+redis-cli CONFIG SET appendfsync everysec
+redis-cli CONFIG SET appendfsync no
+
+# Rewrite AOF file (compact it)
+BGREWRITEAOF
+
+# Check AOF rewrite status
+redis-cli INFO persistence | grep aof
+
+# Show RDB and AOF status
+redis-cli INFO persistence
+
+# Backup RDB file
+cp /var/lib/redis/dump.rdb /backup/redis-backup-$(date +%Y%m%d).rdb
+
+# Find RDB file location
+redis-cli CONFIG GET dir
+redis-cli CONFIG GET dbfilename
+
+# Find AOF file location
+redis-cli CONFIG GET appendfilename
+
+# Restore from RDB (stop Redis, replace dump.rdb, start Redis)
+systemctl stop redis
+cp /backup/redis-backup.rdb /var/lib/redis/dump.rdb
+systemctl start redis
+
+# Debug object (check encoding and memory)
+DEBUG OBJECT <key>
+
+# Check memory usage of a key
+MEMORY USAGE <key>
+
+# Show memory stats
+MEMORY STATS
+
+# Memory doctor (suggestions)
+MEMORY DOCTOR
+
+% redis, server-info, monitoring
+
+# Get all server info
+redis-cli INFO
+
+# Get specific info section
+redis-cli INFO server
+redis-cli INFO clients
+redis-cli INFO memory
+redis-cli INFO stats
+redis-cli INFO replication
+redis-cli INFO cpu
+redis-cli INFO commandstats
+redis-cli INFO latencystats
+redis-cli INFO persistence
+redis-cli INFO keyspace
+
+# Show connected clients
+redis-cli CLIENT LIST
+
+# Get current client ID
+redis-cli CLIENT ID
+
+# Set client name
+CLIENT SETNAME <name>
+
+# Get client name
+CLIENT GETNAME
+
+# Kill a client connection
+CLIENT KILL ID <client_id>
+
+# Show slow queries log
+redis-cli SLOWLOG GET
+
+# Show N slow queries
+redis-cli SLOWLOG GET <count>
+
+# Get slow log length
+redis-cli SLOWLOG LEN
+
+# Reset slow log
+redis-cli SLOWLOG RESET
+
+# Set slow log threshold (microseconds)
+redis-cli CONFIG SET slowlog-log-slower-than 10000
+
+# Latency monitoring
+redis-cli LATENCY HISTORY event
+redis-cli LATENCY LATEST
+redis-cli LATENCY RESET
+
+# Debug latency
+redis-cli --latency
+redis-cli --latency-history
+
+# Show all config parameters
+redis-cli CONFIG GET *
+
+# Get specific config
+redis-cli CONFIG GET maxmemory
+redis-cli CONFIG GET maxmemory-policy
+
+# Set config at runtime
+redis-cli CONFIG SET maxmemory <bytes>
+redis-cli CONFIG SET maxmemory-policy allkeys-lru
+
+# Save config to redis.conf
+redis-cli CONFIG REWRITE
+
+# Max memory policies
+# noeviction       — Return error when memory full
+# allkeys-lru      — Evict LRU keys from all keys
+# volatile-lru     — Evict LRU keys with expiry set
+# allkeys-random   — Evict random keys
+# volatile-random  — Evict random keys with expiry
+# volatile-ttl     — Evict keys with lowest TTL
+# allkeys-lfu      — Evict LFU keys from all keys (Redis 4+)
+# volatile-lfu     — Evict LFU keys with expiry (Redis 4+)
+
+# Show keyspace (databases with keys)
+redis-cli INFO keyspace
+
+# Show database key count
+redis-cli DBSIZE
+
+# Show number of keys per database
+redis-cli INFO keyspace | grep "^db"
+
+# Debug sleep (test blocking)
+DEBUG SLEEP <seconds>
+
+# Debug reload (reload dataset into memory)
+DEBUG RELOAD
+
+% redis, replication, cluster
+
+# Show replication info
+redis-cli INFO replication
+
+# Make instance a replica of master
+REPLICAOF <master_host> <master_port>
+
+# Stop replication (promote to master)
+REPLICAOF NO ONE
+
+# Show replication offset
+redis-cli INFO replication | grep master_repl_offset
+
+# Check replica lag
+redis-cli INFO replication | grep lag
+
+# Wait for replicas to acknowledge writes
+WAIT <numreplicas> <timeout>
+
+# Cluster info
+redis-cli CLUSTER INFO
+
+# List cluster nodes
+redis-cli CLUSTER NODES
+
+# List cluster slots
+redis-cli CLUSTER SLOTS
+
+# Add node to cluster
+redis-cli CLUSTER MEET <host> <port>
+
+# Reset cluster node
+redis-cli CLUSTER RESET
+
+# Cluster command to create cluster
+redis-cli --cluster create <node1:port> <node2:port> <node3:port> --cluster-replicas 1
+
+# Rebalance cluster slots
+redis-cli --cluster rebalance <host>:<port>
+
+# Check cluster health
+redis-cli --cluster check <host>:<port>
+
+# Fix cluster issues
+redis-cli --cluster fix <host>:<port>
+
+% redis, lua-scripting, transactions
+
+# Execute a Lua script
+EVAL "<lua_script>" <numkeys> <key1> <arg1>
+
+# Simple example: Get and return key
+EVAL "return redis.call('GET', KEYS[1])" 1 <key>
+
+# Conditional set example
+EVAL "if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('SET', KEYS[1], ARGV[1]) else return 0 end" 1 <key> <value>
+
+# Load script into cache
+SCRIPT LOAD "<lua_script>"
+
+# Execute cached script by SHA
+EVALSHA <sha1> <numkeys> <key1> <arg1>
+
+# Check if script exists in cache
+SCRIPT EXISTS <sha1>
+
+# Flush script cache
+SCRIPT FLUSH
+
+# Kill running script
+SCRIPT KILL
+
+# Multi/Exec transaction (atomic batch)
+MULTI
+SET <key1> <value1>
+SET <key2> <value2>
+EXEC
+
+# Discard a transaction
+MULTI
+SET <key1> <value1>
+DISCARD
+
+# Watch keys for optimistic locking
+WATCH <key>
+MULTI
+SET <key> <new_value>
+EXEC
+# If key changed between WATCH and EXEC, EXEC returns nil
+
+# Unwatch all keys
+UNWATCH
+
+# Pipeline commands (redis-cli)
+redis-cli --pipe << 'EOF'
+SET key1 value1
+SET key2 value2
+GET key1
+EOF

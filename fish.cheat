@@ -1,0 +1,889 @@
+% fish, abbr, abbreviations
+
+# Add an abbreviation (expands when you press space or enter)
+abbr --add <abbr_name> <expansion>
+
+# Add abbreviation that only expands in command position
+abbr --add --position command <abbr_name> <expansion>
+
+# Add abbreviation that only expands in any position
+abbr --add --position anywhere <abbr_name> <expansion>
+
+# Add abbreviation with a regex trigger
+abbr --add <abbr_name> --regex '<pattern>' <expansion>
+
+# Add abbreviation with a function (complex expansion)
+abbr --add <abbr_name> --function <function_name>
+
+# List all abbreviations
+abbr --list
+
+# Show abbreviation value
+abbr --show <abbr_name>
+
+# Erase an abbreviation
+abbr --erase <abbr_name>
+
+# Rename an abbreviation
+abbr --rename <old_name> <new_name>
+
+# Common dev abbreviations
+abbr --add g git
+abbr --add ga 'git add'
+abbr --add gc 'git commit -m'
+abbr --add gp 'git push'
+abbr --add gst 'git status'
+abbr --add gd 'git diff'
+abbr --add gl 'git log --oneline --graph'
+abbr --add gco 'git checkout'
+abbr --add gb 'git branch'
+
+# Common system abbreviations
+abbr --add .. 'cd ..'
+abbr --add ... 'cd ../..'
+abbr --add ll 'ls -lah'
+abbr --add la 'ls -A'
+abbr --add md 'mkdir -p'
+abbr --add rm 'rm -i'
+abbr --add cp 'cp -i'
+
+# Save abbreviations to config
+echo "abbr --add <abbr_name> '<expansion>'" >> ~/.config/fish/config.fish
+
+$ abbr_name: abbr --list 2>/dev/null | awk '{print $1}' --- --header "Abbreviation"
+
+% fish, functions, define, manage
+
+# Define a simple function
+function <function_name>
+    <command>
+end
+
+# Define function with description
+function <function_name> --description '<description>'
+    <command>
+end
+
+# Define function with arguments
+function <function_name>
+    set -l arg1 $argv[1]
+    set -l arg2 $argv[2]
+    <command> $arg1 $arg2
+end
+
+# Define function that wraps another command
+function <function_name> --wraps <wrapped_command> --description '<description>'
+    <wrapped_command> $argv
+end
+
+# Define function with event handler (on variable change)
+function <function_name> --on-variable <variable_name>
+    <command>
+end
+
+# Define function triggered on fish startup
+function <function_name> --on-event fish_prompt
+    <command>
+end
+
+# Define function with named options
+function <function_name>
+    argparse 'n/name=' 'v/verbose' -- $argv
+    or return
+    if set -q _flag_verbose
+        echo "Verbose mode"
+    end
+    echo "Name: $_flag_name"
+end
+
+# List all functions
+functions
+
+# List functions matching pattern
+functions --names | grep <pattern>
+
+# Show function source code
+functions <function_name>
+
+# Show function description
+functions --details <function_name>
+
+# Erase a function from memory
+functions --erase <function_name>
+
+# Save function to file (auto-loaded)
+funcsave <function_name>
+
+# Edit a function (opens in $EDITOR)
+funced <function_name>
+
+# Edit function and save immediately
+funced --save <function_name>
+
+# Show where a function is defined
+type <function_name>
+
+# Show function file path
+functions --details --verbose <function_name>
+
+# Create a new autoloaded function file
+echo 'function <function_name>
+    <command>
+end' > ~/.config/fish/functions/<function_name>.fish
+
+# List all autoloaded function files
+ls ~/.config/fish/functions/
+
+# Reload a function (re-source file)
+source ~/.config/fish/functions/<function_name>.fish
+
+# Check if function exists
+functions --query <function_name> && echo "exists" || echo "not found"
+
+$ function_name: functions --names 2>/dev/null --- --header "Function"
+
+% fish, completions, define, manage
+
+# Add a basic completion for a command
+complete --command <command> --arguments '<arg1> <arg2>' --description '<description>'
+
+# Add completion with short option
+complete --command <command> --short-option <char> --description '<description>'
+
+# Add completion with long option
+complete --command <command> --long-option <option> --description '<description>'
+
+# Add completion with short and long option
+complete --command <command> --short-option <char> --long-option <option> --description '<description>'
+
+# Add completion that requires an argument
+complete --command <command> --long-option <option> --require-parameter --description '<description>'
+
+# Add completion with dynamic list (command output)
+complete --command <command> --long-option <option> --arguments '(<command_to_list_values>)' --no-files
+
+# Add file completion for specific extensions
+complete --command <command> --arguments '*.json' --description 'JSON files'
+
+# Add completion only when a condition is met
+complete --command <command> --condition '<condition_command>' --arguments '<arg>'
+
+# Add completion that disables file completion
+complete --command <command> --no-files --arguments '<arg1> <arg2>'
+
+# Add subcommand completion
+complete --command <command> --condition '__fish_use_subcommand' --arguments '<subcommand>' --description '<desc>'
+
+# Load completions for a command (from fish-shell completions)
+complete --command <command>
+
+# List completions for a command
+complete --command <command> --do-complete ''
+
+# Erase completions for a command
+complete --command <command> --erase
+
+# Test completions (press Tab)
+<command> <TAB>
+
+# Show available completion scripts
+ls /usr/share/fish/completions/
+ls ~/.config/fish/completions/
+
+# Create custom completion file
+echo 'complete --command <command> --arguments "<arg1> <arg2>" --no-files' > ~/.config/fish/completions/<command>.fish
+
+# Generate completions from man page
+fish_update_completions
+
+# Useful condition functions for completions
+# __fish_use_subcommand      — no subcommand yet
+# __fish_seen_subcommand_from <sub>  — specific subcommand in use
+# __fish_contains_opt <opt>  — option already given
+
+% fish, fisher, plugin-manager
+
+# Install Fisher (plugin manager)
+curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
+
+# Install a plugin from GitHub
+fisher install <user>/<repo>
+
+# Install a specific version/branch
+fisher install <user>/<repo>@<branch>
+
+# Install from a local path
+fisher install <path/to/plugin>
+
+# List installed plugins
+fisher list
+
+# Update all plugins
+fisher update
+
+# Update a specific plugin
+fisher update <user>/<repo>
+
+# Remove a plugin
+fisher remove <user>/<repo>
+
+# Show fisher version
+fisher --version
+
+# Popular plugins
+fisher install jorgebucaran/nvm.fish
+fisher install PatrickF1/fzf.fish
+fisher install IlanCosman/tide@v6
+fisher install jhillyerd/plugin-git
+fisher install jorgebucaran/autopair.fish
+fisher install franciscolourenco/done
+fisher install nickeb96/puffer-fish
+fisher install meaningful-ooo/sponge
+fisher install gazorby/fish-abbreviation-tips
+
+# Backup plugin list
+fisher list > ~/.config/fish/fish_plugins
+
+# Restore plugins from backup
+fisher install < ~/.config/fish/fish_plugins
+
+% fish, config, settings, startup
+
+# Edit main config file
+nvim ~/.config/fish/config.fish
+
+# Reload config without restarting
+source ~/.config/fish/config.fish
+
+# Show fish config directory
+echo $__fish_config_dir
+
+# Show fish data directory
+echo $__fish_data_dir
+
+# Show fish runtime directory
+echo $__fish_runtime_dir
+
+# Show fish version
+fish --version
+
+# Check config for errors (syntax check)
+fish --no-execute ~/.config/fish/config.fish
+
+# Start fish in command mode (run single command)
+fish -c '<command>'
+
+# Start fish with private mode (no history)
+fish --private
+
+# Set a variable in config
+set -x <VAR_NAME> <value>
+
+# Set a universal variable (persists across sessions)
+set -U <VAR_NAME> <value>
+
+# Show all fish-specific variables
+set --show
+
+# Show all environment variables
+env
+
+# Run command at startup (add to config.fish)
+echo '<command>' >> ~/.config/fish/config.fish
+
+# Source an external script
+source <path_to_script>
+
+# Conditional config (e.g. only in interactive mode)
+if status is-interactive
+    <command>
+end
+
+# Conditional config (only in login shell)
+if status is-login
+    <command>
+end
+
+# Execute something only if command exists
+if type -q <command>
+    <setup_command>
+end
+
+% fish, variables, environment
+
+# Set a local variable (current scope only)
+set -l <var_name> <value>
+
+# Set an exported environment variable
+set -x <var_name> <value>
+
+# Set a global variable (current session)
+set -g <var_name> <value>
+
+# Set a universal variable (persists across sessions and shells)
+set -U <var_name> <value>
+
+# Set variable to output of command
+set -l <var_name> (command)
+
+# Append to a list variable
+set -a <var_name> <new_value>
+
+# Prepend to a list variable
+set -p <var_name> <new_value>
+
+# Erase a variable
+set -e <var_name>
+
+# Show variable value
+echo $<var_name>
+
+# Show variable with --show (detailed info)
+set --show <var_name>
+
+# List all set variables
+set
+
+# Count elements in a list variable
+count $<var_name>
+
+# Access list element by index (1-based)
+echo $<var_name>[1]
+
+# Access last element
+echo $<var_name>[-1]
+
+# Iterate over list variable
+for item in $<var_name>
+    echo $item
+end
+
+# Check if variable is set
+set -q <var_name> && echo "set" || echo "not set"
+
+# Check if variable is non-empty
+test -n "$<var_name>" && echo "not empty"
+
+# Export variable to child processes
+set -x -g <var_name> <value>
+
+# PATH management - add to PATH
+fish_add_path <directory>
+
+# Add to PATH permanently (universal)
+fish_add_path --global <directory>
+
+# Add to front of PATH
+fish_add_path --prepend <directory>
+
+# Show current PATH entries
+echo $PATH
+
+# Show PATH as separate lines
+echo $PATH | tr ':' '\n'
+
+# Remove directory from PATH
+set -e PATH[<index>]
+
+# Set EDITOR
+set -Ux EDITOR nvim
+
+# Set VISUAL
+set -Ux VISUAL nvim
+
+% fish, path, directory
+
+# Add directory to PATH (recommended way)
+fish_add_path <directory>
+
+# Add directory to PATH permanently
+fish_add_path --global --path <directory>
+
+# Add to front of PATH
+fish_add_path --prepend <directory>
+
+# Show all PATH entries
+echo $fish_user_paths
+
+# Clear fish user paths
+set -e fish_user_paths
+
+# Remove specific path from fish_user_paths
+set -e fish_user_paths[<index>]
+
+# Show full PATH
+echo $PATH
+
+# Check if directory is in PATH
+contains <directory> $PATH && echo "in PATH" || echo "not in PATH"
+
+# Temporarily add to PATH (current session only)
+set -x PATH <directory> $PATH
+
+# Common paths to add
+fish_add_path ~/.local/bin
+fish_add_path ~/.cargo/bin
+fish_add_path ~/.go/bin
+fish_add_path ~/go/bin
+fish_add_path ~/.pub-cache/bin
+fish_add_path ~/.fvm/default/bin
+
+% fish, history, search
+
+# Search history interactively (with fzf)
+history | fzf
+
+# Show full history
+history
+
+# Show last N history entries
+history | head -<n>
+
+# Search history by keyword
+history search <keyword>
+
+# Search history with regex
+history search --regex '<pattern>'
+
+# Delete a history entry
+history delete '<command>'
+
+# Delete history entries matching pattern
+history delete --prefix '<prefix>'
+
+# Clear all history
+history clear
+
+# Merge history from other fish sessions
+history merge
+
+# Show history with timestamps
+history --show-time='%F %T '
+
+# Reverse incremental history search
+# Press Ctrl+R (with fzf.fish plugin)
+
+# Navigate history in prompt
+# Up/Down arrow keys
+
+# Show history in pager
+history | less
+
+# Save history to file
+history > ~/fish_history_backup.txt
+
+% fish, keybindings, shortcuts
+
+# Show all key bindings
+bind
+
+# Show key bindings for a specific mode
+bind --mode <mode>
+
+# Bind a key to a function
+bind <key_sequence> <function_name>
+
+# Bind a key to run a command
+bind <key_sequence> '<fish_command>'
+
+# Remove a key binding
+bind --erase <key_sequence>
+
+# Common default key bindings
+# Ctrl+C         — Cancel current command
+# Ctrl+D         — Exit fish (or delete char)
+# Ctrl+L         — Clear screen
+# Ctrl+R         — History search (if fzf.fish installed)
+# Ctrl+Z         — Suspend process
+# Ctrl+A         — Move to beginning of line
+# Ctrl+E         — Move to end of line
+# Ctrl+W         — Delete word backwards
+# Alt+D          — Delete word forwards
+# Alt+Left/Right — Move by word
+# Tab            — Autocompletion
+# Alt+S          — Prepend 'sudo' to current command
+# Alt+.          — Insert last argument from history
+# Alt+Up/Down    — Search history with current prefix
+# Ctrl+X Ctrl+E  — Edit command in $EDITOR
+
+# Bind Ctrl+F to accept autosuggestion word
+bind \cf forward-word
+
+# Bind Ctrl+G to navi (if using navi widget)
+bind \cg _navi_widget
+
+# Switch to vi mode
+fish_vi_key_bindings
+
+# Switch back to default (emacs) mode
+fish_default_key_bindings
+
+# Set vi mode in config
+set -U fish_key_bindings fish_vi_key_bindings
+
+# Cursor shapes for vi mode (block=1, underline=2, bar=4)
+set fish_cursor_default block
+set fish_cursor_insert line
+set fish_cursor_replace_one underscore
+set fish_cursor_visual block
+
+% fish, prompt, theme, tide
+
+# Show current prompt configuration
+fish_config prompt show
+
+# Browse and set prompts interactively
+fish_config prompt choose
+
+# Set prompt in web browser
+fish_config
+
+# Manually define prompt function
+function fish_prompt
+    echo -n (prompt_pwd) '> '
+end
+
+# Show git status in prompt (built-in)
+function fish_prompt
+    set -l git_branch (git branch --show-current 2>/dev/null)
+    if test -n "$git_branch"
+        echo -n "[$git_branch] "
+    end
+    echo -n (prompt_pwd) '> '
+end
+
+# Tide prompt configuration (if tide installed)
+tide configure
+
+# Set Tide items for left prompt
+set -U tide_left_prompt_items pwd git newline character
+
+# Set Tide items for right prompt
+set -U tide_right_prompt_items status cmd_duration context jobs direnv
+
+# Set Tide color scheme
+set -U tide_character_color normal
+
+# Reload Tide
+tide --reload
+
+# Show colors available in fish
+fish_color_test
+
+# Set fish syntax highlighting colors
+set -U fish_color_command blue
+set -U fish_color_error red
+set -U fish_color_param white
+set -U fish_color_comment brblack
+set -U fish_color_string yellow
+
+# Set autosuggestion color
+set -U fish_color_autosuggestion brblack
+
+% fish, scripting, control-flow
+
+# If/else statement
+if <condition>
+    <command>
+else if <other_condition>
+    <command>
+else
+    <command>
+end
+
+# While loop
+while <condition>
+    <command>
+end
+
+# For loop over list
+for <item> in <list>
+    <command>
+end
+
+# For loop over command output
+for <item> in (command)
+    <command>
+end
+
+# For loop with range
+for i in (seq 1 10)
+    echo $i
+end
+
+# Switch/case statement
+switch $<variable>
+    case <value1>
+        <command>
+    case <value2>
+        <command>
+    case '*'
+        <command>
+end
+
+# Run command and check exit status
+if <command>
+    echo "success"
+else
+    echo "failed"
+end
+
+# And/Or operators
+<command1> && <command2>
+<command1> || <command2>
+<command1>; and <command2>
+<command1>; or <command2>
+
+# String comparison
+if test "$<var>" = "<value>"
+    <command>
+end
+
+# Numeric comparison
+if test $<var> -gt 10
+    <command>
+end
+
+# File test
+if test -f <path>
+    echo "file exists"
+end
+
+if test -d <path>
+    echo "directory exists"
+end
+
+# Return from function with status
+return <exit_code>
+
+# Break/continue in loops
+break
+continue
+
+# Capture output and status
+set output (command)
+set status_code $status
+
+# Run in background
+<command> &
+
+# Wait for background jobs
+wait
+
+% fish, jobs, process-management
+
+# Run command in background
+<command> &
+
+# List background jobs
+jobs
+
+# Bring last background job to foreground
+fg
+
+# Bring specific job to foreground
+fg %<job_id>
+
+# Send job to background
+bg %<job_id>
+
+# Suspend current foreground job
+# Ctrl+Z
+
+# Disown a job (detach from shell)
+disown <pid>
+
+# Disown last background job
+disown
+
+# Kill a job
+kill %<job_id>
+
+# Kill by PID
+kill <pid>
+
+# Kill by name
+pkill <process_name>
+
+# Check exit status of last command
+echo $status
+
+# Run command, ignoring errors
+<command>; or true
+
+# Run multiple commands sequentially
+<cmd1>; <cmd2>; <cmd3>
+
+# Pipe output to another command
+<cmd1> | <cmd2>
+
+# Redirect stdout to file
+<command> > <file>
+
+# Append stdout to file
+<command> >> <file>
+
+# Redirect stderr
+<command> 2> <file>
+
+# Redirect stdout and stderr
+<command> > <file> 2>&1
+
+# Redirect stderr to stdout
+<command> 2>&1 | <cmd2>
+
+# Discard output
+<command> > /dev/null
+
+# Discard all output
+<command> > /dev/null 2>&1
+
+# Process substitution (read command output as file)
+diff (<cmd1>) (<cmd2>)
+
+% fish, universal-variables, persistence
+
+# Set a universal variable (persists forever across all fish sessions)
+set -U <var_name> <value>
+
+# List all universal variables
+set --universal
+
+# Show universal variable details
+set --show -U <var_name>
+
+# Erase universal variable
+set -eU <var_name>
+
+# Universal variable file location
+echo ~/.config/fish/fish_variables
+
+# Show universal variable file
+cat ~/.config/fish/fish_variables
+
+# Backup universal variables
+cp ~/.config/fish/fish_variables ~/fish_variables.bak
+
+# Common universal variables to set
+set -U EDITOR nvim
+set -U VISUAL nvim
+set -U BROWSER firefox
+set -U PAGER less
+set -U MANPAGER 'nvim +Man!'
+set -U GOPATH ~/go
+set -U GOBIN ~/go/bin
+set -U CARGO_HOME ~/.cargo
+set -U fish_greeting ''
+
+% fish, interactive, utilities
+
+# Open fish web config interface
+fish_config
+
+# Update man page completions
+fish_update_completions
+
+# Indent a fish script
+fish_indent < <input_file> > <output_file>
+
+# Check fish script syntax
+fish --no-execute <script.fish>
+
+# Time a command
+time <command>
+
+# Run command with modified environment
+env <VAR>=<value> <command>
+
+# Which command will be run
+which <command>
+
+# Show all matching commands
+type -a <command>
+
+# Show command type (function/builtin/file)
+type -t <command>
+
+# Show where command is defined
+type -p <command>
+
+# Builtin commands list
+builtin --names
+
+# Source a file
+source <file.fish>
+
+# Show navi integration widget (if configured)
+navi widget fish | source
+
+# Check if running interactively
+status is-interactive && echo "interactive"
+
+# Check if running as login shell
+status is-login && echo "login shell"
+
+# Show fish startup time
+fish --profile /tmp/fish_profile -c exit; sort -nk2 /tmp/fish_profile | tail
+
+% fish, string, manipulation
+
+# Concatenate strings
+echo $var1$var2
+string join '' $var1 $var2
+
+# String length
+string length '<text>'
+
+# Convert to lowercase
+string lower '<text>'
+
+# Convert to uppercase
+string upper '<text>'
+
+# Trim whitespace
+string trim '<text>'
+
+# Trim leading whitespace
+string trim --left '<text>'
+
+# Trim trailing whitespace
+string trim --right '<text>'
+
+# Trim specific characters
+string trim --chars '<chars>' '<text>'
+
+# Replace in string
+string replace '<old>' '<new>' '<text>'
+
+# Replace all occurrences
+string replace --all '<old>' '<new>' '<text>'
+
+# Replace with regex
+string replace --regex '<pattern>' '<replacement>' '<text>'
+
+# Match with regex (returns matches)
+string match --regex '<pattern>' '<text>'
+
+# Check if string matches pattern
+string match --quiet '<pattern>' '<text>' && echo "matches"
+
+# Split string by delimiter
+string split '<delimiter>' '<text>'
+
+# Split and get Nth part
+string split '<delimiter>' '<text>' | head -n <n>
+
+# Join list with delimiter
+string join '<delimiter>' $list_var
+
+# Repeat string
+string repeat --count <n> '<text>'
+
+# Pad string
+string pad --width <width> '<text>'
+
+# Check string contains
+string match --quiet '*<substring>*' '<text>' && echo "contains"
+
+# Substring (chars from position N to M)
+string sub --start <start> --length <len> '<text>'

@@ -1,0 +1,473 @@
+% rsync, basic, copy, sync
+
+# Basic copy (local to local)
+rsync <source> <destination>
+
+# Copy directory (recursively)
+rsync -r <source_dir>/ <destination_dir>/
+
+# Archive mode (recursive, preserves symlinks, permissions, timestamps, owner, group)
+rsync -a <source>/ <destination>/
+
+# Archive mode with verbose output
+rsync -av <source>/ <destination>/
+
+# Archive mode with progress
+rsync -av --progress <source>/ <destination>/
+
+# Archive with human-readable sizes
+rsync -avh <source>/ <destination>/
+
+# Sync (delete files in destination that don't exist in source)
+rsync -av --delete <source>/ <destination>/
+
+# Dry run (simulate without making changes)
+rsync -av --dry-run <source>/ <destination>/
+rsync -avn <source>/ <destination>/
+
+# Dry run with delete
+rsync -avn --delete <source>/ <destination>/
+
+# Copy single file
+rsync -av <source_file> <destination_file>
+
+# Copy single file to directory
+rsync -av <source_file> <destination_dir>/
+
+# Note: trailing slash on source matters
+# rsync -a source/  dest/  — copies CONTENTS of source/ into dest/
+# rsync -a source   dest/  — copies source directory itself into dest/
+
+$ source: echo "" --- --header "Source Path"
+$ destination: echo "" --- --header "Destination Path"
+
+% rsync, remote, ssh
+
+# Copy from local to remote (SSH)
+rsync -av <source>/ <user>@<host>:<remote_path>/
+
+# Copy from remote to local (SSH)
+rsync -av <user>@<host>:<remote_path>/ <local_path>/
+
+# Copy with specific SSH port
+rsync -av -e 'ssh -p <port>' <source>/ <user>@<host>:<remote_path>/
+
+# Copy with SSH key
+rsync -av -e 'ssh -i <key_file>' <source>/ <user>@<host>:<remote_path>/
+
+# Copy with SSH options (disable host check for scripting)
+rsync -av -e 'ssh -o StrictHostKeyChecking=no' <source>/ <user>@<host>:<remote_path>/
+
+# Copy with SSH key and custom port
+rsync -av -e 'ssh -i <key_file> -p <port>' <source>/ <user>@<host>:<remote_path>/
+
+# Remote to remote (using local machine as bridge)
+rsync -av <user1>@<host1>:<source_path>/ <user2>@<host2>:<dest_path>/
+
+# Push with compression (useful for slow connections)
+rsync -avz <source>/ <user>@<host>:<remote_path>/
+
+# Full remote sync with delete
+rsync -avz --delete <source>/ <user>@<host>:<remote_path>/
+
+# Pull from remote with progress
+rsync -avh --progress <user>@<host>:<remote_path>/ <local_path>/
+
+$ user: echo "" --- --header "Remote User"
+$ host: echo "" --- --header "Remote Host"
+$ remote_path: echo "" --- --header "Remote Path"
+$ local_path: echo "" --- --header "Local Path"
+$ port: echo "22" --- --header "SSH Port"
+$ key_file: ls ~/.ssh/*.pub 2>/dev/null | sed 's/.pub//' --- --header "SSH Key"
+
+% rsync, exclude, filter, include
+
+# Exclude a specific file
+rsync -av --exclude='<filename>' <source>/ <destination>/
+
+# Exclude a specific directory
+rsync -av --exclude='<dirname>/' <source>/ <destination>/
+
+# Exclude multiple patterns
+rsync -av --exclude='*.log' --exclude='*.tmp' --exclude='.git/' <source>/ <destination>/
+
+# Exclude using a file
+rsync -av --exclude-from='<exclude_file>' <source>/ <destination>/
+
+# Common excludes for web projects
+rsync -av --exclude='node_modules/' --exclude='.git/' --exclude='dist/' --exclude='.env' <source>/ <destination>/
+
+# Common excludes for Flutter/Dart
+rsync -av --exclude='.dart_tool/' --exclude='build/' --exclude='.flutter-plugins' --exclude='.packages' <source>/ <destination>/
+
+# Exclude hidden files and directories
+rsync -av --exclude='.*' <source>/ <destination>/
+
+# Exclude hidden directories only
+rsync -av --exclude='.??*/' <source>/ <destination>/
+
+# Include specific files, exclude everything else
+rsync -av --include='*.dart' --include='*/' --exclude='*' <source>/ <destination>/
+
+# Include directory, exclude contents except specific files
+rsync -av --include='docs/' --include='docs/*.md' --exclude='docs/*' <source>/ <destination>/
+
+# Filter rules file (+ include, - exclude)
+rsync -av --filter='merge <filter_file>' <source>/ <destination>/
+
+# Exclude patterns with glob
+rsync -av --exclude='**/.git/' --exclude='**/node_modules/' <source>/ <destination>/
+
+# Exclude files older than N days
+rsync -av --filter='- *.log' <source>/ <destination>/
+
+# Exclude all except specific extensions
+rsync -av --include='*/' --include='*.go' --exclude='*' <source>/ <destination>/
+
+# Create .rsyncignore file
+echo -e 'node_modules/\n.git/\nbuild/\ndist/\n.env\n*.log' > .rsyncignore && rsync -av --exclude-from='.rsyncignore' <source>/ <destination>/
+
+% rsync, options, flags, control
+
+# Verbose output
+rsync -v <source> <destination>
+
+# Show transfer progress (per file)
+rsync --progress <source>/ <destination>/
+
+# Show overall progress info (rsync 3.1+)
+rsync --info=progress2 <source>/ <destination>/
+
+# Compression (useful for slow networks)
+rsync -z <source>/ <destination>/
+
+# Compression level (1-9)
+rsync -z --compress-level=<level> <source>/ <destination>/
+
+# Preserve permissions
+rsync -p <source>/ <destination>/
+
+# Preserve timestamps
+rsync -t <source>/ <destination>/
+
+# Preserve symlinks
+rsync -l <source>/ <destination>/
+
+# Copy symlinks as actual files
+rsync -L <source>/ <destination>/
+
+# Preserve owner (requires root on destination)
+rsync -o <source>/ <destination>/
+
+# Preserve group
+rsync -g <source>/ <destination>/
+
+# Preserve device and special files (requires root)
+rsync -D <source>/ <destination>/
+
+# Recursive
+rsync -r <source>/ <destination>/
+
+# Update only (skip newer destination files)
+rsync -u <source>/ <destination>/
+
+# Checksum (use file content instead of size+time)
+rsync -c <source>/ <destination>/
+
+# Ignore existing files in destination
+rsync --ignore-existing <source>/ <destination>/
+
+# Only update existing files (no new files)
+rsync --existing <source>/ <destination>/
+
+# Append to existing files (for log files)
+rsync --append <source>/ <destination>/
+
+# Append and verify checksum
+rsync --append-verify <source>/ <destination>/
+
+# Keep partial transfers (resume capability)
+rsync --partial <source>/ <destination>/
+
+# Use partial dir for incomplete files
+rsync --partial-dir=.rsync-partial <source>/ <destination>/
+
+# Resume transfer (partial + progress)
+rsync -avP <source>/ <destination>/
+
+# Bandwidth limit (KB/s)
+rsync --bwlimit=<kbps> <source>/ <destination>/
+
+# Limit to N simultaneous connections (with --daemon)
+rsync --max-alloc=<bytes> <source>/ <destination>/
+
+# Max delete (safety: don't delete more than N files)
+rsync --max-delete=<n> <source>/ <destination>/
+
+# Don't cross filesystem boundaries
+rsync -x <source>/ <destination>/
+
+# Itemize changes (show what changed and why)
+rsync -i <source>/ <destination>/
+
+# Show itemized changes with verbose
+rsync -avi <source>/ <destination>/
+
+# Copy only files (no directories)
+rsync --no-dirs --files-from=<filelist> <source>/ <destination>/
+
+# Size-only comparison (don't check timestamps)
+rsync --size-only <source>/ <destination>/
+
+# Force directory recreation
+rsync --force <source>/ <destination>/
+
+# Timeout for operations
+rsync --timeout=<seconds> <source>/ <destination>/
+
+# Set IO timeout
+rsync --contimeout=<seconds> <source>/ <destination>/
+
+$ level: echo -e "1\n3\n6\n9" --- --header "Compression Level"
+$ kbps: echo -e "1024\n2048\n5120\n10240" --- --header "Bandwidth KB/s"
+
+% rsync, backup, archive, strategies
+
+# Simple backup with timestamp
+rsync -av <source>/ /backup/$(date +%Y%m%d)/
+
+# Incremental backup using hard links (like Time Machine)
+rsync -av --link-dest=/backup/latest/ <source>/ /backup/$(date +%Y%m%d_%H%M%S)/ && ln -snf /backup/$(date +%Y%m%d_%H%M%S) /backup/latest
+
+# Mirror backup (exact copy, deletes extras)
+rsync -av --delete <source>/ <destination>/
+
+# Backup with log file
+rsync -av --log-file=/var/log/rsync-backup.log <source>/ <destination>/
+
+# Backup with stats summary
+rsync -av --stats <source>/ <destination>/
+
+# Backup and show transfer rate
+rsync -avh --stats <source>/ <destination>/
+
+# Safe backup (no delete, keeps history)
+rsync -avb --backup-dir=/backup/$(date +%Y%m%d) <source>/ <destination>/
+
+# Backup with suffix for old files
+rsync -avb --suffix=.bak <source>/ <destination>/
+
+# Backup specific file types only
+rsync -av --include='*.sql' --include='*/' --exclude='*' <source>/ /backup/sql/
+
+# Remote backup to NAS
+rsync -avz --delete <source>/ <user>@<nas_host>:/mnt/backup/$(hostname)/
+
+# Backup excluding build artifacts
+rsync -av --delete --exclude='.git/' --exclude='node_modules/' --exclude='build/' --exclude='*.class' <source>/ <destination>/
+
+# One-way sync (push)
+rsync -av --delete <local>/ <user>@<host>:<remote>/
+
+# Two-way sync (use unison instead, but basic approach)
+rsync -av <source>/ <destination>/ && rsync -av <destination>/ <source>/
+
+# Backup with checksum verification
+rsync -avc <source>/ <destination>/
+
+# Snapshot backup script (incremental with hard links)
+SNAPSHOT_DIR=/backup
+PREV=$SNAPSHOT_DIR/latest
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+CURR=$SNAPSHOT_DIR/$DATE
+rsync -avh --link-dest=$PREV <source>/ $CURR/ && rm -f $PREV && ln -s $CURR $PREV
+
+% rsync, deploy, web, production
+
+# Deploy web app to server
+rsync -avz --delete --exclude='.git/' --exclude='node_modules/' --exclude='.env' <build_dir>/ <user>@<host>:/var/www/<site>/
+
+# Deploy static site (Astro/Next build output)
+rsync -avz --delete build/ <user>@<host>:/var/www/<site>/public/
+
+# Deploy Flutter web build
+rsync -avz --delete build/web/ <user>@<host>:/var/www/<app>/
+
+# Deploy with dry run first (always check before deploy)
+rsync -avzn --delete <source>/ <user>@<host>:<remote_path>/ && rsync -avz --delete <source>/ <user>@<host>:<remote_path>/
+
+# Deploy and keep previous version
+rsync -avz --backup --backup-dir=/var/www/backups/$(date +%Y%m%d) --delete <source>/ <user>@<host>:/var/www/<site>/
+
+# Deploy only changed files (no delete)
+rsync -avuz <source>/ <user>@<host>:<remote_path>/
+
+# Deploy with bandwidth limit (not to overload server)
+rsync -avz --bwlimit=2048 <source>/ <user>@<host>:<remote_path>/
+
+# Sync uploads/media from production to local
+rsync -avz <user>@<host>:/var/www/<site>/uploads/ ./uploads/
+
+# Sync database dumps from server
+rsync -avz <user>@<host>:/var/backups/db/ ./db-backups/
+
+# Deploy via jump host (bastion)
+rsync -av -e 'ssh -J <bastion_user>@<bastion_host>' <source>/ <user>@<target_host>:<remote_path>/
+
+# Deploy only if source is newer (safe update)
+rsync -avuz --delete <source>/ <user>@<host>:<remote_path>/
+
+% rsync, monitoring, stats, output
+
+# Show transfer statistics at end
+rsync -av --stats <source>/ <destination>/
+
+# Show only summary stats
+rsync -a --stats <source>/ <destination>/ 2>&1 | tail -20
+
+# Itemize all changes (shows what was transferred and why)
+rsync -avi <source>/ <destination>/
+
+# Itemize change legend:
+# >f+++++++++ = new file transferred
+# >f.sT...... = file updated (size, timestamp)
+# .f......... = file not changed
+# cd+++++++++ = directory created
+# *deleting   = file deleted (with --delete)
+# L = symlink, D = device, S = special file
+
+# Watch rsync progress in real-time
+rsync -av --info=progress2 <source>/ <destination>/
+
+# Log all activity to file
+rsync -av --log-file=<logfile.log> <source>/ <destination>/
+
+# Log format customization
+rsync -av --log-file-format='%i %n%L' --log-file=<logfile.log> <source>/ <destination>/
+
+# Show files that would be deleted
+rsync -av --dry-run --delete <source>/ <destination>/ | grep "^*deleting"
+
+# Show only transferred files (no verbose dir listing)
+rsync -a --info=name <source>/ <destination>/
+
+# List files that differ between source and destination
+rsync -avn <source>/ <destination>/ | grep -v '/$' | grep -v '^$' | grep -v '^sent\|^total'
+
+# Count files to be transferred
+rsync -avn <source>/ <destination>/ --stats 2>&1 | grep 'Number of files transferred'
+
+# Test rsync connection to remote
+rsync --dry-run -av <user>@<host>:<remote_path>/ /tmp/test/ 2>&1 | head -5
+
+% rsync, daemon, rsyncd
+
+# Start rsync daemon
+rsync --daemon --config=<rsyncd.conf>
+
+# Connect to rsync daemon (double colon)
+rsync -av <module_name>/ <destination>/
+rsync -av <host>::<module>/ <destination>/
+
+# List available modules on rsync daemon
+rsync <host>::
+
+# Connect with password
+rsync -av --password-file=<password_file> <user>@<host>::<module>/ <destination>/
+
+# Sample rsyncd.conf
+echo '[<module_name>]
+    path = /data/<module_name>
+    comment = Shared data
+    read only = yes
+    auth users = <user>
+    secrets file = /etc/rsyncd.secrets' > /tmp/rsyncd.conf.example
+
+# Sample rsyncd.secrets (user:password)
+echo '<user>:<password>' > /etc/rsyncd.secrets && chmod 600 /etc/rsyncd.secrets
+
+% rsync, filesystem, advanced
+
+# Sync preserving extended attributes
+rsync -avX <source>/ <destination>/
+
+# Sync preserving ACLs
+rsync -avA <source>/ <destination>/
+
+# Sync preserving everything (ACLs, xattrs, hard links)
+rsync -avHAX <source>/ <destination>/
+
+# Preserve hard links
+rsync -avH <source>/ <destination>/
+
+# Handle sparse files efficiently
+rsync -avS <source>/ <destination>/
+
+# Copy only files changed within last N days
+find <source>/ -mtime -<days> -print0 | rsync -av --files-from=- --from0 <source>/ <destination>/
+
+# Copy files from a list
+rsync -av --files-from=<filelist.txt> <source>/ <destination>/
+
+# Copy with relative paths
+rsync -avR <source_path>/ <destination>/
+
+# Remove source files after transfer (move)
+rsync -av --remove-source-files <source>/ <destination>/
+
+# Fuzzy matching (find renamed files, don't re-transfer)
+rsync -av --fuzzy <source>/ <destination>/
+
+# Use temporary files during transfer
+rsync -av --inplace <source>/ <destination>/
+
+# Don't use temp files (write directly)
+rsync -av --inplace <source>/ <destination>/
+
+# Max file size to transfer
+rsync -av --max-size='<size>' <source>/ <destination>/
+
+# Min file size to transfer
+rsync -av --min-size='<size>' <source>/ <destination>/
+
+# Skip files that match pattern in destination
+rsync -av --filter='P *.log' <source>/ <destination>/
+
+$ size: echo -e "1m\n10m\n100m\n1g" --- --header "File Size"
+$ days: echo -e "1\n7\n30" --- --header "Days"
+
+% rsync, common-recipes, workflows
+
+# Mirror a website directory to local
+rsync -avz --delete <user>@<host>:/var/www/<site>/ ./local-backup/
+
+# Sync dotfiles to home directory
+rsync -avb --backup-dir=~/.dotfiles-backup/$(date +%Y%m%d) ~/dotfiles/ ~/
+
+# Sync code between machines (bidirectional - manual)
+rsync -avuz --delete local_dir/ <user>@<remote>:remote_dir/
+rsync -avuz --delete <user>@<remote>:remote_dir/ local_dir/
+
+# Keep two servers in sync (primary → replica)
+rsync -avz --delete -e 'ssh -i <key>' /var/www/ <user>@<replica>:/var/www/
+
+# Sync only specific file types from project
+rsync -av --include='*.dart' --include='*.yaml' --include='*/' --exclude='*' <source>/ <destination>/
+
+# Emergency: clone running server to new server
+rsync -avzHAX --delete --exclude='/proc' --exclude='/sys' --exclude='/dev' --exclude='/tmp' --exclude='/run' / <user>@<new_server>:/
+
+# Backup before destructive operation
+rsync -av --delete ~/important-project/ ~/backups/important-project-$(date +%Y%m%d_%H%M)/
+
+# Sync media/uploads from prod to dev
+rsync -avz --exclude='*.php' <prod_user>@<prod_host>:/var/www/uploads/ ./uploads/
+
+# Check what's different between two directories
+rsync -avnc <dir1>/ <dir2>/
+
+# Sync and notify when done
+rsync -avh --progress <source>/ <destination>/ && notify-send "rsync done" "Transfer complete"
+
+# Rsync over relay/jump host
+rsync -av --rsh='ssh -A -J <jump_user>@<jump_host>' <source>/ <dest_user>@<dest_host>:<dest_path>/

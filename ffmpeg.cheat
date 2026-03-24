@@ -1,0 +1,872 @@
+% ffmpeg, info, inspect, probe
+
+# Show file info (codec, duration, bitrate, streams)
+ffprobe <input>
+
+# Show info in JSON format
+ffprobe -v quiet -print_format json -show_format -show_streams <input>
+
+# Show only format info (duration, size, bitrate)
+ffprobe -v quiet -print_format json -show_format <input>
+
+# Show only stream info (codec, resolution, fps)
+ffprobe -v quiet -print_format json -show_streams <input>
+
+# Show specific stream info
+ffprobe -v quiet -print_format json -show_streams -select_streams v:0 <input>
+
+# Get video duration in seconds
+ffprobe -v quiet -show_entries format=duration -of csv=p=0 <input>
+
+# Get video resolution
+ffprobe -v quiet -show_entries stream=width,height -of csv=p=0 -select_streams v:0 <input>
+
+# Get video fps
+ffprobe -v quiet -show_entries stream=r_frame_rate -of csv=p=0 -select_streams v:0 <input>
+
+# Get video codec
+ffprobe -v quiet -show_entries stream=codec_name -of csv=p=0 -select_streams v:0 <input>
+
+# Get audio codec and sample rate
+ffprobe -v quiet -show_entries stream=codec_name,sample_rate,channels -of csv=p=0 -select_streams a:0 <input>
+
+# Get number of frames
+ffprobe -v quiet -count_frames -show_entries stream=nb_read_frames -of csv=p=0 -select_streams v:0 <input>
+
+# Show all packets (frame-level info)
+ffprobe -show_packets <input>
+
+# Show chapter info
+ffprobe -v quiet -print_format json -show_chapters <input>
+
+# Show subtitle streams
+ffprobe -v quiet -show_entries stream=codec_type,codec_name,index -of csv <input>
+
+# Verbose info with error level only
+ffprobe -v error -show_format -show_streams <input>
+
+$ input: find . -maxdepth 2 \( -name "*.mp4" -o -name "*.mkv" -o -name "*.mov" -o -name "*.avi" -o -name "*.webm" -o -name "*.mp3" -o -name "*.flac" -o -name "*.wav" \) 2>/dev/null --- --header "Media File"
+
+% ffmpeg, convert, format, container
+
+# Convert video format (auto codec selection)
+ffmpeg -i <input> <output.mp4>
+
+# Convert keeping original quality (copy streams)
+ffmpeg -i <input> -c copy <output.mkv>
+
+# Convert video to MP4 (H.264 + AAC, most compatible)
+ffmpeg -i <input> -c:v libx264 -c:a aac -movflags +faststart <output.mp4>
+
+# Convert video to WebM (VP9 + Opus, web-friendly)
+ffmpeg -i <input> -c:v libvp9 -c:a libopus <output.webm>
+
+# Convert video to MKV (copy all streams)
+ffmpeg -i <input> -c copy <output.mkv>
+
+# Convert video to MOV (ProRes, for editing)
+ffmpeg -i <input> -c:v prores_ks -c:a pcm_s16le <output.mov>
+
+# Convert MKV to MP4 (stream copy, fast)
+ffmpeg -i <input.mkv> -c copy <output.mp4>
+
+# Convert AVI to MP4
+ffmpeg -i <input.avi> -c:v libx264 -c:a aac <output.mp4>
+
+# Convert video to GIF
+ffmpeg -i <input> -vf "fps=10,scale=480:-1:flags=lanczos" <output.gif>
+
+# Convert video to high-quality GIF (with palette)
+ffmpeg -i <input> -vf "fps=15,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" <output.gif>
+
+# Convert GIF to MP4
+ffmpeg -i <input.gif> -c:v libx264 -pix_fmt yuv420p -movflags +faststart <output.mp4>
+
+# Convert video to HEVC/H.265 (smaller file, needs modern device)
+ffmpeg -i <input> -c:v libx265 -c:a aac -tag:v hvc1 <output.mp4>
+
+# Convert video to AV1 (best compression, slow encode)
+ffmpeg -i <input> -c:v libaom-av1 -crf 30 -c:a libopus <output.webm>
+
+# Add web optimization flag (fast start for streaming)
+ffmpeg -i <input> -c copy -movflags +faststart <output.mp4>
+
+# Overwrite output without asking
+ffmpeg -y -i <input> <output>
+
+# Don't overwrite existing output
+ffmpeg -n -i <input> <output>
+
+# Show available formats
+ffmpeg -formats
+
+# Show available codecs
+ffmpeg -codecs
+
+# Show available encoders
+ffmpeg -encoders
+
+# Show available decoders
+ffmpeg -decoders
+
+$ output.mp4: echo "output.mp4" --- --header "Output File"
+
+% ffmpeg, video, quality, encoding
+
+# H.264 with CRF quality (18=high, 23=default, 28=low)
+ffmpeg -i <input> -c:v libx264 -crf <crf> -preset <preset> <output.mp4>
+
+# H.264 recommended settings (good balance)
+ffmpeg -i <input> -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k -movflags +faststart <output.mp4>
+
+# H.264 high quality (for archiving)
+ffmpeg -i <input> -c:v libx264 -crf 18 -preset slow -c:a aac -b:a 192k -movflags +faststart <output.mp4>
+
+# H.264 for web streaming (small file)
+ffmpeg -i <input> -c:v libx264 -crf 28 -preset veryfast -tune fastdecode -c:a aac -b:a 96k -movflags +faststart <output.mp4>
+
+# H.265/HEVC (smaller than H.264, ~50% size)
+ffmpeg -i <input> -c:v libx265 -crf 28 -preset medium -c:a aac -b:a 128k -tag:v hvc1 <output.mp4>
+
+# VP9 (for WebM/web)
+ffmpeg -i <input> -c:v libvp9 -crf 33 -b:v 0 -c:a libopus -b:a 128k <output.webm>
+
+# AV1 (best ratio, very slow)
+ffmpeg -i <input> -c:v libaom-av1 -crf 30 -b:v 0 -c:a libopus <output.webm>
+
+# Target specific bitrate (CBR)
+ffmpeg -i <input> -c:v libx264 -b:v <bitrate>k -bufsize <bufsize>k -c:a aac <output.mp4>
+
+# Two-pass encoding (best quality at target bitrate)
+ffmpeg -i <input> -c:v libx264 -b:v <bitrate>k -pass 1 -an -f null /dev/null && \
+ffmpeg -i <input> -c:v libx264 -b:v <bitrate>k -pass 2 -c:a aac <output.mp4>
+
+# Lossless H.264
+ffmpeg -i <input> -c:v libx264 -qp 0 <output.mp4>
+
+# Lossless FFV1 (for archiving)
+ffmpeg -i <input> -c:v ffv1 <output.mkv>
+
+# Copy video stream, re-encode audio only
+ffmpeg -i <input> -c:v copy -c:a aac -b:a 128k <output.mp4>
+
+# Copy audio stream, re-encode video only
+ffmpeg -i <input> -c:v libx264 -crf 23 -c:a copy <output.mp4>
+
+# Show pixel formats
+ffmpeg -pix_fmts
+
+# Set pixel format (required for some players)
+ffmpeg -i <input> -c:v libx264 -pix_fmt yuv420p <output.mp4>
+
+$ crf: echo -e "18\n20\n23\n26\n28\n32" --- --header "CRF Quality (lower=better)"
+$ preset: echo -e "ultrafast\nsuperfast\nveryfast\nfaster\nfast\nmedium\nslow\nslower\nveryslow" --- --header "Encoding Preset"
+$ bitrate: echo -e "500\n1000\n2000\n4000\n8000" --- --header "Bitrate (kbps)"
+
+% ffmpeg, resize, scale, resolution
+
+# Scale to specific width (auto height preserving aspect ratio)
+ffmpeg -i <input> -vf "scale=<width>:-1" <output.mp4>
+
+# Scale to specific height (auto width preserving aspect ratio)
+ffmpeg -i <input> -vf "scale=-1:<height>" <output.mp4>
+
+# Scale to exact resolution
+ffmpeg -i <input> -vf "scale=<width>:<height>" <output.mp4>
+
+# Scale with divisible-by-2 (required for most codecs)
+ffmpeg -i <input> -vf "scale=<width>:-2" <output.mp4>
+ffmpeg -i <input> -vf "scale=-2:<height>" <output.mp4>
+
+# Scale to 1080p
+ffmpeg -i <input> -vf "scale=1920:1080" -c:v libx264 -crf 23 <output.mp4>
+
+# Scale to 720p
+ffmpeg -i <input> -vf "scale=1280:720" -c:v libx264 -crf 23 <output.mp4>
+
+# Scale to 480p
+ffmpeg -i <input> -vf "scale=854:480" -c:v libx264 -crf 23 <output.mp4>
+
+# Scale down to max width (only shrink, never upscale)
+ffmpeg -i <input> -vf "scale='min(<width>,iw)':-2" <output.mp4>
+
+# Scale using lanczos (highest quality)
+ffmpeg -i <input> -vf "scale=<width>:-2:flags=lanczos" <output.mp4>
+
+# Scale using bicubic
+ffmpeg -i <input> -vf "scale=<width>:-2:flags=bicubic" <output.mp4>
+
+# Downscale 4K to 1080p
+ffmpeg -i <input> -vf "scale=1920:-2:flags=lanczos" -c:v libx264 -crf 22 -c:a copy <output.mp4>
+
+# Scale and pad to specific size (letterbox/pillarbox)
+ffmpeg -i <input> -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:-1:-1:color=black" <output.mp4>
+
+# Scale and crop to fill (zoom crop, no black bars)
+ffmpeg -i <input> -vf "scale=<width>:<height>:force_original_aspect_ratio=increase,crop=<width>:<height>" <output.mp4>
+
+# Scale by factor (half size)
+ffmpeg -i <input> -vf "scale=iw/2:ih/2" <output.mp4>
+
+# Scale by factor (double size)
+ffmpeg -i <input> -vf "scale=iw*2:ih*2" <output.mp4>
+
+# Change DAR (display aspect ratio)
+ffmpeg -i <input> -vf "setdar=16/9" <output.mp4>
+
+# Change SAR (sample aspect ratio)
+ffmpeg -i <input> -vf "setsar=1" <output.mp4>
+
+$ width: echo -e "3840\n1920\n1280\n854\n640\n480\n320" --- --header "Width (px)"
+$ height: echo -e "2160\n1080\n720\n480\n360\n240" --- --header "Height (px)"
+
+% ffmpeg, trim, cut, split
+
+# Cut video from start time to duration
+ffmpeg -i <input> -ss <start_time> -t <duration> -c copy <output.mp4>
+
+# Cut video from start time to end time
+ffmpeg -i <input> -ss <start_time> -to <end_time> -c copy <output.mp4>
+
+# Cut first N seconds
+ffmpeg -i <input> -t <seconds> -c copy <output.mp4>
+
+# Skip first N seconds
+ffmpeg -i <input> -ss <seconds> -c copy <output.mp4>
+
+# Accurate cut (re-encode, slower but frame-accurate)
+ffmpeg -i <input> -ss <start_time> -to <end_time> -c:v libx264 -c:a aac <output.mp4>
+
+# Fast seek (input seeking — may be inaccurate)
+ffmpeg -ss <start_time> -i <input> -t <duration> -c copy <output.mp4>
+
+# Accurate seek (output seeking — slow but precise)
+ffmpeg -i <input> -ss <start_time> -t <duration> -c:v libx264 -c:a copy <output.mp4>
+
+# Remove first N seconds
+ffmpeg -i <input> -ss <seconds> -c copy <output.mp4>
+
+# Remove last N seconds
+ffmpeg -i <input> -t $(ffprobe -v quiet -show_entries format=duration -of csv=p=0 <input> | awk '{print $1 - <seconds>}') -c copy <output.mp4>
+
+# Split video into N-second chunks
+ffmpeg -i <input> -c copy -map 0 -segment_time <seconds> -f segment -reset_timestamps 1 <output_%03d.mp4>
+
+# Split into chunks using segmentation (with re-encode)
+ffmpeg -i <input> -c:v libx264 -c:a aac -map 0 -segment_time <seconds> -f segment <output_%03d.mp4>
+
+# Split by chapter (extract all chapters)
+ffmpeg -i <input> -c copy -map_chapters -1 <output.mp4>
+
+# Trim time formats: HH:MM:SS, HH:MM:SS.mmm, or seconds (30, 90.5)
+
+$ start_time: echo -e "00:00:00\n00:00:30\n00:01:00\n00:05:00\n00:10:00" --- --header "Start Time (HH:MM:SS)"
+$ end_time: echo -e "00:01:00\n00:05:00\n00:10:00\n00:30:00\n01:00:00" --- --header "End Time (HH:MM:SS)"
+$ duration: echo -e "30\n60\n120\n300\n600" --- --header "Duration (seconds)"
+$ seconds: echo -e "5\n10\n30\n60\n120\n300" --- --header "Seconds"
+
+% ffmpeg, audio, extract, convert
+
+# Extract audio from video (auto format from extension)
+ffmpeg -i <input> -vn <output.mp3>
+
+# Extract audio as MP3
+ffmpeg -i <input> -vn -c:a libmp3lame -q:a 2 <output.mp3>
+
+# Extract audio as AAC
+ffmpeg -i <input> -vn -c:a aac -b:a 192k <output.aac>
+
+# Extract audio as FLAC (lossless)
+ffmpeg -i <input> -vn -c:a flac <output.flac>
+
+# Extract audio as WAV (lossless)
+ffmpeg -i <input> -vn -c:a pcm_s16le <output.wav>
+
+# Extract audio as Opus (best lossy for voice/music)
+ffmpeg -i <input> -vn -c:a libopus -b:a 128k <output.opus>
+
+# Extract audio, copy without re-encoding
+ffmpeg -i <input> -vn -c:a copy <output.m4a>
+
+# Convert audio format
+ffmpeg -i <input.flac> -c:a libmp3lame -q:a 0 <output.mp3>
+ffmpeg -i <input.mp3> -c:a aac -b:a 192k <output.m4a>
+ffmpeg -i <input.wav> -c:a libopus -b:a 128k <output.opus>
+
+# Set audio bitrate
+ffmpeg -i <input> -c:a libmp3lame -b:a <bitrate>k <output.mp3>
+
+# Set audio quality (VBR, 0=best, 9=worst for MP3)
+ffmpeg -i <input> -c:a libmp3lame -q:a <quality> <output.mp3>
+
+# Normalize audio volume
+ffmpeg -i <input> -af "loudnorm" <output.mp3>
+
+# Normalize with EBU R128 standard (-23 LUFS)
+ffmpeg -i <input> -af "loudnorm=I=-23:TP=-2:LRA=11" <output.mp3>
+
+# Increase volume by dB
+ffmpeg -i <input> -af "volume=<db>dB" <output.mp3>
+
+# Increase volume by factor
+ffmpeg -i <input> -af "volume=<factor>" <output.mp3>
+
+# Change sample rate
+ffmpeg -i <input> -ar <sample_rate> <output.mp3>
+
+# Change number of channels (stereo to mono)
+ffmpeg -i <input> -ac 1 <output.mp3>
+
+# Mix stereo to mono
+ffmpeg -i <input> -af "pan=mono|c0=0.5*c0+0.5*c1" <output.mp3>
+
+# Trim audio
+ffmpeg -i <input> -ss <start_time> -to <end_time> -c copy <output.mp3>
+
+# Fade in/out audio
+ffmpeg -i <input> -af "afade=t=in:st=0:d=3,afade=t=out:st=<fade_out_start>:d=3" <output.mp3>
+
+# Remove audio from video
+ffmpeg -i <input> -c:v copy -an <output.mp4>
+
+# Replace audio in video
+ffmpeg -i <video> -i <audio> -c:v copy -c:a aac -map 0:v:0 -map 1:a:0 -shortest <output.mp4>
+
+# Add audio to silent video
+ffmpeg -i <video> -i <audio> -c:v copy -c:a aac -map 0:v -map 1:a -shortest <output.mp4>
+
+# Extract specific audio stream
+ffmpeg -i <input> -map 0:a:0 -c:a copy <output_track1.aac>
+ffmpeg -i <input> -map 0:a:1 -c:a copy <output_track2.aac>
+
+# Delay audio by N milliseconds
+ffmpeg -i <input> -af "adelay=<ms>|<ms>" <output.mp4>
+
+# Speed up audio (without pitch change)
+ffmpeg -i <input> -af "atempo=<factor>" <output.mp3>
+
+# Slow down audio (without pitch change)
+ffmpeg -i <input> -af "atempo=<factor>" <output.mp3>
+
+$ bitrate: echo -e "64\n96\n128\n192\n256\n320" --- --header "Audio Bitrate (kbps)"
+$ quality: echo -e "0\n2\n4\n6\n8" --- --header "MP3 VBR Quality (0=best)"
+$ sample_rate: echo -e "8000\n22050\n44100\n48000\n96000" --- --header "Sample Rate (Hz)"
+$ factor: echo -e "0.5\n0.75\n1.25\n1.5\n2.0" --- --header "Speed Factor"
+$ db: echo -e "3\n6\n10\n-3\n-6" --- --header "Volume (dB)"
+$ ms: echo -e "500\n1000\n2000" --- --header "Delay (ms)"
+
+% ffmpeg, images, thumbnails, screenshots
+
+# Extract single frame at timestamp
+ffmpeg -i <input> -ss <timestamp> -frames:v 1 <output.jpg>
+
+# Extract single frame (high quality)
+ffmpeg -i <input> -ss <timestamp> -frames:v 1 -q:v 2 <output.jpg>
+
+# Extract frame as PNG (lossless)
+ffmpeg -i <input> -ss <timestamp> -frames:v 1 <output.png>
+
+# Extract frame at specific time
+ffmpeg -i <input> -ss 00:01:30 -frames:v 1 thumbnail.jpg
+
+# Extract one frame every N seconds
+ffmpeg -i <input> -vf "fps=1/<n>" frames_%04d.jpg
+
+# Extract one frame per second
+ffmpeg -i <input> -vf "fps=1" frames_%04d.jpg
+
+# Extract one frame every N frames
+ffmpeg -i <input> -vf "select='not(mod(n\,<n>))'" -vsync vfr frames_%04d.jpg
+
+# Extract all frames (warning: many files)
+ffmpeg -i <input> frames_%04d.png
+
+# Extract frames as WebP
+ffmpeg -i <input> -vf "fps=1" frames_%04d.webp
+
+# Create video from image sequence
+ffmpeg -framerate <fps> -i frames_%04d.jpg -c:v libx264 -pix_fmt yuv420p <output.mp4>
+
+# Create video from image sequence with audio
+ffmpeg -framerate <fps> -i frames_%04d.jpg -i <audio> -c:v libx264 -c:a aac -pix_fmt yuv420p -shortest <output.mp4>
+
+# Create slideshow from images (each image N seconds)
+ffmpeg -framerate 1/<seconds_per_image> -pattern_type glob -i '*.jpg' -c:v libx264 -pix_fmt yuv420p <output.mp4>
+
+# Create contact sheet / mosaic from video frames
+ffmpeg -i <input> -vf "fps=1/10,scale=320:-1,tile=4x4" -frames:v 1 contact_sheet.jpg
+
+# Create animated WebP from video
+ffmpeg -i <input> -vf "fps=10,scale=480:-1:flags=lanczos" -c:v webp -lossless 0 -q:v 80 <output.webp>
+
+# Create APNG (animated PNG) from video
+ffmpeg -i <input> -vf "fps=10,scale=480:-1" <output.apng>
+
+# Extract thumbnail at 10% of video duration
+ffmpeg -i <input> -vf "thumbnail" -frames:v 1 thumbnail.jpg
+
+# Batch extract thumbnails from multiple videos
+for f in *.mp4; do ffmpeg -i "$f" -ss 00:00:05 -frames:v 1 "${f%.mp4}_thumb.jpg"; done
+
+$ timestamp: echo -e "00:00:05\n00:00:10\n00:00:30\n00:01:00" --- --header "Timestamp"
+$ fps: echo -e "24\n25\n30\n60" --- --header "FPS"
+$ n: echo -e "24\n30\n60\n120" --- --header "Frame Interval"
+$ seconds_per_image: echo -e "2\n3\n5\n10" --- --header "Seconds per Image"
+
+% ffmpeg, filters, effects, video
+
+# Add text overlay (drawtext)
+ffmpeg -i <input> -vf "drawtext=text='<text>':fontcolor=white:fontsize=36:x=10:y=10" <output.mp4>
+
+# Add text with background box
+ffmpeg -i <input> -vf "drawtext=text='<text>':fontcolor=white:fontsize=36:x=10:y=10:box=1:boxcolor=black@0.5:boxborderw=5" <output.mp4>
+
+# Add centered text
+ffmpeg -i <input> -vf "drawtext=text='<text>':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" <output.mp4>
+
+# Add timestamp overlay
+ffmpeg -i <input> -vf "drawtext=text='%{pts\:hms}':fontcolor=white:fontsize=24:x=10:y=10" <output.mp4>
+
+# Add watermark image (overlay)
+ffmpeg -i <input> -i <watermark.png> -filter_complex "overlay=<x>:<y>" <output.mp4>
+
+# Add watermark bottom-right
+ffmpeg -i <input> -i <watermark.png> -filter_complex "overlay=W-w-10:H-h-10" <output.mp4>
+
+# Add watermark with opacity
+ffmpeg -i <input> -i <watermark.png> -filter_complex "[1:v]format=rgba,colorchannelmixer=aa=0.5[logo];[0:v][logo]overlay=10:10" <output.mp4>
+
+# Crop video (x:y:width:height)
+ffmpeg -i <input> -vf "crop=<width>:<height>:<x>:<y>" <output.mp4>
+
+# Crop centered
+ffmpeg -i <input> -vf "crop=<width>:<height>:(iw-<width>)/2:(ih-<height>)/2" <output.mp4>
+
+# Rotate 90 degrees clockwise
+ffmpeg -i <input> -vf "transpose=1" <output.mp4>
+
+# Rotate 90 degrees counter-clockwise
+ffmpeg -i <input> -vf "transpose=2" <output.mp4>
+
+# Rotate 180 degrees
+ffmpeg -i <input> -vf "transpose=1,transpose=1" <output.mp4>
+ffmpeg -i <input> -vf "vflip,hflip" <output.mp4>
+
+# Flip horizontal (mirror)
+ffmpeg -i <input> -vf "hflip" <output.mp4>
+
+# Flip vertical
+ffmpeg -i <input> -vf "vflip" <output.mp4>
+
+# Change playback speed (2x faster)
+ffmpeg -i <input> -vf "setpts=0.5*PTS" -af "atempo=2.0" <output.mp4>
+
+# Change playback speed (0.5x slower)
+ffmpeg -i <input> -vf "setpts=2.0*PTS" -af "atempo=0.5" <output.mp4>
+
+# Change FPS
+ffmpeg -i <input> -r <fps> <output.mp4>
+
+# Stabilize shaky video (requires vidstab)
+ffmpeg -i <input> -vf "vidstabdetect=shakiness=10:accuracy=15" -f null - && \
+ffmpeg -i <input> -vf "vidstabtransform=smoothing=30,unsharp=5:5:0.8:3:3:0.4" <output.mp4>
+
+# Add fade in/out
+ffmpeg -i <input> -vf "fade=t=in:st=0:d=2,fade=t=out:st=<fade_out_start>:d=2" <output.mp4>
+
+# Convert to grayscale
+ffmpeg -i <input> -vf "hue=s=0" <output.mp4>
+ffmpeg -i <input> -vf "colorchannelmixer=.3:.4:.3:0:.3:.4:.3:0:.3:.4:.3" <output.mp4>
+
+# Blur video
+ffmpeg -i <input> -vf "boxblur=<radius>:<power>" <output.mp4>
+
+# Sharpen video
+ffmpeg -i <input> -vf "unsharp=5:5:1.0:5:5:0.0" <output.mp4>
+
+# Denoise video
+ffmpeg -i <input> -vf "hqdn3d=4:3:6:4.5" <output.mp4>
+
+# Add color correction (brightness, contrast, saturation)
+ffmpeg -i <input> -vf "eq=brightness=0.1:contrast=1.2:saturation=1.5" <output.mp4>
+
+# Add vignette effect
+ffmpeg -i <input> -vf "vignette" <output.mp4>
+
+# Deinterlace video
+ffmpeg -i <input> -vf "yadif" <output.mp4>
+
+# Scale and add black bars to 16:9 (letterbox)
+ffmpeg -i <input> -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1:color=black" <output.mp4>
+
+# Add subtitles (burn in, hard subs)
+ffmpeg -i <input> -vf "subtitles=<subtitle.srt>" <output.mp4>
+
+# Add subtitles (soft subs, as stream)
+ffmpeg -i <input> -i <subtitle.srt> -c copy -c:s mov_text <output.mp4>
+
+# Stack videos side by side (horizontal)
+ffmpeg -i <input1> -i <input2> -filter_complex "hstack" <output.mp4>
+
+# Stack videos top/bottom (vertical)
+ffmpeg -i <input1> -i <input2> -filter_complex "vstack" <output.mp4>
+
+# 2x2 video grid
+ffmpeg -i <input1> -i <input2> -i <input3> -i <input4> \
+  -filter_complex "[0:v][1:v]hstack[top];[2:v][3:v]hstack[bottom];[top][bottom]vstack" <output.mp4>
+
+# Picture-in-picture (overlay small video on large)
+ffmpeg -i <main_video> -i <pip_video> \
+  -filter_complex "[1:v]scale=320:-1[pip];[0:v][pip]overlay=W-w-10:H-h-10" <output.mp4>
+
+$ x: echo -e "0\n10\n(W-w)/2\nW-w-10" --- --header "X Position"
+$ y: echo -e "0\n10\n(H-h)/2\nH-h-10" --- --header "Y Position"
+$ radius: echo -e "2\n5\n10\n20" --- --header "Blur Radius"
+$ power: echo -e "1\n2\n3" --- --header "Blur Power"
+$ fade_out_start: echo -e "5\n10\n30\n60" --- --header "Fade Out Start (seconds)"
+
+% ffmpeg, concat, merge, join
+
+# Concatenate videos (same codec, same settings — fast)
+ffmpeg -i <input1> -i <input2> -filter_complex "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1" <output.mp4>
+
+# Concatenate using concat demuxer (most reliable, any format)
+echo "file '<input1>'\nfile '<input2>'\nfile '<input3>'" > filelist.txt && \
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy <output.mp4>
+
+# Concatenate with re-encode (ensures compatibility)
+echo "file '<input1>'\nfile '<input2>'" > filelist.txt && \
+ffmpeg -f concat -safe 0 -i filelist.txt -c:v libx264 -c:a aac <output.mp4>
+
+# Concatenate all MP4 files in directory
+for f in *.mp4; do echo "file '$f'"; done > filelist.txt && \
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy <output.mp4>
+
+# Merge video and audio (mux)
+ffmpeg -i <video_only> -i <audio_only> -c:v copy -c:a aac <output.mp4>
+
+# Merge video and audio, shortest stream wins
+ffmpeg -i <video> -i <audio> -c:v copy -c:a aac -shortest <output.mp4>
+
+# Merge multiple audio tracks into one video
+ffmpeg -i <video> -i <audio1> -i <audio2> -c:v copy -c:a aac -map 0:v -map 1:a -map 2:a <output.mkv>
+
+# Merge video streams from different files
+ffmpeg -i <video1> -i <video2> -c copy -map 0:v -map 1:a <output.mp4>
+
+# Add chapter markers (via metadata file)
+ffmpeg -i <input> -i <chapters.txt> -map_metadata 1 -c copy <output.mp4>
+
+# Loop video N times
+ffmpeg -stream_loop <n> -i <input> -c copy <output.mp4>
+
+# Loop video for specific duration
+ffmpeg -stream_loop -1 -i <input> -t <seconds> -c copy <output.mp4>
+
+# Create video from still image + audio (podcast style)
+ffmpeg -loop 1 -i <image.jpg> -i <audio.mp3> -c:v libx264 -tune stillimage -c:a aac -b:a 192k -pix_fmt yuv420p -shortest <output.mp4>
+
+# Merge subtitle into video container
+ffmpeg -i <video.mp4> -i <subtitle.srt> -c copy -c:s mov_text -metadata:s:s:0 language=eng <output.mp4>
+
+$ n: echo -e "2\n3\n5\n10" --- --header "Loop Count"
+
+% ffmpeg, streaming, hls, dash
+
+# Create HLS stream (HTTP Live Streaming)
+ffmpeg -i <input> \
+  -c:v libx264 -crf 23 -g 48 -keyint_min 48 \
+  -c:a aac -b:a 128k \
+  -f hls -hls_time 6 -hls_list_size 0 \
+  -hls_segment_filename 'segment_%03d.ts' \
+  <output.m3u8>
+
+# Create multi-bitrate HLS (adaptive streaming)
+ffmpeg -i <input> \
+  -map 0:v -map 0:a -map 0:v -map 0:a \
+  -c:v libx264 -c:a aac \
+  -b:v:0 5000k -s:v:0 1920x1080 \
+  -b:v:1 2800k -s:v:1 1280x720 \
+  -b:a:0 192k -b:a:1 128k \
+  -var_stream_map "v:0,a:0 v:1,a:1" \
+  -f hls -hls_time 6 -hls_list_size 0 \
+  -hls_segment_filename 'stream_%v/seg_%03d.ts' \
+  'stream_%v/index.m3u8'
+
+# Create MPEG-DASH stream
+ffmpeg -i <input> \
+  -c:v libx264 -c:a aac \
+  -f dash -seg_duration 6 \
+  <output.mpd>
+
+# Stream to RTMP (e.g. YouTube Live, Twitch)
+ffmpeg -re -i <input> \
+  -c:v libx264 -preset veryfast -b:v 4500k -maxrate 4500k -bufsize 9000k \
+  -c:a aac -b:a 128k \
+  -f flv 'rtmp://<rtmp_url>/<stream_key>'
+
+# Stream to YouTube Live
+ffmpeg -re -i <input> \
+  -c:v libx264 -preset veryfast -b:v 4500k -g 60 \
+  -c:a aac -b:a 128k -ar 44100 \
+  -f flv 'rtmp://a.rtmp.youtube.com/live2/<stream_key>'
+
+# Stream desktop/screen capture
+ffmpeg -f x11grab -r 30 -s 1920x1080 -i :0.0 \
+  -c:v libx264 -preset ultrafast \
+  <output.mp4>
+
+# Stream with audio (screen + mic)
+ffmpeg -f x11grab -r 30 -s 1920x1080 -i :0.0 \
+  -f pulse -i default \
+  -c:v libx264 -preset ultrafast -c:a aac \
+  <output.mp4>
+
+# Screen capture on Wayland (using pipewire/wf-recorder alternative)
+ffmpeg -f kmsgrab -i - -vf "hwmap=derive_device=vaapi,scale_vaapi=w=1920:h=1080:format=nv12" -c:v h264_vaapi <output.mp4>
+
+# Receive RTMP stream and save
+ffmpeg -i 'rtmp://<host>/<app>/<stream>' -c copy <output.mp4>
+
+# Re-stream from one URL to another
+ffmpeg -re -i '<source_url>' -c copy -f flv '<dest_rtmp_url>'
+
+# Create infinite loop stream
+ffmpeg -re -stream_loop -1 -i <input> -c copy -f flv '<rtmp_url>'
+
+$ rtmp_url: echo "rtmp://a.rtmp.youtube.com/live2" --- --header "RTMP URL"
+
+% ffmpeg, batch, automation, scripting
+
+# Convert all MKV to MP4 in current directory
+for f in *.mkv; do ffmpeg -i "$f" -c:v libx264 -crf 23 -c:a aac "${f%.mkv}.mp4"; done
+
+# Convert all MP4 to 720p
+for f in *.mp4; do ffmpeg -i "$f" -vf "scale=-2:720" -c:v libx264 -crf 23 -c:a copy "720p_${f}"; done
+
+# Extract thumbnails from all videos
+for f in *.mp4; do ffmpeg -i "$f" -ss 00:00:05 -frames:v 1 "${f%.mp4}_thumb.jpg"; done
+
+# Compress all videos in directory
+for f in *.mp4; do ffmpeg -i "$f" -c:v libx264 -crf 28 -c:a aac "compressed_${f}" && mv "compressed_${f}" "$f"; done
+
+# Convert all images to video slideshow
+ffmpeg -framerate 1/3 -pattern_type glob -i '*.jpg' -c:v libx264 -pix_fmt yuv420p slideshow.mp4
+
+# Batch rename and process
+find . -name "*.avi" -exec sh -c 'ffmpeg -i "$1" -c:v libx264 -c:a aac "${1%.avi}.mp4"' _ {} \;
+
+# Process with xargs (parallel)
+find . -name "*.mkv" | xargs -P 4 -I{} ffmpeg -i {} -c:v libx264 -crf 23 -c:a aac {}.mp4
+
+# Check if file is valid media
+ffprobe -v error <input> && echo "Valid" || echo "Corrupt"
+
+# Get duration of all videos in directory
+for f in *.mp4; do echo "$f: $(ffprobe -v quiet -show_entries format=duration -of csv=p=0 "$f")s"; done
+
+# Concatenate all MP4 files in order
+ls -1 *.mp4 | sed "s/'/'\\\\''/g;s/\(.*\)/file '\1'/" > filelist.txt && \
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy output_combined.mp4
+
+# Run ffmpeg with no output (quiet)
+ffmpeg -i <input> -c copy <output> -loglevel quiet
+
+# Run ffmpeg with progress only
+ffmpeg -i <input> -c copy <output> -stats -loglevel error
+
+# Run ffmpeg and log to file
+ffmpeg -i <input> -c:v libx264 <output> 2> ffmpeg_log.txt
+
+# Show progress percentage (with duration)
+DURATION=$(ffprobe -v quiet -show_entries format=duration -of csv=p=0 <input>) && \
+ffmpeg -i <input> -c:v libx264 <output> 2>&1 | grep -oP "time=\K[0-9:.]+"
+
+# Hardware acceleration (VAAPI — Linux/AMD/Intel)
+ffmpeg -hwaccel vaapi -hwaccel_output_format vaapi -i <input> \
+  -vf 'scale_vaapi=w=1280:h=720' -c:v h264_vaapi -c:a copy <output.mp4>
+
+# Hardware acceleration (NVENC — NVIDIA)
+ffmpeg -hwaccel cuda -i <input> -c:v h264_nvenc -preset fast -c:a copy <output.mp4>
+
+# Hardware acceleration check
+ffmpeg -hwaccels
+
+% ffmpeg, subtitles, metadata, chapters
+
+# Extract subtitles from video
+ffmpeg -i <input> -map 0:s:0 <output.srt>
+
+# Extract all subtitle tracks
+ffmpeg -i <input> -map 0:s <output_%d.srt>
+
+# Extract subtitles as ASS format
+ffmpeg -i <input> -map 0:s:0 <output.ass>
+
+# Add SRT subtitles as soft subtitle track
+ffmpeg -i <input> -i <subtitle.srt> -c copy -c:s mov_text <output.mp4>
+
+# Burn subtitles into video (hard subs)
+ffmpeg -i <input> -vf "subtitles=<subtitle.srt>" -c:v libx264 -c:a copy <output.mp4>
+
+# Burn subtitles with custom style
+ffmpeg -i <input> -vf "subtitles=<subtitle.srt>:force_style='Fontsize=24,PrimaryColour=&H00FFFFFF'" -c:v libx264 <output.mp4>
+
+# Convert subtitle format (SRT to ASS)
+ffmpeg -i <input.srt> <output.ass>
+
+# Convert VTT to SRT
+ffmpeg -i <input.vtt> <output.srt>
+
+# Show metadata
+ffprobe -v quiet -print_format json -show_format <input> | python3 -m json.tool
+
+# Add metadata tags
+ffmpeg -i <input> -metadata title="<title>" -metadata artist="<artist>" -metadata year="<year>" -c copy <output.mp4>
+
+# Copy metadata from one file to another
+ffmpeg -i <input> -i <metadata_source> -map_metadata 1 -c copy <output.mp4>
+
+# Remove all metadata
+ffmpeg -i <input> -map_metadata -1 -c copy <output.mp4>
+
+# Add cover art to audio file
+ffmpeg -i <audio.mp3> -i <cover.jpg> -map 0 -map 1 -c copy -metadata:s:v title="Album cover" -metadata:s:v comment="Cover (front)" <output.mp3>
+
+# Extract cover art from audio
+ffmpeg -i <input.mp3> -map 0:v -frames:v 1 <cover.jpg>
+
+# Set chapters from metadata file
+ffmpeg -i <input> -i <chapters.txt> -map_metadata 1 -codec copy <output.mp4>
+
+# Show chapter list
+ffprobe -v quiet -print_format json -show_chapters <input>
+
+% ffmpeg, image-processing, magick-like
+
+# Convert image format
+ffmpeg -i <input.png> <output.jpg>
+ffmpeg -i <input.jpg> <output.webp>
+ffmpeg -i <input.bmp> <output.png>
+
+# Resize image
+ffmpeg -i <input.jpg> -vf "scale=<width>:-1" <output.jpg>
+
+# Resize image (exact, may distort)
+ffmpeg -i <input.jpg> -vf "scale=<width>:<height>" <output.jpg>
+
+# Crop image (width:height:x:y)
+ffmpeg -i <input.jpg> -vf "crop=<width>:<height>:<x>:<y>" <output.jpg>
+
+# Rotate image
+ffmpeg -i <input.jpg> -vf "rotate=<degrees>*PI/180" <output.jpg>
+
+# Rotate 90 degrees
+ffmpeg -i <input.jpg> -vf "transpose=1" <output.jpg>
+
+# Flip image horizontally
+ffmpeg -i <input.jpg> -vf "hflip" <output.jpg>
+
+# Flip image vertically
+ffmpeg -i <input.jpg> -vf "vflip" <output.jpg>
+
+# Convert to grayscale
+ffmpeg -i <input.jpg> -vf "hue=s=0" <output.jpg>
+
+# Add blur
+ffmpeg -i <input.jpg> -vf "boxblur=5:1" <output.jpg>
+
+# Set JPEG quality (2=best, 31=worst)
+ffmpeg -i <input.jpg> -q:v <quality> <output.jpg>
+
+# Set WebP quality
+ffmpeg -i <input.png> -c:v webp -quality <quality> <output.webp>
+
+# Batch convert PNG to WebP
+for f in *.png; do ffmpeg -i "$f" -quality 80 "${f%.png}.webp"; done
+
+# Batch convert JPG to AVIF
+for f in *.jpg; do ffmpeg -i "$f" -c:v libaom-av1 "${f%.jpg}.avif"; done
+
+# Create sprite sheet from images
+ffmpeg -i frame_%04d.png -vf "tile=8x8" sprite.png
+
+# Pad image to square (add white bars)
+ffmpeg -i <input.jpg> -vf "pad=iw:iw:(ow-iw)/2:(oh-ih)/2:white" <output.jpg>
+
+# Add text to image
+ffmpeg -i <input.jpg> -vf "drawtext=text='<text>':fontcolor=white:fontsize=36:x=10:y=10" <output.jpg>
+
+# Watermark image over image
+ffmpeg -i <background.jpg> -i <watermark.png> -filter_complex "overlay=10:10" <output.jpg>
+
+# Compare two images (diff)
+ffmpeg -i <image1> -i <image2> -filter_complex "blend=all_mode=difference" <diff.png>
+
+$ degrees: echo -e "90\n180\n270\n45" --- --header "Degrees"
+$ quality: echo -e "2\n5\n10\n15\n20\n31" --- --header "Quality (2=best, 31=worst)"
+
+% ffmpeg, codec-tips, common-recipes
+
+# Most compatible output (H.264 + AAC, works everywhere)
+ffmpeg -i <input> -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart <output.mp4>
+
+# Compress video to target file size (approximate, 2-pass)
+TARGET_MB=<size_mb>
+DURATION=$(ffprobe -v quiet -show_entries format=duration -of csv=p=0 <input>)
+BITRATE=$(echo "$TARGET_MB * 8192 / $DURATION" | bc)
+ffmpeg -i <input> -c:v libx264 -b:v ${BITRATE}k -pass 1 -an -f null /dev/null && \
+ffmpeg -i <input> -c:v libx264 -b:v ${BITRATE}k -pass 2 -c:a aac <output.mp4>
+
+# Re-encode only if file is too large
+[ $(stat -c%s <input>) -gt 104857600 ] && \
+  ffmpeg -i <input> -c:v libx264 -crf 28 -c:a aac <output.mp4> || \
+  cp <input> <output.mp4>
+
+# Fix audio sync issues
+ffmpeg -i <input> -async 1 -c:v copy <output.mp4>
+
+# Fix container issues (remux without re-encoding)
+ffmpeg -i <input.mkv> -c copy <output.mp4>
+
+# Fix rotation metadata (bake rotation into stream)
+ffmpeg -i <input> -c:v libx264 -c:a copy -metadata:s:v rotate=0 -vf "rotate=<angle>*PI/180" <output.mp4>
+
+# Remove rotation metadata (let player handle)
+ffmpeg -i <input> -c copy -metadata:s:v:0 rotate=0 <output.mp4>
+
+# Fix moov atom for web streaming (faststart)
+ffmpeg -i <input> -c copy -movflags +faststart <output.mp4>
+
+# Extract video without audio
+ffmpeg -i <input> -c:v copy -an <video_only.mp4>
+
+# Create black video with audio
+ffmpeg -f lavfi -i color=c=black:s=1920x1080:r=30 -i <audio> -c:v libx264 -c:a aac -shortest <output.mp4>
+
+# Generate test video (color bars)
+ffmpeg -f lavfi -i testsrc=duration=<seconds>:size=1280x720:rate=30 -c:v libx264 <output.mp4>
+
+# Generate test audio (sine wave)
+ffmpeg -f lavfi -i "sine=frequency=440:duration=<seconds>" <output.mp3>
+
+# Generate silent audio
+ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t <seconds> -c:a aac <output.m4a>
+
+# Detect scene changes
+ffmpeg -i <input> -vf "select='gt(scene\,0.3)',metadata=print" -f null -
+
+# Check encoding compatibility
+ffmpeg -i <input> -c:v libx264 -f null -
+
+# Show filter graph help
+ffmpeg -filters
+
+# Show help for specific filter
+ffmpeg -h filter=scale
+ffmpeg -h filter=overlay
+ffmpeg -h filter=drawtext
+
+$ size_mb: echo -e "10\n25\n50\n100\n500" --- --header "Target Size (MB)"
+$ angle: echo -e "90\n180\n270" --- --header "Rotation Angle"
+$ seconds: echo -e "5\n10\n30\n60" --- --header "Duration (seconds)"

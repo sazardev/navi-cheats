@@ -1,0 +1,1883 @@
+% sqlite, cli, connect, open
+
+# Open or create a database
+sqlite3 <database.db>
+
+# Open database and run a single command
+sqlite3 <database.db> '<sql_statement>'
+
+# Open database and run SQL file
+sqlite3 <database.db> < <script.sql>
+
+# Open in-memory database (temporary, lost on exit)
+sqlite3 :memory:
+
+# Open database in read-only mode
+sqlite3 --readonly <database.db>
+
+# Open with specific VFS
+sqlite3 --vfs <vfs_name> <database.db>
+
+# Open and run command, then exit
+sqlite3 <database.db> '.tables'
+
+# Open with custom header and separator (CSV-like)
+sqlite3 -header -separator ',' <database.db>
+
+# Open with column mode output
+sqlite3 -column -header <database.db>
+
+# Open and set multiple init commands
+sqlite3 -cmd '.mode column' -cmd '.headers on' <database.db>
+
+# Open database from file list
+sqlite3 <database.db> '.read <script.sql>'
+
+# Check SQLite version
+sqlite3 --version
+
+# Open with line mode output
+sqlite3 -line <database.db>
+
+# Pipe query result
+sqlite3 <database.db> 'SELECT * FROM <table>' | grep <pattern>
+
+$ database.db: find . -name "*.db" -o -name "*.sqlite" -o -name "*.sqlite3" 2>/dev/null --- --header "SQLite Database"
+
+% sqlite, dot-commands, meta, navigation
+
+# Show all dot commands (help)
+.help
+
+# Show all tables
+.tables
+
+# Show tables matching pattern
+.tables <pattern>
+
+# Show schema of all tables
+.schema
+
+# Show schema of specific table
+.schema <table>
+
+# Show full schema including indexes and triggers
+.fullschema
+
+# Show database file info
+.dbinfo
+
+# Show databases attached
+.databases
+
+# Show indexes for a table
+.indexes <table>
+
+# Show all indexes
+.indexes
+
+# Quit sqlite3
+.quit
+.exit
+
+# Read and execute SQL file
+.read <script.sql>
+
+# Open output file (redirect output)
+.output <output_file>
+
+# Reset output to stdout
+.output stdout
+
+# Save output and append
+.output >> <output_file>
+
+# Import CSV into table
+.import <file.csv> <table>
+
+# Import with options (SQLite 3.32+)
+.import --csv --skip 1 <file.csv> <table>
+
+# Show current settings
+.show
+
+# Enable headers in output
+.headers on
+
+# Disable headers
+.headers off
+
+# Set output mode
+.mode column
+.mode line
+.mode list
+.mode csv
+.mode tabs
+.mode json
+.mode box
+.mode table
+.mode markdown
+.mode quote
+.mode insert
+.mode tcl
+
+# Set column separator (for list mode)
+.separator '|'
+.separator ','
+
+# Set null display string
+.nullvalue NULL
+.nullvalue ''
+
+# Set column width (column mode)
+.width <col1_width> <col2_width> <col3_width>
+
+# Auto-width columns
+.width auto
+
+# Enable timing (show query execution time)
+.timer on
+
+# Enable expert mode (extra PRAGMAs)
+.expert
+
+# Explain a query
+.explain on
+SELECT * FROM <table> WHERE <condition>;
+.explain off
+
+# Print string
+.print '<message>'
+
+# Shell command
+.shell <command>
+.system <command>
+
+# Change working directory
+.cd <directory>
+
+# Load extension
+.load <extension_path>
+
+# Show open transaction state
+.changes on
+
+# Edit last SQL in $EDITOR
+# Type: .edit  (not available in all builds)
+
+# Dump entire database as SQL
+.dump
+
+# Dump specific table
+.dump <table>
+
+# Save dump to file
+.output <backup.sql>
+.dump
+.output stdout
+
+% sqlite, database, create, manage
+
+# Create new database (just open it)
+sqlite3 <new_database.db>
+
+# Create database and initialize with schema
+sqlite3 <database.db> < <schema.sql>
+
+# Check if database file is valid SQLite
+file <database.db>
+sqlite3 <database.db> 'PRAGMA integrity_check;'
+
+# Get database file size
+ls -lh <database.db>
+
+# Get database page count
+sqlite3 <database.db> 'PRAGMA page_count;'
+
+# Get database page size
+sqlite3 <database.db> 'PRAGMA page_size;'
+
+# Get total database size in bytes
+sqlite3 <database.db> 'SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size();'
+
+# Get user version (custom app versioning)
+sqlite3 <database.db> 'PRAGMA user_version;'
+
+# Set user version (schema migrations)
+sqlite3 <database.db> 'PRAGMA user_version = <version>;'
+
+# Get schema version (internal SQLite)
+sqlite3 <database.db> 'PRAGMA schema_version;'
+
+# Get application ID
+sqlite3 <database.db> 'PRAGMA application_id;'
+
+# Set application ID
+sqlite3 <database.db> 'PRAGMA application_id = <id>;'
+
+# Integrity check (full)
+sqlite3 <database.db> 'PRAGMA integrity_check;'
+
+# Quick integrity check
+sqlite3 <database.db> 'PRAGMA quick_check;'
+
+# Foreign key check
+sqlite3 <database.db> 'PRAGMA foreign_key_check;'
+
+# Foreign key check on specific table
+sqlite3 <database.db> 'PRAGMA foreign_key_check(<table>);'
+
+# Vacuum (compact and defragment database)
+sqlite3 <database.db> 'VACUUM;'
+
+# Vacuum into new file (SQLite 3.27+)
+sqlite3 <database.db> "VACUUM INTO '<new_database.db>';"
+
+# Analyze (update query planner statistics)
+sqlite3 <database.db> 'ANALYZE;'
+
+# Analyze specific table
+sqlite3 <database.db> 'ANALYZE <table>;'
+
+# Reindex all indexes
+sqlite3 <database.db> 'REINDEX;'
+
+# Reindex specific index
+sqlite3 <database.db> 'REINDEX <index_name>;'
+
+# Reindex all indexes on table
+sqlite3 <database.db> 'REINDEX <table>;'
+
+# Show SQLite compile options
+sqlite3 <database.db> 'PRAGMA compile_options;'
+
+# Show SQLite version
+sqlite3 <database.db> 'SELECT sqlite_version();'
+
+% sqlite, pragma, configuration, tuning
+
+# Enable foreign key enforcement (OFF by default!)
+PRAGMA foreign_keys = ON;
+
+# Check foreign key status
+PRAGMA foreign_keys;
+
+# Enable WAL mode (better concurrency, recommended)
+PRAGMA journal_mode = WAL;
+
+# Check journal mode
+PRAGMA journal_mode;
+
+# Set journal mode options
+PRAGMA journal_mode = DELETE;   -- default
+PRAGMA journal_mode = WAL;      -- write-ahead log (recommended)
+PRAGMA journal_mode = MEMORY;   -- journal in RAM (risky)
+PRAGMA journal_mode = OFF;      -- no journal (dangerous)
+PRAGMA journal_mode = TRUNCATE; -- truncate instead of delete
+PRAGMA journal_mode = PERSIST;  -- don't delete journal file
+
+# Set synchronous mode (durability vs speed tradeoff)
+PRAGMA synchronous = NORMAL;    -- good balance (recommended with WAL)
+PRAGMA synchronous = FULL;      -- safest, slowest
+PRAGMA synchronous = OFF;       -- fastest, risky (data loss on crash)
+PRAGMA synchronous = EXTRA;     -- extra sync for extra safety
+
+# Set cache size (number of pages, negative = KB)
+PRAGMA cache_size = -65536;     -- 64MB cache
+PRAGMA cache_size = 10000;      -- 10000 pages
+
+# Check cache size
+PRAGMA cache_size;
+
+# Set temp store location
+PRAGMA temp_store = MEMORY;     -- temp tables in RAM
+PRAGMA temp_store = FILE;       -- temp tables in file
+PRAGMA temp_store = DEFAULT;    -- let SQLite decide
+
+# Set mmap size (memory-mapped I/O in bytes)
+PRAGMA mmap_size = 268435456;   -- 256MB
+
+# Check mmap size
+PRAGMA mmap_size;
+
+# Set page size (must be set before any tables, power of 2, 512-65536)
+PRAGMA page_size = 4096;        -- default
+PRAGMA page_size = 8192;        -- better for large datasets
+PRAGMA page_size = 16384;       -- better for blob-heavy databases
+
+# Set WAL autocheckpoint threshold (pages)
+PRAGMA wal_autocheckpoint = 1000;
+
+# Manual WAL checkpoint
+PRAGMA wal_checkpoint;
+PRAGMA wal_checkpoint(FULL);
+PRAGMA wal_checkpoint(RESTART);
+PRAGMA wal_checkpoint(TRUNCATE);
+
+# Enable locking mode (exclusive = faster for single writer)
+PRAGMA locking_mode = EXCLUSIVE;
+PRAGMA locking_mode = NORMAL;
+
+# Set busy timeout (milliseconds, wait for locked database)
+PRAGMA busy_timeout = 5000;
+
+# Check database encoding
+PRAGMA encoding;
+
+# Set encoding (must be before any tables)
+PRAGMA encoding = 'UTF-8';
+PRAGMA encoding = 'UTF-16';
+
+# Show all PRAGMAs and their values
+PRAGMA pragma_list;
+
+# Auto-vacuum modes
+PRAGMA auto_vacuum = NONE;      -- no auto vacuum (default)
+PRAGMA auto_vacuum = FULL;      -- auto vacuum on every change
+PRAGMA auto_vacuum = INCREMENTAL; -- manual incremental vacuum
+
+# Run incremental vacuum (N pages)
+PRAGMA incremental_vacuum(<n>);
+
+# Optimize (run ANALYZE for tables that need it)
+PRAGMA optimize;
+
+# Secure delete (overwrite deleted content with zeros)
+PRAGMA secure_delete = ON;
+
+# Recommended settings for Flutter/mobile apps
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+PRAGMA synchronous = NORMAL;
+PRAGMA cache_size = -8192;
+PRAGMA temp_store = MEMORY;
+PRAGMA mmap_size = 134217728;
+
+% sqlite, tables, create, ddl
+
+# Create a basic table
+CREATE TABLE <table> (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
+# Create table if not exists
+CREATE TABLE IF NOT EXISTS <table> (
+    id INTEGER PRIMARY KEY,
+    <column> <type>
+);
+
+# SQLite data types (type affinity system)
+-- INTEGER  — signed integer (1-8 bytes based on value)
+-- REAL     — 8-byte IEEE floating point
+-- TEXT     — UTF-8/16 string
+-- BLOB     — raw binary data
+-- NUMERIC  — integer or real depending on value
+-- NULL     — null value
+
+# Create table with all column constraints
+CREATE TABLE users (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    uuid       TEXT    NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(16)))),
+    username   TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    email      TEXT    NOT NULL UNIQUE,
+    age        INTEGER CHECK (age >= 0 AND age <= 150),
+    balance    REAL    NOT NULL DEFAULT 0.0,
+    bio        TEXT,
+    avatar     BLOB,
+    is_active  INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    metadata   TEXT,   -- store JSON as text
+    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc')),
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc'))
+);
+
+# Create table with composite primary key
+CREATE TABLE post_tags (
+    post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    tag_id  INTEGER NOT NULL REFERENCES tags(id)  ON DELETE CASCADE,
+    PRIMARY KEY (post_id, tag_id)
+);
+
+# Create table with foreign key
+CREATE TABLE posts (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL,
+    body       TEXT,
+    created_at TEXT    DEFAULT (datetime('now'))
+);
+
+# Create table with table-level CHECK constraint
+CREATE TABLE orders (
+    id         INTEGER PRIMARY KEY,
+    quantity   INTEGER NOT NULL,
+    unit_price REAL    NOT NULL,
+    total      REAL    NOT NULL,
+    CHECK (quantity > 0),
+    CHECK (unit_price > 0),
+    CHECK (total = quantity * unit_price)
+);
+
+# Create table WITHOUT ROWID (clustered by PRIMARY KEY, good for lookup tables)
+CREATE TABLE config (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+) WITHOUT ROWID;
+
+# Create STRICT table (SQLite 3.37+ — enforces types strictly)
+CREATE TABLE measurements (
+    id    INTEGER PRIMARY KEY,
+    value REAL    NOT NULL,
+    unit  TEXT    NOT NULL
+) STRICT;
+
+# Create table as SELECT (copy structure and data)
+CREATE TABLE <new_table> AS SELECT * FROM <source_table>;
+
+# Create table as SELECT with WHERE (copy structure only)
+CREATE TABLE <new_table> AS SELECT * FROM <source_table> WHERE 0;
+
+# Drop table
+DROP TABLE <table>;
+
+# Drop table if exists
+DROP TABLE IF EXISTS <table>;
+
+# Rename table
+ALTER TABLE <table> RENAME TO <new_name>;
+
+# Add column (SQLite: can only add at end)
+ALTER TABLE <table> ADD COLUMN <column> <type> DEFAULT <default_value>;
+
+# Rename column (SQLite 3.25+)
+ALTER TABLE <table> RENAME COLUMN <old_name> TO <new_name>;
+
+# Drop column (SQLite 3.35+)
+ALTER TABLE <table> DROP COLUMN <column>;
+
+# Show create statement for table
+SELECT sql FROM sqlite_master WHERE type='table' AND name='<table>';
+
+# Show all tables with their SQL
+SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name;
+
+# Count tables
+SELECT count(*) FROM sqlite_master WHERE type='table';
+
+# Get column info for a table
+PRAGMA table_info(<table>);
+
+# Get column info with extra details (SQLite 3.37+)
+PRAGMA table_xinfo(<table>);
+
+# Get foreign key info for a table
+PRAGMA foreign_key_list(<table>);
+
+# Get index info for a table
+PRAGMA index_list(<table>);
+
+# Get index columns
+PRAGMA index_info(<index_name>);
+
+# Get index xinfo (with rowid column)
+PRAGMA index_xinfo(<index_name>);
+
+% sqlite, indexes, virtual-tables
+
+# Create index
+CREATE INDEX <index_name> ON <table>(<column>);
+
+# Create unique index
+CREATE UNIQUE INDEX <index_name> ON <table>(<column>);
+
+# Create composite index
+CREATE INDEX <index_name> ON <table>(<col1>, <col2>);
+
+# Create partial index (only index rows matching condition)
+CREATE INDEX <index_name> ON <table>(<column>) WHERE <condition>;
+
+# Create partial index — active users only
+CREATE INDEX idx_users_active ON users(username) WHERE is_active = 1;
+
+# Create index on expression
+CREATE INDEX <index_name> ON <table>(lower(<column>));
+
+# Create covering index (includes non-key columns, avoids table lookup)
+CREATE INDEX <index_name> ON <table>(<key_col>) WHERE <condition>;
+
+# Drop index
+DROP INDEX <index_name>;
+
+# Drop index if exists
+DROP INDEX IF EXISTS <index_name>;
+
+# List indexes for a table
+PRAGMA index_list(<table>);
+
+# Show columns in an index
+PRAGMA index_info(<index_name>);
+
+# Check if index is being used (use EXPLAIN QUERY PLAN)
+EXPLAIN QUERY PLAN SELECT * FROM <table> WHERE <indexed_column> = '<value>';
+
+# Create virtual table (FTS5 — full-text search)
+CREATE VIRTUAL TABLE <fts_table> USING fts5(
+    <col1>,
+    <col2>,
+    content=<table>,
+    content_rowid=id
+);
+
+# Create FTS5 table with tokenizer
+CREATE VIRTUAL TABLE docs_fts USING fts5(
+    title,
+    body,
+    tokenize='unicode61 remove_diacritics 1'
+);
+
+# Populate FTS5 content table
+INSERT INTO <fts_table>(<fts_table>) VALUES('rebuild');
+
+# Search FTS5 table
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<search_term>';
+
+# FTS5 search with snippet
+SELECT snippet(<fts_table>, 0, '<b>', '</b>', '...', 10) FROM <fts_table> WHERE <fts_table> MATCH '<query>';
+
+# FTS5 search with rank
+SELECT *, rank FROM <fts_table> WHERE <fts_table> MATCH '<query>' ORDER BY rank;
+
+# FTS5 phrase search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '"exact phrase"';
+
+# FTS5 column-specific search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<col1>:<term>';
+
+# FTS5 prefix search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<prefix>*';
+
+# FTS5 NOT search
+SELECT * FROM <fts_table> WHERE <fts_table> MATCH '<term1> NOT <term2>';
+
+# Create R-Tree index (for spatial/range queries)
+CREATE VIRTUAL TABLE points USING rtree(
+    id,
+    min_lat, max_lat,
+    min_lon, max_lon
+);
+
+# Create stats virtual table
+SELECT * FROM pragma_table_info('<table>');
+SELECT * FROM pragma_index_list('<table>');
+
+% sqlite, queries, select, dql
+
+# Basic select
+SELECT * FROM <table>;
+
+# Select specific columns with alias
+SELECT <col1> AS label1, <col2> AS label2 FROM <table>;
+
+# Filter with WHERE
+SELECT * FROM <table> WHERE <column> = '<value>';
+
+# Filter with LIKE (case-insensitive by default for ASCII)
+SELECT * FROM <table> WHERE <column> LIKE '%<pattern>%';
+
+# Filter with GLOB (case-sensitive, Unix wildcards)
+SELECT * FROM <table> WHERE <column> GLOB '*<Pattern>*';
+
+# Filter with REGEXP (requires extension or user-defined function)
+SELECT * FROM <table> WHERE <column> REGEXP '<pattern>';
+
+# Filter with IN
+SELECT * FROM <table> WHERE <column> IN ('<val1>', '<val2>', '<val3>');
+
+# Filter with NOT IN
+SELECT * FROM <table> WHERE <column> NOT IN ('<val1>', '<val2>');
+
+# Filter with BETWEEN
+SELECT * FROM <table> WHERE <column> BETWEEN <min> AND <max>;
+
+# Filter with IS NULL / IS NOT NULL
+SELECT * FROM <table> WHERE <column> IS NULL;
+SELECT * FROM <table> WHERE <column> IS NOT NULL;
+
+# Order by ascending/descending
+SELECT * FROM <table> ORDER BY <column> ASC;
+SELECT * FROM <table> ORDER BY <column> DESC;
+
+# Order by multiple columns
+SELECT * FROM <table> ORDER BY <col1> ASC, <col2> DESC;
+
+# Order with NULLs first/last (SQLite 3.30+)
+SELECT * FROM <table> ORDER BY <column> NULLS LAST;
+SELECT * FROM <table> ORDER BY <column> NULLS FIRST;
+
+# Limit and offset (pagination)
+SELECT * FROM <table> LIMIT <n> OFFSET <offset>;
+
+# Shorthand pagination
+SELECT * FROM <table> LIMIT <offset>, <n>;
+
+# Count rows
+SELECT count(*) FROM <table>;
+SELECT count(<column>) FROM <table>;          -- excludes NULLs
+SELECT count(DISTINCT <column>) FROM <table>;
+
+# Aggregates
+SELECT
+    count(*) AS total,
+    sum(<column>)   AS total_sum,
+    avg(<column>)   AS average,
+    min(<column>)   AS minimum,
+    max(<column>)   AS maximum
+FROM <table>;
+
+# Group by
+SELECT <group_col>, count(*), sum(<value_col>)
+FROM <table>
+GROUP BY <group_col>;
+
+# Group by with HAVING
+SELECT <group_col>, count(*) AS cnt
+FROM <table>
+GROUP BY <group_col>
+HAVING cnt > <n>;
+
+# Group by with multiple columns
+SELECT <col1>, <col2>, count(*), avg(<value_col>)
+FROM <table>
+GROUP BY <col1>, <col2>
+ORDER BY count(*) DESC;
+
+# INNER JOIN
+SELECT a.*, b.*
+FROM <table1> a
+INNER JOIN <table2> b ON a.<col> = b.<col>;
+
+# LEFT OUTER JOIN
+SELECT a.*, b.*
+FROM <table1> a
+LEFT JOIN <table2> b ON a.<col> = b.<col>;
+
+# Cross join (cartesian product)
+SELECT a.*, b.*
+FROM <table1> a
+CROSS JOIN <table2> b;
+
+# Self join
+SELECT a.<col1>, b.<col2>
+FROM <table> a
+JOIN <table> b ON a.<parent_col> = b.id;
+
+# Subquery in WHERE
+SELECT * FROM <table>
+WHERE <column> = (SELECT max(<column>) FROM <table>);
+
+# Subquery with IN
+SELECT * FROM <table>
+WHERE id IN (SELECT <fk_col> FROM <other_table> WHERE <condition>);
+
+# Correlated subquery
+SELECT *,
+    (SELECT count(*) FROM <child_table> WHERE <child_table>.parent_id = <table>.id) AS child_count
+FROM <table>;
+
+# CTE (Common Table Expression)
+WITH active_users AS (
+    SELECT * FROM users WHERE is_active = 1
+)
+SELECT * FROM active_users WHERE age > 18;
+
+# Multiple CTEs
+WITH
+cte1 AS (SELECT * FROM <table1> WHERE <condition>),
+cte2 AS (SELECT * FROM <table2> WHERE <condition>)
+SELECT * FROM cte1 JOIN cte2 ON cte1.id = cte2.foreign_id;
+
+# Recursive CTE (hierarchical/tree data)
+WITH RECURSIVE hierarchy AS (
+    SELECT id, name, parent_id, 0 AS depth
+    FROM <table>
+    WHERE parent_id IS NULL
+    UNION ALL
+    SELECT t.id, t.name, t.parent_id, h.depth + 1
+    FROM <table> t
+    JOIN hierarchy h ON t.parent_id = h.id
+)
+SELECT * FROM hierarchy ORDER BY depth;
+
+# Recursive CTE — path string
+WITH RECURSIVE paths AS (
+    SELECT id, name, parent_id, name AS path
+    FROM categories WHERE parent_id IS NULL
+    UNION ALL
+    SELECT c.id, c.name, c.parent_id, p.path || ' > ' || c.name
+    FROM categories c JOIN paths p ON c.parent_id = p.id
+)
+SELECT * FROM paths ORDER BY path;
+
+# UNION (removes duplicates)
+SELECT <col> FROM <table1>
+UNION
+SELECT <col> FROM <table2>;
+
+# UNION ALL (keeps duplicates, faster)
+SELECT <col> FROM <table1>
+UNION ALL
+SELECT <col> FROM <table2>;
+
+# INTERSECT
+SELECT <col> FROM <table1>
+INTERSECT
+SELECT <col> FROM <table2>;
+
+# EXCEPT
+SELECT <col> FROM <table1>
+EXCEPT
+SELECT <col> FROM <table2>;
+
+# CASE expression
+SELECT name,
+    CASE
+        WHEN score >= 90 THEN 'A'
+        WHEN score >= 80 THEN 'B'
+        WHEN score >= 70 THEN 'C'
+        ELSE 'F'
+    END AS grade
+FROM students;
+
+# CASE with column
+SELECT name,
+    CASE status
+        WHEN 1 THEN 'active'
+        WHEN 0 THEN 'inactive'
+        ELSE 'unknown'
+    END AS status_label
+FROM users;
+
+# IIF (inline if — SQLite 3.32+)
+SELECT name, iif(is_active, 'active', 'inactive') AS status FROM users;
+
+# COALESCE (first non-null value)
+SELECT coalesce(nickname, username, 'Anonymous') AS display_name FROM users;
+
+# NULLIF (returns null if values are equal)
+SELECT nullif(<column>, '') AS cleaned FROM <table>;
+
+# EXISTS
+SELECT * FROM <table> t
+WHERE EXISTS (SELECT 1 FROM <other> o WHERE o.ref_id = t.id);
+
+# VALUES clause (inline data)
+SELECT * FROM (VALUES (1,'Alice'), (2,'Bob'), (3,'Carol')) AS t(id, name);
+
+# Generate series (using recursive CTE)
+WITH RECURSIVE series(n) AS (
+    SELECT 1
+    UNION ALL
+    SELECT n + 1 FROM series WHERE n < 100
+)
+SELECT n FROM series;
+
+# DISTINCT ON simulation (get first row per group)
+SELECT * FROM (
+    SELECT *, row_number() OVER (PARTITION BY <group_col> ORDER BY <sort_col> DESC) AS rn
+    FROM <table>
+) WHERE rn = 1;
+
+# Sample N random rows
+SELECT * FROM <table> ORDER BY random() LIMIT <n>;
+
+# Select with rowid (every table has implicit rowid)
+SELECT rowid, * FROM <table>;
+
+# Select last inserted rowid
+SELECT last_insert_rowid();
+
+% sqlite, window-functions
+
+# ROW_NUMBER — sequential row numbering per partition
+SELECT name, score,
+    row_number() OVER (PARTITION BY category ORDER BY score DESC) AS row_num
+FROM results;
+
+# RANK — rank with gaps (ties get same rank, next skips)
+SELECT name, score,
+    rank() OVER (ORDER BY score DESC) AS rank
+FROM scores;
+
+# DENSE_RANK — rank without gaps
+SELECT name, score,
+    dense_rank() OVER (ORDER BY score DESC) AS dense_rank
+FROM scores;
+
+# NTILE — divide rows into N buckets
+SELECT name, score,
+    ntile(4) OVER (ORDER BY score) AS quartile
+FROM scores;
+
+# PERCENT_RANK — relative rank (0.0 to 1.0)
+SELECT name, score,
+    percent_rank() OVER (ORDER BY score) AS pct_rank
+FROM scores;
+
+# CUME_DIST — cumulative distribution
+SELECT name, score,
+    cume_dist() OVER (ORDER BY score) AS cumulative
+FROM scores;
+
+# LAG — access previous row value
+SELECT date, sales,
+    lag(sales, 1, 0) OVER (ORDER BY date) AS prev_sales,
+    sales - lag(sales, 1, 0) OVER (ORDER BY date) AS change
+FROM daily_sales;
+
+# LEAD — access next row value
+SELECT date, sales,
+    lead(sales, 1) OVER (ORDER BY date) AS next_sales
+FROM daily_sales;
+
+# FIRST_VALUE — first value in window
+SELECT name, department, salary,
+    first_value(salary) OVER (PARTITION BY department ORDER BY salary DESC) AS top_salary
+FROM employees;
+
+# LAST_VALUE — last value in window
+SELECT name, department, salary,
+    last_value(salary) OVER (
+        PARTITION BY department ORDER BY salary
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS min_salary
+FROM employees;
+
+# NTH_VALUE — Nth value in window (SQLite 3.25+)
+SELECT name, score,
+    nth_value(score, 2) OVER (ORDER BY score DESC) AS second_highest
+FROM scores;
+
+# Running total (SUM window)
+SELECT date, amount,
+    sum(amount) OVER (ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM transactions;
+
+# Moving average (7-day window)
+SELECT date, value,
+    avg(value) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS moving_avg_7d
+FROM metrics;
+
+# Rolling min/max
+SELECT date, price,
+    min(price) OVER (ORDER BY date ROWS BETWEEN 29 PRECEDING AND CURRENT ROW) AS rolling_min_30d,
+    max(price) OVER (ORDER BY date ROWS BETWEEN 29 PRECEDING AND CURRENT ROW) AS rolling_max_30d
+FROM stock_prices;
+
+# Window with RANGE (row-based vs value-based)
+SELECT id, value,
+    sum(value) OVER (ORDER BY id RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total
+FROM data;
+
+# Named window clause
+SELECT name, score,
+    rank()    OVER w AS rank,
+    dense_rank() OVER w AS dense_rank
+FROM scores
+WINDOW w AS (PARTITION BY category ORDER BY score DESC);
+
+% sqlite, dml, insert-update-delete
+
+# Insert a row
+INSERT INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>');
+
+# Insert and get rowid
+INSERT INTO <table> (<col1>) VALUES ('<val>');
+SELECT last_insert_rowid();
+
+# Insert multiple rows (VALUES list)
+INSERT INTO <table> (<col1>, <col2>) VALUES
+    ('<val1>', '<val2>'),
+    ('<val3>', '<val4>'),
+    ('<val5>', '<val6>');
+
+# Insert from SELECT
+INSERT INTO <table> (<col1>, <col2>)
+SELECT <col1>, <col2> FROM <source_table> WHERE <condition>;
+
+# Insert or replace (delete old + insert new if conflict)
+INSERT OR REPLACE INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>');
+
+# Insert or ignore (skip on conflict)
+INSERT OR IGNORE INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>');
+
+# Insert or rollback (rollback transaction on conflict)
+INSERT OR ROLLBACK INTO <table> (<col1>) VALUES ('<val>');
+
+# Upsert — INSERT ... ON CONFLICT DO UPDATE (SQLite 3.24+)
+INSERT INTO <table> (<col1>, <col2>) VALUES ('<val1>', '<val2>')
+ON CONFLICT(<unique_col>) DO UPDATE SET <col2> = excluded.<col2>;
+
+# Upsert — update multiple columns
+INSERT INTO users (id, name, email, updated_at)
+VALUES (<id>, '<name>', '<email>', datetime('now'))
+ON CONFLICT(id) DO UPDATE SET
+    name       = excluded.name,
+    email      = excluded.email,
+    updated_at = excluded.updated_at;
+
+# Upsert — do nothing on conflict
+INSERT INTO <table> (<col1>) VALUES ('<val1>')
+ON CONFLICT(<col1>) DO NOTHING;
+
+# Upsert — conditional update
+INSERT INTO <table> (id, value) VALUES (<id>, <val>)
+ON CONFLICT(id) DO UPDATE SET value = excluded.value
+WHERE excluded.value > <table>.value;
+
+# Update rows
+UPDATE <table> SET <column> = '<value>' WHERE <condition>;
+
+# Update multiple columns
+UPDATE <table> SET
+    <col1> = '<val1>',
+    <col2> = '<val2>',
+    updated_at = datetime('now')
+WHERE <condition>;
+
+# Update with expression
+UPDATE <table> SET balance = balance + <amount> WHERE id = <id>;
+
+# Update with CASE
+UPDATE <table> SET status = CASE
+    WHEN score >= 90 THEN 'excellent'
+    WHEN score >= 70 THEN 'good'
+    ELSE 'poor'
+END;
+
+# Update with subquery
+UPDATE <table> SET <col> = (SELECT <col> FROM <other> WHERE <other>.id = <table>.ref_id)
+WHERE EXISTS (SELECT 1 FROM <other> WHERE <other>.id = <table>.ref_id);
+
+# Update with FROM (SQLite 3.33+)
+UPDATE <table> SET <col> = o.<col>
+FROM <other_table> AS o
+WHERE <table>.ref_id = o.id;
+
+# Delete rows
+DELETE FROM <table> WHERE <condition>;
+
+# Delete all rows (fast)
+DELETE FROM <table>;
+
+# Delete with subquery
+DELETE FROM <table> WHERE id IN (SELECT id FROM <other> WHERE <condition>);
+
+# Delete with EXISTS
+DELETE FROM <table> WHERE EXISTS (
+    SELECT 1 FROM <other> WHERE <other>.ref_id = <table>.id AND <other>.<condition>
+);
+
+# Delete from multiple tables via JOIN (using subquery)
+DELETE FROM <table>
+WHERE id IN (
+    SELECT t.id FROM <table> t
+    JOIN <other> o ON t.id = o.ref_id
+    WHERE o.<condition>
+);
+
+# Returning clause (SQLite 3.35+) — get affected rows back
+INSERT INTO <table> (<col>) VALUES ('<val>') RETURNING *;
+UPDATE <table> SET <col> = '<val>' WHERE <cond> RETURNING id, <col>;
+DELETE FROM <table> WHERE <cond> RETURNING *;
+
+% sqlite, transactions
+
+# Begin a transaction
+BEGIN;
+BEGIN TRANSACTION;
+
+# Begin deferred transaction (default — lock acquired at first read/write)
+BEGIN DEFERRED;
+
+# Begin immediate transaction (write lock from start)
+BEGIN IMMEDIATE;
+
+# Begin exclusive transaction (full exclusive lock from start)
+BEGIN EXCLUSIVE;
+
+# Commit transaction
+COMMIT;
+END;
+END TRANSACTION;
+
+# Rollback transaction
+ROLLBACK;
+
+# Savepoint (nested transaction)
+SAVEPOINT <savepoint_name>;
+
+# Release savepoint (commit nested transaction)
+RELEASE SAVEPOINT <savepoint_name>;
+RELEASE <savepoint_name>;
+
+# Rollback to savepoint
+ROLLBACK TO SAVEPOINT <savepoint_name>;
+ROLLBACK TO <savepoint_name>;
+
+# Check if in autocommit mode
+SELECT * FROM pragma_page_count();  -- if works, not in transaction
+
+# Batch insert efficiently (always wrap in transaction)
+BEGIN;
+INSERT INTO <table> (<col>) VALUES ('<val1>');
+INSERT INTO <table> (<col>) VALUES ('<val2>');
+INSERT INTO <table> (<col>) VALUES ('<val3>');
+COMMIT;
+
+# Transaction with error handling (application side pattern)
+BEGIN;
+-- ... operations ...
+-- on error: ROLLBACK;
+-- on success: COMMIT;
+
+% sqlite, views, triggers, generated-columns
+
+# Create a view
+CREATE VIEW <view_name> AS
+SELECT <col1>, <col2> FROM <table> WHERE <condition>;
+
+# Create view if not exists
+CREATE VIEW IF NOT EXISTS <view_name> AS
+SELECT * FROM <table>;
+
+# Create view with multiple tables
+CREATE VIEW user_posts AS
+SELECT u.username, p.title, p.created_at
+FROM users u
+JOIN posts p ON p.user_id = u.id;
+
+# Drop view
+DROP VIEW <view_name>;
+
+# Drop view if exists
+DROP VIEW IF EXISTS <view_name>;
+
+# Show view definition
+SELECT sql FROM sqlite_master WHERE type='view' AND name='<view_name>';
+
+# Create INSTEAD OF trigger on view (make view writable)
+CREATE TRIGGER <trigger_name>
+INSTEAD OF INSERT ON <view_name>
+BEGIN
+    INSERT INTO <table> (<col>) VALUES (NEW.<col>);
+END;
+
+# Create BEFORE INSERT trigger
+CREATE TRIGGER <trigger_name>
+BEFORE INSERT ON <table>
+BEGIN
+    SELECT RAISE(ABORT, 'Validation failed') WHERE NEW.<column> IS NULL;
+END;
+
+# Create AFTER INSERT trigger
+CREATE TRIGGER set_updated_at
+AFTER UPDATE ON <table>
+FOR EACH ROW
+BEGIN
+    UPDATE <table> SET updated_at = datetime('now') WHERE id = NEW.id;
+END;
+
+# Auto-update updated_at trigger
+CREATE TRIGGER trg_<table>_updated_at
+AFTER UPDATE ON <table>
+FOR EACH ROW
+WHEN OLD.updated_at = NEW.updated_at
+BEGIN
+    UPDATE <table> SET updated_at = datetime('now', 'utc') WHERE id = NEW.id;
+END;
+
+# Audit log trigger
+CREATE TRIGGER trg_audit_<table>
+AFTER DELETE ON <table>
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (table_name, action, row_id, deleted_at)
+    VALUES ('<table>', 'DELETE', OLD.id, datetime('now'));
+END;
+
+# Soft delete trigger (prevent real deletes)
+CREATE TRIGGER trg_soft_delete_<table>
+BEFORE DELETE ON <table>
+BEGIN
+    UPDATE <table> SET deleted_at = datetime('now') WHERE id = OLD.id;
+    SELECT RAISE(IGNORE);
+END;
+
+# Cascading timestamp update trigger
+CREATE TRIGGER trg_cascade_timestamp
+AFTER INSERT ON child_table
+FOR EACH ROW
+BEGIN
+    UPDATE parent_table SET updated_at = datetime('now') WHERE id = NEW.parent_id;
+END;
+
+# Drop trigger
+DROP TRIGGER <trigger_name>;
+
+# Drop trigger if exists
+DROP TRIGGER IF EXISTS <trigger_name>;
+
+# Show all triggers
+SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'trigger';
+
+# Show triggers for specific table
+SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='<table>';
+
+# Generated columns (SQLite 3.31+)
+CREATE TABLE products (
+    id        INTEGER PRIMARY KEY,
+    price     REAL NOT NULL,
+    tax_rate  REAL NOT NULL DEFAULT 0.1,
+    total     REAL GENERATED ALWAYS AS (price * (1 + tax_rate)) VIRTUAL,
+    -- STORED = computed and persisted on disk
+    full_name TEXT GENERATED ALWAYS AS (first_name || ' ' || last_name) STORED
+);
+
+% sqlite, json, functions
+
+# SQLite has built-in JSON support (JSON1 extension, usually compiled in)
+SELECT sqlite_compileoption_used('ENABLE_JSON1');
+
+# Create JSON object
+SELECT json_object('name', 'Alice', 'age', 30);
+
+# Create JSON array
+SELECT json_array(1, 2, 3, 'four', null);
+
+# Extract value from JSON (returns JSON type)
+SELECT json_extract('<json_string>', '$.<key>');
+SELECT json_extract('{"name":"Alice","age":30}', '$.name');
+
+# Extract with arrow operator (SQLite 3.38+)
+SELECT '{"name":"Alice"}' -> '$.name';    -- returns JSON
+SELECT '{"name":"Alice"}' ->> '$.name';   -- returns SQL value
+
+# Extract nested value
+SELECT json_extract('<json>', '$.user.address.city');
+
+# Extract array element
+SELECT json_extract('<json>', '$.items[0]');
+
+# Extract multiple values
+SELECT
+    json_extract(data, '$.name') AS name,
+    json_extract(data, '$.age')  AS age
+FROM <table>;
+
+# Check if JSON is valid
+SELECT json_valid('<json_string>');
+
+# Get type of JSON value
+SELECT json_type('<json_string>', '$.<key>');
+-- Returns: 'null', 'true', 'false', 'integer', 'real', 'text', 'array', 'object'
+
+# Modify JSON — set value
+SELECT json_set('{"a":1,"b":2}', '$.c', 3);
+
+# Modify JSON — insert (only if path doesn't exist)
+SELECT json_insert('{"a":1}', '$.b', 2, '$.a', 99);   -- $.a unchanged
+
+# Modify JSON — replace (only if path exists)
+SELECT json_replace('{"a":1}', '$.a', 99, '$.b', 2);  -- $.b not added
+
+# Modify JSON — remove key
+SELECT json_remove('{"a":1,"b":2,"c":3}', '$.b');
+
+# Modify JSON — patch (RFC 7396 merge patch)
+SELECT json_patch('{"a":1,"b":2}', '{"b":null,"c":3}');
+
+# Pretty-print JSON
+SELECT json('<minified_json>');
+
+# Minify/normalize JSON
+SELECT json('{ "a" : 1 , "b" : 2 }');
+
+# Iterate JSON array (json_each)
+SELECT value FROM json_each('[1,2,3,"four"]');
+
+# Iterate JSON object (json_each)
+SELECT key, value FROM json_each('{"a":1,"b":2,"c":3}');
+
+# Query JSON column with json_each (rows from JSON array)
+SELECT e.value FROM <table>, json_each(<table>.json_column) AS e
+WHERE e.value > 10;
+
+# Extract from JSON column in table
+SELECT json_extract(metadata, '$.role') AS role FROM users WHERE is_active = 1;
+
+# Filter rows by JSON field value
+SELECT * FROM <table> WHERE json_extract(<json_col>, '$.<key>') = '<value>';
+
+# Filter rows by JSON field value (arrow operator, SQLite 3.38+)
+SELECT * FROM <table> WHERE <json_col> ->> '$.<key>' = '<value>';
+
+# json_tree (recursive — iterates entire JSON tree)
+SELECT path, type, value FROM json_tree('{"a":{"b":{"c":1}}}');
+
+# Count elements in JSON array
+SELECT json_array_length('<json_array>');
+SELECT json_array_length('<json>', '$.<array_key>');
+
+# Aggregate rows into JSON array (SQLite 3.38+)
+SELECT json_group_array(name) FROM users;
+
+# Aggregate rows into JSON object
+SELECT json_group_object(key, value) FROM config;
+
+# Build JSON from table rows
+SELECT json_group_array(json_object('id', id, 'name', name)) FROM users;
+
+% sqlite, functions, string
+
+# Concatenate strings
+SELECT 'Hello' || ' ' || 'World';
+SELECT concat('Hello', ' ', 'World');         -- SQLite 3.44+
+
+# String length (chars)
+SELECT length('<text>');
+
+# Byte length
+SELECT length(cast('<text>' AS BLOB));
+
+# Substring (1-based index)
+SELECT substr('<text>', <start>, <length>);
+SELECT substring('<text>', <start>, <length>);  -- SQLite 3.44+
+
+# Position of substring
+SELECT instr('<text>', '<search>');
+
+# Replace substring
+SELECT replace('<text>', '<old>', '<new>');
+
+# Trim whitespace
+SELECT trim('  hello  ');
+SELECT ltrim('  hello  ');
+SELECT rtrim('  hello  ');
+
+# Trim specific characters
+SELECT trim('...hello...', '.');
+SELECT ltrim('000123', '0');
+
+# Upper / Lower case
+SELECT upper('<text>');
+SELECT lower('<text>');
+
+# Pad string (using printf/format)
+SELECT printf('%10s', '<text>');        -- right-pad to 10 chars
+SELECT printf('%-10s', '<text>');       -- left-pad to 10 chars
+
+# Repeat string
+SELECT replace(printf('%.*c', <n>, 'x'), 'x', '<text>');
+
+# Hex encoding/decoding
+SELECT hex('<text>');
+SELECT cast(unhex('<hex_string>') AS TEXT);
+
+# Format number
+SELECT printf('%.2f', 3.14159);         -- '3.14'
+SELECT printf('%05d', 42);              -- '00042'
+SELECT format('%.2f', 3.14159);         -- SQLite 3.38+
+
+# Like with escape
+SELECT * FROM <table> WHERE <col> LIKE '%100\%%' ESCAPE '\';
+
+# Check string with glob patterns (* = any, ? = one char, [abc] = char class)
+SELECT 'hello' GLOB 'h*';
+SELECT 'hello' GLOB 'h?llo';
+SELECT 'hello' GLOB 'h[ae]llo';
+
+% sqlite, functions, datetime
+
+# Current datetime (local time)
+SELECT datetime('now');
+
+# Current datetime (UTC)
+SELECT datetime('now', 'utc');
+
+# Current date
+SELECT date('now');
+
+# Current time
+SELECT time('now');
+
+# Current Unix timestamp
+SELECT unixepoch('now');
+SELECT strftime('%s', 'now');
+
+# Current datetime as Julian day
+SELECT julianday('now');
+
+# Format datetime
+SELECT strftime('%Y-%m-%d %H:%M:%S', 'now');
+SELECT strftime('%Y/%m/%d', 'now');
+SELECT strftime('%d-%m-%Y', 'now');
+SELECT strftime('%H:%M', 'now');
+SELECT strftime('%Y', 'now');       -- year only
+SELECT strftime('%m', 'now');       -- month only
+SELECT strftime('%d', 'now');       -- day only
+SELECT strftime('%W', 'now');       -- week number
+SELECT strftime('%j', 'now');       -- day of year
+SELECT strftime('%w', 'now');       -- day of week (0=Sunday)
+SELECT strftime('%s', 'now');       -- Unix timestamp
+
+# Parse Unix timestamp to datetime
+SELECT datetime(<unix_ts>, 'unixepoch');
+SELECT datetime(<unix_ts>, 'unixepoch', 'localtime');
+
+# Date arithmetic (modifiers)
+SELECT date('now', '+1 day');
+SELECT date('now', '-7 days');
+SELECT date('now', '+1 month');
+SELECT date('now', '-1 year');
+SELECT date('now', 'start of month');
+SELECT date('now', 'start of year');
+SELECT date('now', 'start of day');
+SELECT date('now', '+1 month', 'start of month', '-1 day');   -- end of current month
+
+# Datetime arithmetic
+SELECT datetime('now', '+2 hours');
+SELECT datetime('now', '-30 minutes');
+SELECT datetime('now', '+1 day', '-1 hour');
+
+# Calculate age in years
+SELECT (strftime('%Y', 'now') - strftime('%Y', birth_date))
+    - (strftime('%m-%d', 'now') < strftime('%m-%d', birth_date)) AS age
+FROM people;
+
+# Calculate days between two dates
+SELECT julianday('now') - julianday('<past_date>');
+SELECT cast(julianday('now') - julianday('<past_date>') AS INTEGER) AS days;
+
+# Calculate seconds between two datetimes
+SELECT (unixepoch('now') - unixepoch('<past_datetime>')) AS seconds;
+
+# Filter by date range
+SELECT * FROM <table>
+WHERE created_at BETWEEN '2024-01-01' AND '2024-12-31 23:59:59';
+
+# Filter by relative date
+SELECT * FROM <table>
+WHERE created_at > datetime('now', '-30 days');
+
+# Filter records from this month
+SELECT * FROM <table>
+WHERE strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now');
+
+# Filter records from today
+SELECT * FROM <table>
+WHERE date(created_at) = date('now');
+
+# Group by month
+SELECT strftime('%Y-%m', created_at) AS month, count(*) AS cnt
+FROM <table>
+GROUP BY month
+ORDER BY month;
+
+# Group by week
+SELECT strftime('%Y-W%W', created_at) AS week, count(*) AS cnt
+FROM <table>
+GROUP BY week;
+
+% sqlite, functions, math-aggregate
+
+# Math functions
+SELECT abs(-5);
+SELECT round(3.7);
+SELECT round(3.14159, 2);
+SELECT ceil(3.2);                    -- 4 (SQLite 3.35+)
+SELECT floor(3.8);                   -- 3 (SQLite 3.35+)
+SELECT sqrt(16);                     -- 4.0 (SQLite 3.35+)
+SELECT pow(2, 10);                   -- 1024 (SQLite 3.35+)
+SELECT log(100);                     -- log base 10 (SQLite 3.35+)
+SELECT log2(1024);                   -- 10 (SQLite 3.35+)
+SELECT log10(1000);                  -- 3 (SQLite 3.35+)
+SELECT exp(1);                       -- e (SQLite 3.35+)
+SELECT mod(17, 5);                   -- 2 (SQLite 3.38+)
+SELECT sign(-5);                     -- -1 (SQLite 3.35+)
+SELECT trunc(3.7);                   -- 3 (SQLite 3.35+)
+SELECT pi();                         -- 3.14159... (SQLite 3.35+)
+
+# Bitwise operators
+SELECT 5 & 3;     -- AND
+SELECT 5 | 3;     -- OR
+SELECT 5 ^ 3;     -- XOR (SQLite 3.37+)
+SELECT ~5;        -- NOT
+SELECT 1 << 4;    -- left shift
+SELECT 16 >> 2;   -- right shift
+
+# Random number
+SELECT random();                      -- random 64-bit signed integer
+SELECT abs(random()) % 100;           -- random 0-99
+SELECT random() / 9223372036854775808.0 + 0.5;  -- random float 0.0 to 1.0
+
+# Random blob (for UUIDs, tokens)
+SELECT randomblob(16);
+SELECT lower(hex(randomblob(16)));    -- random hex string (UUID-like)
+
+# Generate UUID v4-like
+SELECT lower(
+    substr(hex(randomblob(4)), 1, 8) || '-' ||
+    substr(hex(randomblob(2)), 1, 4) || '-4' ||
+    substr(hex(randomblob(2)), 1, 3) || '-' ||
+    substr('89ab', abs(random()) % 4 + 1, 1) ||
+    substr(hex(randomblob(2)), 1, 3) || '-' ||
+    substr(hex(randomblob(6)), 1, 12)
+);
+
+# Aggregate functions
+SELECT sum(<col>)   FROM <table>;
+SELECT avg(<col>)   FROM <table>;
+SELECT min(<col>)   FROM <table>;
+SELECT max(<col>)   FROM <table>;
+SELECT count(*)     FROM <table>;
+SELECT count(<col>) FROM <table>;      -- excludes NULLs
+SELECT total(<col>) FROM <table>;      -- like sum but returns 0 for NULL (not NULL)
+
+# Aggregate with GROUP CONCAT
+SELECT group_concat(<col>)          FROM <table>;
+SELECT group_concat(<col>, ', ')    FROM <table>;
+SELECT group_concat(<col> ORDER BY <col> SEPARATOR ', ') FROM <table>;  -- SQLite 3.44+
+
+# Statistical functions (SQLite 3.35+)
+SELECT count(*), avg(score), min(score), max(score) FROM scores;
+
+# Conditional aggregate
+SELECT
+    sum(CASE WHEN is_active THEN 1 ELSE 0 END) AS active_count,
+    sum(CASE WHEN NOT is_active THEN 1 ELSE 0 END) AS inactive_count
+FROM users;
+
+% sqlite, import-export, data
+
+# Export table to CSV
+sqlite3 -header -csv <database.db> 'SELECT * FROM <table>;' > <output.csv>
+
+# Export query to CSV
+sqlite3 -header -csv <database.db> '<query>' > <output.csv>
+
+# Export to CSV using dot commands
+sqlite3 <database.db>
+.headers on
+.mode csv
+.output <output.csv>
+SELECT * FROM <table>;
+.output stdout
+
+# Export to JSON (one object per line — JSON Lines)
+sqlite3 -json <database.db> 'SELECT * FROM <table>;' > <output.jsonl>
+
+# Export to JSON array
+sqlite3 <database.db> 'SELECT json_group_array(json_object("id", id, "name", name)) FROM <table>;'
+
+# Export to TSV
+sqlite3 <database.db> '.separator "\t"' '.headers on' 'SELECT * FROM <table>;'
+
+# Export to SQL (dump)
+sqlite3 <database.db> '.dump <table>' > <table_backup.sql>
+
+# Export entire database to SQL
+sqlite3 <database.db> '.dump' > <full_backup.sql>
+
+# Import CSV (table must exist)
+sqlite3 <database.db> '.import --csv <file.csv> <table>'
+
+# Import CSV (auto-create table, SQLite 3.37+)
+sqlite3 <database.db> '.import --csv --schema temp <file.csv> <table>'
+
+# Import CSV skipping header row
+sqlite3 <database.db>
+.mode csv
+.import <file.csv> <table>
+
+# Import CSV with custom separator
+sqlite3 <database.db> '.separator ";"' '.import <file.csv> <table>'
+
+# Import SQL dump
+sqlite3 <database.db> < <dump.sql>
+
+# Import with better error handling
+sqlite3 <database.db> -bail < <dump.sql>
+
+# Convert CSV to SQLite using Python
+python3 -c "
+import sqlite3, csv
+conn = sqlite3.connect('<database.db>')
+with open('<file.csv>') as f:
+    reader = csv.DictReader(f)
+    conn.execute('CREATE TABLE IF NOT EXISTS <table> (' + ', '.join(reader.fieldnames) + ')')
+    conn.executemany('INSERT INTO <table> VALUES (' + ','.join(['?']*len(reader.fieldnames)) + ')', [list(r.values()) for r in reader])
+conn.commit()
+"
+
+# Batch import from multiple SQL files
+for f in *.sql; do sqlite3 <database.db> < "$f"; done
+
+# Copy table from one database to another (ATTACH method)
+sqlite3 <target.db>
+ATTACH DATABASE '<source.db>' AS src;
+CREATE TABLE <table> AS SELECT * FROM src.<table>;
+DETACH DATABASE src;
+
+% sqlite, attach, multiple-databases
+
+# Attach another database file
+ATTACH DATABASE '<other.db>' AS <alias>;
+
+# Attach in-memory database
+ATTACH DATABASE ':memory:' AS mem;
+
+# List attached databases
+PRAGMA database_list;
+
+# Query across attached databases
+SELECT m.*, o.<col> FROM main.<table> m
+JOIN <alias>.<other_table> o ON m.id = o.ref_id;
+
+# Copy table between attached databases
+CREATE TABLE main.<table> AS SELECT * FROM <alias>.<source_table>;
+
+# Insert from attached database
+INSERT INTO main.<table> SELECT * FROM <alias>.<table>;
+
+# Detach a database
+DETACH DATABASE <alias>;
+
+# Temp database (available without ATTACH as 'temp')
+CREATE TEMP TABLE temp_data AS SELECT * FROM main.<table> WHERE <condition>;
+SELECT * FROM temp.temp_data;
+
+# Backup main database using ATTACH
+ATTACH DATABASE '<backup.db>' AS backup;
+-- In SQLite CLI:
+.backup '<backup.db>'
+
+# Backup specific table to new database
+sqlite3 <source.db>
+ATTACH '<target.db>' AS dst;
+CREATE TABLE dst.<table> AS SELECT * FROM main.<table>;
+DETACH dst;
+
+% sqlite, backup, restore, cli-tools
+
+# Backup using .backup command (online safe backup)
+sqlite3 <database.db> ".backup '<backup.db>'"
+
+# Backup to timestamped file
+sqlite3 <database.db> ".backup 'backup_$(date +%Y%m%d_%H%M%S).db'"
+
+# Restore by copying file (safest when DB is closed)
+cp <backup.db> <database.db>
+
+# Dump to SQL and restore
+sqlite3 <source.db> .dump | sqlite3 <target.db>
+
+# Dump specific table
+sqlite3 <source.db> ".dump <table>" | sqlite3 <target.db>
+
+# Vacuum into backup (creates compact copy)
+sqlite3 <database.db> "VACUUM INTO '<backup.db>';"
+
+# Verify backup integrity
+sqlite3 <backup.db> "PRAGMA integrity_check;"
+
+# Clone database (dump + restore)
+sqlite3 <source.db> .dump > /tmp/dump.sql && sqlite3 <target.db> < /tmp/dump.sql
+
+# Compress backup
+sqlite3 <database.db> .dump | gzip > <backup.sql.gz>
+
+# Restore from compressed backup
+gunzip -c <backup.sql.gz> | sqlite3 <database.db>
+
+# SQLite online backup API (programmatic — reference)
+# In Dart/Flutter: use sqflite_common_ffi or isar for backup APIs
+
+# Copy WAL + SHM files too (for WAL mode databases)
+cp <database.db> <backup.db>
+cp <database.db>-wal <backup.db>-wal 2>/dev/null || true
+cp <database.db>-shm <backup.db>-shm 2>/dev/null || true
+
+# Checkpoint WAL before backup (flush WAL to main DB file)
+sqlite3 <database.db> "PRAGMA wal_checkpoint(FULL);"
+cp <database.db> <backup.db>
+
+% sqlite, explain, query-plan, performance
+
+# Show query plan (human readable)
+EXPLAIN QUERY PLAN SELECT * FROM <table> WHERE <condition>;
+
+# Show full opcode explanation
+EXPLAIN SELECT * FROM <table> WHERE <condition>;
+
+# Check if index is being used
+EXPLAIN QUERY PLAN SELECT * FROM <table> WHERE <indexed_col> = '<value>';
+-- Look for: SEARCH <table> USING INDEX ...
+-- Bad: SCAN <table> (full table scan)
+
+# Compare with and without index
+EXPLAIN QUERY PLAN SELECT * FROM <table> WHERE <col> = '<val>';
+CREATE INDEX idx ON <table>(<col>);
+EXPLAIN QUERY PLAN SELECT * FROM <table> WHERE <col> = '<val>';
+
+# Check if covering index is used
+EXPLAIN QUERY PLAN SELECT id, <col> FROM <table> WHERE <col> = '<val>';
+-- Look for: USING COVERING INDEX
+
+# Force index scan (for testing)
+SELECT * FROM <table> INDEXED BY <index_name> WHERE <condition>;
+
+# Disable index for testing
+SELECT * FROM <table> NOT INDEXED WHERE <condition>;
+
+# Analyze a table to improve query planner
+ANALYZE <table>;
+
+# Show analyze statistics
+SELECT * FROM sqlite_stat1;
+SELECT * FROM sqlite_stat4;
+
+# Optimize all queries (run ANALYZE where needed)
+PRAGMA optimize;
+
+# Show compile options affecting performance
+PRAGMA compile_options;
+
+# Measure query time
+.timer on
+SELECT * FROM <large_table> WHERE <condition>;
+.timer off
+
+# Check number of rows in table
+SELECT count(*) FROM <table>;
+
+# Estimate row count (fast, from sqlite_stat1)
+SELECT stat FROM sqlite_stat1 WHERE tbl='<table>' AND idx IS NULL;
+
+# Check page usage
+PRAGMA page_count;
+PRAGMA page_size;
+SELECT page_count * page_size AS total_bytes FROM pragma_page_count(), pragma_page_size();
+
+# Find slow queries — strategies:
+# 1. EXPLAIN QUERY PLAN to check for SCAN (bad) vs SEARCH (good)
+# 2. Use .timer on for execution time
+# 3. Add indexes for WHERE, JOIN, ORDER BY columns
+# 4. Use COVERING indexes to avoid table lookups
+# 5. Use LIMIT early
+# 6. Wrap bulk inserts in transactions
+# 7. Avoid functions on indexed columns in WHERE
+
+# Best index for a query
+EXPLAIN QUERY PLAN SELECT * FROM <table>
+WHERE <col1> = '<val>' AND <col2> > <n> ORDER BY <col3>;
+-- Create: CREATE INDEX idx ON <table>(<col1>, <col3>);
+
+% sqlite, flutter, dart, sqflite
+
+# sqflite database path (Dart/Flutter)
+# import 'package:path/path.dart';
+# import 'package:sqflite/sqflite.dart';
+# final dbPath = join(await getDatabasesPath(), 'app.db');
+
+# Get database path from command line (for debugging)
+# Android: adb shell 'run-as <package.name> cat /data/data/<package.name>/databases/<db>'
+# iOS Simulator: find ~/Library/Developer/CoreSimulator -name "*.db"
+
+# Pull SQLite DB from Android device (debug builds)
+adb shell run-as <package.name> cp /data/data/<package.name>/databases/<database.db> /sdcard/
+adb pull /sdcard/<database.db> ./
+
+# Pull SQLite DB from Android device (root required for release)
+adb shell su -c "cp /data/data/<package.name>/databases/<database.db> /sdcard/"
+adb pull /sdcard/<database.db> ./
+
+# Push SQLite DB to Android device (replace)
+adb push <database.db> /sdcard/<database.db>
+adb shell run-as <package.name> cp /sdcard/<database.db> /data/data/<package.name>/databases/<database.db>
+
+# Inspect app database (sqflite schema migrations pattern)
+-- Check current version
+PRAGMA user_version;
+
+-- Migration step: increment version
+PRAGMA user_version = 2;
+
+-- Common migration pattern in sqflite:
+-- onCreate: CREATE TABLE ... PRAGMA user_version = 1;
+-- onUpgrade: check version, run ALTER TABLE, update PRAGMA user_version
+
+# SQLite schema for common Flutter patterns
+
+# Users table
+CREATE TABLE IF NOT EXISTS users (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    uuid       TEXT    NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(16)))),
+    name       TEXT    NOT NULL,
+    email      TEXT    UNIQUE,
+    avatar_url TEXT,
+    is_active  INTEGER NOT NULL DEFAULT 1,
+    metadata   TEXT,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc')),
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc'))
+);
+
+# Key-value store (app settings/preferences)
+CREATE TABLE IF NOT EXISTS settings (
+    key        TEXT PRIMARY KEY NOT NULL,
+    value      TEXT,
+    type       TEXT NOT NULL DEFAULT 'string',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'utc'))
+) WITHOUT ROWID;
+
+# Cache table with TTL
+CREATE TABLE IF NOT EXISTS cache (
+    key        TEXT PRIMARY KEY NOT NULL,
+    value      TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+) WITHOUT ROWID;
+
+# Delete expired cache entries
+DELETE FROM cache WHERE expires_at < datetime('now', 'utc');
+
+# Queue table (offline sync)
+CREATE TABLE IF NOT EXISTS sync_queue (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity     TEXT    NOT NULL,
+    entity_id  INTEGER NOT NULL,
+    action     TEXT    NOT NULL CHECK(action IN ('create','update','delete')),
+    payload    TEXT,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc'))
+);
+
+# Soft delete pattern
+CREATE TABLE IF NOT EXISTS posts (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    title      TEXT    NOT NULL,
+    body       TEXT,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc')),
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now', 'utc')),
+    deleted_at TEXT    -- NULL = not deleted
+);
+
+-- Query non-deleted posts
+SELECT * FROM posts WHERE deleted_at IS NULL;
+
+-- Soft delete
+UPDATE posts SET deleted_at = datetime('now', 'utc') WHERE id = <id>;
+
+# FTS5 full-text search for Flutter (search across notes/messages)
+CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
+    title,
+    body,
+    content=notes,
+    content_rowid=id
+);
+
+-- Sync FTS when inserting
+CREATE TRIGGER notes_ai AFTER INSERT ON notes BEGIN
+    INSERT INTO notes_fts(rowid, title, body) VALUES (new.id, new.title, new.body);
+END;
+
+-- Sync FTS when deleting
+CREATE TRIGGER notes_ad AFTER DELETE ON notes BEGIN
+    INSERT INTO notes_fts(notes_fts, rowid, title, body) VALUES ('delete', old.id, old.title, old.body);
+END;
+
+-- Sync FTS when updating
+CREATE TRIGGER notes_au AFTER UPDATE ON notes BEGIN
+    INSERT INTO notes_fts(notes_fts, rowid, title, body) VALUES ('delete', old.id, old.title, old.body);
+    INSERT INTO notes_fts(rowid, title, body) VALUES (new.id, new.title, new.body);
+END;
+
+-- Search FTS
+SELECT notes.* FROM notes JOIN notes_fts ON notes.id = notes_fts.rowid
+WHERE notes_fts MATCH '<search_term>';
+
+# Check database schema version
+SELECT user_version FROM pragma_user_version();
+
+# Run schema migration
+PRAGMA user_version;
+-- If version < target, run migration SQL
+PRAGMA user_version = <new_version>;
+
+% sqlite, system, schema-inspection
+
+# List all objects in database
+SELECT type, name, tbl_name FROM sqlite_master ORDER BY type, name;
+
+# List tables only
+SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;
+
+# List views
+SELECT name FROM sqlite_master WHERE type='view';
+
+# List triggers
+SELECT name, tbl_name FROM sqlite_master WHERE type='trigger';
+
+# List indexes
+SELECT name, tbl_name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%';
+
+# Get DDL for any object
+SELECT sql FROM sqlite_master WHERE name='<object_name>';
+
+# Get full DDL for table including indexes and triggers
+SELECT sql FROM sqlite_master WHERE tbl_name='<table>' AND sql IS NOT NULL;
+
+# Count rows in all tables
+SELECT name AS table_name,
+    (SELECT count(*) FROM pragma_table_info(m.name)) AS column_count
+FROM sqlite_master m WHERE type='table' AND name NOT LIKE 'sqlite_%';
+
+# Get row count for all tables (dynamic SQL — requires scripting)
+SELECT 'SELECT ''' || name || ''', count(*) FROM [' || name || '];'
+FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';
+
+# Show all columns for all tables
+SELECT m.name AS table_name, p.cid, p.name AS column, p.type, p.notnull, p.dflt_value, p.pk
+FROM sqlite_master m
+JOIN pragma_table_info(m.name) p
+WHERE m.type='table' AND m.name NOT LIKE 'sqlite_%'
+ORDER BY m.name, p.cid;
+
+# Show all foreign keys in database
+SELECT m.name AS table_name, f.id, f.'from', f.'to', f.'table' AS ref_table, f.on_delete, f.on_update
+FROM sqlite_master m
+JOIN pragma_foreign_key_list(m.name) f
+WHERE m.type='table'
+ORDER BY m.name;
+
+# Find tables without primary key
+SELECT m.name
+FROM sqlite_master m
+WHERE m.type='table'
+  AND m.name NOT LIKE 'sqlite_%'
+  AND NOT EXISTS (SELECT 1 FROM pragma_table_info(m.name) WHERE pk > 0);
+
+# Show tables larger than N rows (approximate from sqlite_stat1)
+SELECT tbl, cast(stat AS INTEGER) AS row_estimate
+FROM sqlite_stat1
+WHERE idx IS NULL
+ORDER BY cast(stat AS INTEGER) DESC;
+
+# Show sqlite_master internal table
+SELECT * FROM sqlite_master;
+
+# Internal stats tables (after ANALYZE)
+SELECT * FROM sqlite_stat1;
+
+# Check SQLite version details
+SELECT sqlite_version();
+PRAGMA compile_options;

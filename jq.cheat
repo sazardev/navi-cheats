@@ -1,0 +1,640 @@
+% jq, basic, syntax, identity
+
+# Pretty-print JSON (identity filter)
+jq '.' <file.json>
+
+# Compact output (no pretty-printing)
+jq -c '.' <file.json>
+
+# Raw string output (no quotes)
+jq -r '.<field>' <file.json>
+
+# Null input (don't read input)
+jq -n '<expression>'
+
+# Read from stdin
+cat <file.json> | jq '.'
+echo '<json>' | jq '.'
+
+# Read from file
+jq '.' <file.json>
+
+# Read multiple files
+jq '.' <file1.json> <file2.json>
+
+# Slurp mode (read all input into array)
+jq -s '.' <file1.json> <file2.json>
+
+# Raw input (read lines as strings)
+jq -R '.' <file.txt>
+
+# Raw input + slurp (read all lines as array)
+jq -Rs '.' <file.txt>
+
+# Output as raw strings (for arrays)
+jq -r '.[]' <file.json>
+
+# Indent with N spaces
+jq --indent <n> '.' <file.json>
+
+# Tab indentation
+jq --tab '.' <file.json>
+
+# Pass variable to jq expression
+jq --arg name "<value>" '.name == $name' <file.json>
+
+# Pass JSON variable
+jq --argjson val '<json>' '. + $val' <file.json>
+
+# Sort keys alphabetically
+jq --sort-keys '.' <file.json>
+
+# Exit status based on output (0 if truthy, 1 if false/null)
+jq -e '.<field>' <file.json>
+
+% jq, field-access, navigation
+
+# Access object field
+jq '.field' <file.json>
+
+# Access nested field
+jq '.field.nested' <file.json>
+
+# Access deeply nested
+jq '.a.b.c.d' <file.json>
+
+# Access field with special characters (use quotes)
+jq '."field-with-dashes"' <file.json>
+jq '.["field with spaces"]' <file.json>
+
+# Optional field access (no error if null)
+jq '.field?' <file.json>
+
+# Access array element by index
+jq '.[0]' <file.json>
+
+# Access last element
+jq '.[-1]' <file.json>
+
+# Access array slice
+jq '.[2:5]' <file.json>
+
+# Access from index to end
+jq '.[2:]' <file.json>
+
+# Access from start to index
+jq '.[:3]' <file.json>
+
+# Iterate over array elements
+jq '.[]' <file.json>
+
+# Iterate over object values
+jq '.[]' <file.json>
+
+# Access nested array field
+jq '.items[0].name' <file.json>
+
+# Access all elements of nested array
+jq '.items[].name' <file.json>
+
+# Recursive descent (find field at any depth)
+jq '.. | .name? // empty' <file.json>
+
+# Get all values recursively
+jq '[.. | scalars]' <file.json>
+
+# Chain accessors
+jq '.users[0].address.city' <file.json>
+
+% jq, filters, select, conditions
+
+# Filter with condition
+jq '.[] | select(.active == true)' <file.json>
+
+# Filter by string equality
+jq '.[] | select(.status == "active")' <file.json>
+
+# Filter by numeric comparison
+jq '.[] | select(.age > 18)' <file.json>
+
+# Filter by multiple conditions (AND)
+jq '.[] | select(.age > 18 and .active == true)' <file.json>
+
+# Filter by OR
+jq '.[] | select(.role == "admin" or .role == "superuser")' <file.json>
+
+# Filter with NOT
+jq '.[] | select(.deleted != true)' <file.json>
+
+# Filter where field exists
+jq '.[] | select(has("email"))' <file.json>
+
+# Filter where field is null
+jq '.[] | select(.field == null)' <file.json>
+
+# Filter where field is not null
+jq '.[] | select(.field != null)' <file.json>
+
+# Filter by string contains
+jq '.[] | select(.name | contains("John"))' <file.json>
+
+# Filter by string starts with
+jq '.[] | select(.name | startswith("J"))' <file.json>
+
+# Filter by string ends with
+jq '.[] | select(.name | endswith("son"))' <file.json>
+
+# Filter by regex test
+jq '.[] | select(.email | test("@gmail\\.com$"))' <file.json>
+
+# Filter array by value
+jq '.[] | select(IN(.[]; "value1", "value2"))' <file.json>
+
+# Filter where array contains value
+jq '.[] | select(.tags | contains(["important"]))' <file.json>
+
+# Filter and get specific field
+jq '.[] | select(.active == true) | .name' <file.json>
+
+# Filter, get field, unwrap as raw strings
+jq -r '.[] | select(.active == true) | .name' <file.json>
+
+# Count filtered results
+jq '[.[] | select(.active == true)] | length' <file.json>
+
+% jq, transform, map, construct
+
+# Map over array (transform each element)
+jq '[.[] | .name]' <file.json>
+jq 'map(.name)' <file.json>
+
+# Map with transformation
+jq 'map(.price * 1.2)' <file.json>
+
+# Map and filter combined
+jq 'map(select(.active == true))' <file.json>
+jq '[.[] | select(.active == true)]' <file.json>
+
+# Construct new object
+jq '{name: .name, age: .age}' <file.json>
+
+# Construct object from array elements
+jq '[.[] | {id: .id, name: .name}]' <file.json>
+
+# Construct object with renamed fields
+jq '{username: .name, email_address: .email}' <file.json>
+
+# Construct object with computed values
+jq '{name: .name, fullName: (.firstName + " " + .lastName)}' <file.json>
+
+# Merge objects
+jq '. + {"newField": "value"}' <file.json>
+
+# Merge two objects
+jq '.[0] * .[1]' <file.json>
+
+# Merge with override
+jq 'reduce .[] as $x ({}; . + $x)' <file.json>
+
+# Add field to each object in array
+jq '[.[] | . + {"source": "api"}]' <file.json>
+
+# Remove a field
+jq 'del(.field)' <file.json>
+
+# Remove multiple fields
+jq 'del(.field1, .field2)' <file.json>
+
+# Remove field from array elements
+jq '[.[] | del(.password)]' <file.json>
+
+# Flatten array
+jq 'flatten' <file.json>
+
+# Flatten to depth N
+jq 'flatten(<n>)' <file.json>
+
+# Transpose (zip) arrays
+jq 'transpose' <file.json>
+
+# Zip two arrays into pairs
+jq '[.[0], .[1] | to_entries] | transpose | map({(.[0].key): .[1].value}) | add' <file.json>
+
+# Group by field
+jq 'group_by(.category)' <file.json>
+
+# Group by and count
+jq 'group_by(.category) | map({category: .[0].category, count: length})' <file.json>
+
+# Unique values
+jq '[.[].field] | unique' <file.json>
+
+# Unique by field
+jq 'unique_by(.id)' <file.json>
+
+# Sort array
+jq 'sort' <file.json>
+
+# Sort by field
+jq 'sort_by(.name)' <file.json>
+
+# Sort by multiple fields
+jq 'sort_by(.category, .name)' <file.json>
+
+# Sort descending
+jq 'sort_by(.score) | reverse' <file.json>
+
+# Reverse array
+jq 'reverse' <file.json>
+
+# Min/Max by field
+jq 'min_by(.age)' <file.json>
+jq 'max_by(.score)' <file.json>
+
+# First / last element
+jq 'first' <file.json>
+jq 'last' <file.json>
+
+# Nth element
+jq 'nth(<n>)' <file.json>
+
+# Limit to N results
+jq 'limit(<n>; .[])' <file.json>
+
+% jq, aggregation, reduce, math
+
+# Count elements in array
+jq 'length' <file.json>
+jq '.array | length' <file.json>
+
+# Count elements meeting condition
+jq '[.[] | select(.active == true)] | length' <file.json>
+
+# Sum all values
+jq '[.[].value] | add' <file.json>
+
+# Sum field from array
+jq '[.[] | .price] | add' <file.json>
+
+# Average
+jq '[.[].score] | (add / length)' <file.json>
+
+# Min value
+jq '[.[].value] | min' <file.json>
+
+# Max value
+jq '[.[].value] | max' <file.json>
+
+# Reduce (fold/accumulate)
+jq 'reduce .[] as $x (0; . + $x)' <file.json>
+
+# Reduce to build object
+jq 'reduce .[] as $x ({}; . + {($x.key): $x.value})' <file.json>
+
+# Any element matches condition
+jq 'any(.[]; .active == true)' <file.json>
+
+# All elements match condition
+jq 'all(.[]; .active == true)' <file.json>
+
+# Math operations
+jq '.value | . * 2' <file.json>
+jq '.price | . * 1.2 | floor' <file.json>
+jq '.price | ceil' <file.json>
+jq '.price | round' <file.json>
+jq '.value | fabs' <file.json>
+jq '.value | sqrt' <file.json>
+jq '.value | log' <file.json>
+jq '.value | pow(.; 2)' <file.json>
+jq '[.[].price] | add / length | round' <file.json>
+
+% jq, strings, manipulation
+
+# Convert value to string
+jq '.value | tostring' <file.json>
+
+# Convert string to number
+jq '.value | tonumber' <file.json>
+
+# String interpolation
+jq '"Hello, \(.name)!"' <file.json>
+
+# String interpolation with nested
+jq '"User \(.id): \(.profile.name)"' <file.json>
+
+# String length
+jq '.name | length' <file.json>
+
+# String split
+jq '.csv | split(",")' <file.json>
+
+# String join
+jq '.tags | join(", ")' <file.json>
+
+# String to uppercase
+jq '.name | ascii_upcase' <file.json>
+
+# String to lowercase
+jq '.name | ascii_downcase' <file.json>
+
+# String starts with
+jq '.name | startswith("pre")' <file.json>
+
+# String ends with
+jq '.name | endswith("suf")' <file.json>
+
+# String contains
+jq '.name | contains("sub")' <file.json>
+
+# Regex test (returns true/false)
+jq '.email | test("^[^@]+@[^@]+\\.[^@]+$")' <file.json>
+
+# Regex match (returns match object)
+jq '.email | match("([^@]+)@(.+)")' <file.json>
+
+# Regex capture groups
+jq '.date | capture("(?P<year>[0-9]{4})-(?P<month>[0-9]{2})-(?P<day>[0-9]{2})")' <file.json>
+
+# Regex global match (all matches)
+jq '[.text | scan("[0-9]+")]' <file.json>
+
+# Regex substitute
+jq '.text | gsub("foo"; "bar")' <file.json>
+
+# Regex substitute with function
+jq '.text | gsub("(?P<x>[0-9]+)"; .x | tonumber | . * 2 | tostring)' <file.json>
+
+# Trim (ltrimstr/rtrimstr)
+jq '.name | ltrimstr("prefix_")' <file.json>
+jq '.name | rtrimstr("_suffix")' <file.json>
+
+# Explode string to codepoints
+jq '.name | explode' <file.json>
+
+# Implode codepoints to string
+jq '[72,101,108,108,111] | implode' <file.json>
+
+% jq, objects, keys-values
+
+# Get all keys of an object
+jq 'keys' <file.json>
+
+# Get all keys sorted
+jq 'keys_unsorted' <file.json>
+
+# Get all values of an object
+jq '[.[] ]' <file.json>
+jq 'to_entries | map(.value)' <file.json>
+
+# Convert object to key-value pairs
+jq 'to_entries' <file.json>
+
+# Convert key-value pairs to object
+jq 'from_entries' <file.json>
+
+# Map over object entries
+jq 'to_entries | map({key: .key, value: (.value | tostring)}) | from_entries' <file.json>
+
+# Update object with_entries
+jq 'with_entries(.value |= . * 2)' <file.json>
+
+# Filter object keys
+jq 'with_entries(select(.key | startswith("user_")))' <file.json>
+
+# Check if key exists
+jq 'has("field")' <file.json>
+
+# Check if all keys exist
+jq 'has("field1", "field2")' <file.json>
+
+# Check if value is in array
+jq '"value" | IN(["a", "b", "c"][])' <file.json>
+
+# Get type of value
+jq 'type' <file.json>
+jq '.field | type' <file.json>
+
+# Check type (string, number, boolean, null, object, array)
+jq '.[] | select(type == "object")' <file.json>
+
+# Convert null to default
+jq '.field // "default_value"' <file.json>
+
+# Convert null array to empty
+jq '(.items // [])' <file.json>
+
+# Deep merge objects
+jq '. * {"newKey": "newValue"}' <file.json>
+
+% jq, paths, walk, recursive
+
+# Get all paths in object
+jq '[paths]' <file.json>
+
+# Get all paths to leaf values
+jq '[paths(scalars)]' <file.json>
+
+# Get paths with specific values
+jq '[paths | select(.[-1] == "id")]' <file.json>
+
+# Get value at path
+jq 'getpath(["a","b","c"])' <file.json>
+
+# Set value at path
+jq 'setpath(["a","b","c"]; "value")' <file.json>
+
+# Delete at path
+jq 'delpaths([["field1"], ["field2"]])' <file.json>
+
+# Walk the entire tree (recursive transform)
+jq 'walk(if type == "string" then ascii_upcase else . end)' <file.json>
+
+# Walk and nullify sensitive fields
+jq 'walk(if type == "object" and has("password") then .password = "***" else . end)' <file.json>
+
+# Find all values at any depth
+jq '[.. | strings]' <file.json>
+jq '[.. | numbers]' <file.json>
+
+# Find specific field at any depth
+jq '[.. | .id? // empty]' <file.json>
+
+% jq, input-output, formats
+
+# Read JSON from URL (with curl)
+curl -s '<url>' | jq '.'
+
+# Read pretty-printed JSON from URL
+curl -s '<url>' | jq '.'
+
+# Write output to file
+jq '.' <input.json> > <output.json>
+
+# Compact output to file
+jq -c '.' <input.json> > <output.json>
+
+# Process JSON Lines (one JSON per line)
+jq -c '.' <file.jsonl>
+
+# Convert JSON array to JSON Lines
+jq -c '.[]' <file.json>
+
+# Convert JSON Lines to JSON array
+jq -s '.' <file.jsonl>
+
+# Format as CSV
+jq -r '.[] | [.name, .email, .age] | @csv' <file.json>
+
+# Format as TSV
+jq -r '.[] | [.name, .email] | @tsv' <file.json>
+
+# Format as shell variables
+jq -r 'to_entries | .[] | "export " + (.key | ascii_upcase) + "=" + (.value | @sh)' <file.json>
+
+# Format as HTML
+jq -r '.[] | "<li>" + .name + "</li>"' <file.json>
+
+# URL encode
+jq -r '.field | @uri' <file.json>
+
+# HTML encode
+jq -r '.field | @html' <file.json>
+
+# Base64 encode
+jq -r '.field | @base64' <file.json>
+
+# Base64 decode
+jq -r '.field | @base64d' <file.json>
+
+# Format as JSON string (escape)
+jq '.field | @json' <file.json>
+
+# Format as shell quoted string
+jq -r '.field | @sh' <file.json>
+
+% jq, functions, variables, definitions
+
+# Define and use a function
+jq 'def double: . * 2; [.[] | double]' <file.json>
+
+# Function with argument
+jq 'def multiply(x): . * x; [.[] | multiply(3)]' <file.json>
+
+# Recursive function
+jq 'def depth: if type == "object" or type == "array" then ([.[]] | map(depth) | max // 0) + 1 else 0 end; depth' <file.json>
+
+# Use $__loc__ for debug
+jq '$__loc__' <file.json>
+
+# Debug output (prints to stderr)
+jq '.field | debug | .' <file.json>
+
+# Debug with message
+jq '.field | debug("processing field") | .' <file.json>
+
+# Use env variable in jq
+jq -n 'env.HOME' <file.json>
+
+# Store in variable
+jq '.data as $d | {total: ($d | length), items: $d}' <file.json>
+
+# Multiple outputs with comma
+jq '.name, .email' <file.json>
+
+# Combine outputs into array
+jq '[.name, .email]' <file.json>
+
+# Error handling with try-catch
+jq 'try .field catch "error: \(.)"' <file.json>
+
+# Optional operator (suppress errors)
+jq '.field?' <file.json>
+
+# Null coalescing (default value)
+jq '.field // "default"' <file.json>
+
+# Conditional (if-then-else)
+jq 'if .age >= 18 then "adult" else "minor" end' <file.json>
+
+# Conditional with elif
+jq 'if .score >= 90 then "A" elif .score >= 80 then "B" elif .score >= 70 then "C" else "F" end' <file.json>
+
+# Label-break (early exit from generator)
+jq 'label $out | foreach .[] as $x (0; . + $x; if . > 100 then ., break $out else . end)' <file.json>
+
+% jq, real-world, recipes
+
+# Extract all email addresses from JSON
+jq -r '[.. | .email? // empty] | unique[]' <file.json>
+
+# Pretty print a specific nested array
+jq '.data.users[] | {id, name, role: .roles[0]}' <file.json>
+
+# Count occurrences of each value
+jq 'group_by(.) | map({value: .[0], count: length}) | sort_by(.count) | reverse' <file.json>
+
+# Get distinct values of a field
+jq '[.[].status] | unique | .[]' <file.json>
+
+# Flatten nested structure
+jq '[.items[] | {id: .id, tag: .tags[]}]' <file.json>
+
+# Pivot/transform array to object keyed by field
+jq 'INDEX(.[]; .id)' <file.json>
+
+# Build lookup map by ID
+jq 'map({(.id|tostring): .}) | add' <file.json>
+
+# Join two arrays on common field (simulate SQL join)
+jq -n --argjson a '<array1>' --argjson b '<array2>' '[$a[] as $x | $b[] | select(.id == $x.id) | . + $x]'
+
+# Extract config values from docker-compose
+jq '.services | to_entries[] | {service: .key, image: .value.image, ports: .value.ports}' docker-compose.json
+
+# Parse GitHub API response
+curl -s 'https://api.github.com/repos/<owner>/<repo>' | jq '{name, stars: .stargazers_count, forks: .forks_count, language}'
+
+# Format package.json scripts as table
+jq -r '.scripts | to_entries[] | "\(.key)\t\(.value)"' package.json
+
+# Extract specific environment variable from docker inspect
+docker inspect <container> | jq -r '.[0].Config.Env[] | select(startswith("NODE_ENV=")) | split("=")[1]'
+
+# Parse kubectl JSON output
+kubectl get pods -o json | jq -r '.items[] | {name: .metadata.name, status: .status.phase, node: .spec.nodeName} | [.name, .status, .node] | @tsv'
+
+# Extract terraform outputs
+terraform output -json | jq 'to_entries | map({(.key): .value.value}) | add'
+
+# Parse AWS CLI output
+aws s3api list-buckets | jq -r '.Buckets[] | .Name'
+
+# Process log files (JSON logs)
+cat <app.log> | jq -r 'select(.level == "error") | "\(.timestamp) \(.message)"'
+
+# Merge JSON files
+jq -s 'reduce .[] as $x ({}; . * $x)' <file1.json> <file2.json>
+
+# Split JSON array into multiple files
+jq -c '.[]' <file.json> | split -l 1 - chunk_
+
+# Generate test data
+jq -n '[range(10) | {id: (. + 1), name: ("User " + (. + 1 | tostring)), active: (. % 2 == 0)}]'
+
+# Diff two JSON files (structural)
+jq -n --argjson a "$(cat <file1.json>)" --argjson b "$(cat <file2.json>)" '$a == $b'
+
+# Add timestamp to each record
+jq --arg ts "$(date -Iseconds)" '[.[] | . + {imported_at: $ts}]' <file.json>
+
+# Filter by date range
+jq --arg from "2024-01-01" --arg to "2024-12-31" '.[] | select(.date >= $from and .date <= $to)' <file.json>
+
+# Compact and validate JSON (exit 1 if invalid)
+jq -e '.' <file.json> > /dev/null && echo "Valid JSON" || echo "Invalid JSON"
+
+# Pretty-print minified JSON
+echo '<minified_json>' | jq '.'
+
+# Minify pretty-printed JSON
+jq -c '.' <pretty.json>
